@@ -73,7 +73,8 @@ make -C ../accounts/dev up DEV_APP=arxtic                  # develop on the host
   build scripts, lint rules, chart templates and image digests that are copied here. Change it there. Its `CLAUDE.md`
   and `docs/standards.md` say what belongs there and how to upgrade.
 - **No hosted values here**: project IDs, domains, prices, plan IDs, secrets. `.env` and
-  `config/appsettings.extra.json` are never committed.
+  `config/appsettings.extra.json` are never committed. Only the README's links to the running app, TRADEMARKS.md, NOTICE
+  and `Links:Source` name the company or its addresses.
 - **Everything optional is off by default** and never needed at startup; a provider chosen without its required
   settings stops startup.
 - **A new setting** needs a typed options class validated on start, a safe default, a line in `docs/configuration.md`

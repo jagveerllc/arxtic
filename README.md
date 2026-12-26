@@ -2,140 +2,79 @@
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue.svg)](LICENSE)
 
-Arxtic is a collaborative document editor in which **parts of a document keep
-themselves current**.
+Arxtic is a document editor for teams in which **parts of a document keep themselves current**. Connect a section to its
+sources, and when one changes, Arxtic suggests the edit and shows the quote behind it.
 
-Write documents together in real time. Then make any part of one a **live
-section**: link it to sources (web pages, GitHub repositories, Google Drive,
-Notion, Confluence, Slack, Jira, Linear, email, RSS feeds, APIs, uploaded files, notes, or
-other live sections). With AI enabled, give it an instruction and review
-suggested changes with citations. Without AI, you can track changes with
-**Watch** or collect new feed entries with **Add new items**.
+**[Open Arxtic](https://app.arxtic.ai) · [Website](https://arxtic.ai) · [Getting started](docs/getting-started.md) · [Run it yourself](#run-it-on-your-computer)**
 
-- A real-time editor: headings, lists, tables, images, Mermaid diagrams,
-  whiteboards, callouts, mentions, find and replace, presence and carets, and a version
-  history you can compare and restore
-- Comments with replies and @mentions, a suggesting mode for people, an inbox,
-  Word (.docx) import and export, and printing to
-  PDF
-- Share a document with people or groups to view, comment or suggest, restrict it
-  to the people added to it, give signed-in readers a link, or publish a
-  read-only public page
-- An assistant that answers questions about a document or across a workspace
-  with citations, rewrites a selection, drafts documents and proposes live
-  sections for review
-- [API keys](docs/agents.md#api-keys) for one workspace. Use them with the [HTTP API](docs/agents.md#http-api) or MCP.
-- [Connections](docs/connect.md) for ChatGPT, Claude, Gemini, Codex and Claude Code.
-  Create projects and documents, compare versions, propose or apply changes
-  and update live sections within the permissions you grant.
-- Live sections in three modes: **Keep current** (stays true to its sources),
-  **Add new items** (adds new feed entries and releases, keeps the old ones)
-  and **Watch** (never edits; tells you when what you wrote may be out of date)
-- Every AI change is a suggestion with word-level insertions and deletions and
-  the source excerpts behind it; accept or reject it block by block, or opt a
-  section in to applying changes automatically, with guardrails
-- Sources are checked on an interval, or at once through a hook (a webhook, the
-  GitHub App, Slack's events, mail arriving), and a section only runs when its
-  inputs actually changed: no change, no model call ([connectors](docs/connectors.md))
-- Show a live section in other documents, read-only and kept current, each
-  reader seeing only what they may see
-- Templates for sales battlecards, help articles, vendor registers, investor
-  updates and runbooks, each with a sample to look at, and for project status
-  pages, research digests, release notes, policy pages, team digests from Slack,
-  sprint status from Jira or Linear, and more
-- A personal workspace for everyone, and teams with Owner, Admin, Member and
-  Viewer roles, kept in Accounts with their plans and usage
-  ([workspaces](docs/workspaces.md))
-- A choice of AI providers (Gemini, Anthropic, Vertex AI or any
-  OpenAI-compatible API, including local models); without one it's still a
-  collaborative editor
+![A sales battlecard in Arxtic. A price in it has changed at its source, and the panel beside it shows the suggested edit, the quote and buttons to accept or reject it.](.github/screenshot.webp)
 
-## Quick start
+## What it does
 
-Arxtic runs with **Accounts**, which holds people, teams, plans and usage.
-Accounts' development stack starts the two together, already connected, on one
-machine. With its checkout next to this one:
+- **Live sections** stay true to their sources, collect new entries from a feed, or only tell you when what you wrote may
+  be out of date ([how](docs/live-sections.md)).
+- **You decide.** An AI change is a suggestion, word by word, with its source. A section applies changes by itself only if
+  you tell it to.
+- **Many sources**: web pages, GitHub, Google Drive, Notion, Confluence, Slack, Jira, Linear, email, RSS, APIs, files and
+  notes ([connectors](docs/connectors.md)).
+- **Writing together** in real time, with comments, suggestions, tables, diagrams, whiteboards, versions to compare and
+  restore, and Word import and export ([writing](docs/writing.md)).
+- **Sharing** with people, groups, a link or a public page ([sharing](docs/sharing.md)).
+- **An assistant** that answers questions about a document or the whole workspace with citations, and drafts new ones.
+- **Your own tools**: an HTTP API, and an MCP server for ChatGPT, Claude, Gemini and others ([connect](docs/connect.md)).
+- **Your choice of AI**: Gemini, Vertex AI, Anthropic, or any API like OpenAI's, a model on your own machine included. Without
+  one it is still a full editor.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  people([People]) --> web[Web app<br>Angular]
+  tools([Assistants, scripts]) -- MCP, HTTP --> api
+  web --> api[API<br>.NET]
+  web -- WebSocket --> collab[Collab service<br>Node.js, Yjs]
+  api --> accounts[Accounts<br>sign-in, teams, plans]
+  api --> collab
+  worker[Worker<br>.NET] -- suggestions --> collab
+  sources([Sources]) --> worker
+  worker --> ai([AI model])
+  api & worker & collab --> db[(PostgreSQL)]
+```
+
+## Run it on your computer
+
+You need Docker with Compose v2, Make and Node.js 22.22.3 or newer (22.x). Arxtic runs next to
+[Accounts](https://github.com/jagveerllc/accounts), which signs people in and keeps their teams and plans, so its
+repository starts both:
 
 ```bash
-make -C ../accounts/dev up
-make -C ../accounts/dev seed   # people, a team and plans to sign in with
+git clone https://github.com/jagveerllc/accounts.git
+git clone https://github.com/jagveerllc/arxtic.git
+make -C accounts/dev up APPS=arxtic    # builds everything from source, so the first time takes a while
+make -C accounts/dev seed           # people, a team and plans
 ```
 
-It prints every address and login. Sign in, create a project, open
-**New document** and follow [Getting started](docs/getting-started.md).
+Open <http://localhost:17610> and sign in as `alice@example.com` with the password `dev-password-alice`.
+Choose **Show me a sample**: it writes a document whose source has just changed, with a suggested edit to accept or reject. AI
+answers come from a stand-in here. Set `GEMINI_API_KEY` before `make up` for real ones.
 
-To run Arxtic against an Accounts you already have, copy `.env.example` to
-`.env`, fill in its **Accounts** and **Secrets** parts and run
-`docker compose up -d --build --wait`. The images build with shared packages
-from a private registry until those are published: with access to it, run
-`python3 -I cloudbuild/packages.py` and `export NPMRC="$HOME/.npmrc"` first.
-Set `POSTGRES_PASSWORD` before the first start: it only applies when the
-database volume is created.
+`make -C accounts/dev down` stops it and keeps the data.
 
-To try AI, set `AI_PROVIDER=gemini` and `AI_API_KEY` to a key from
-[Google AI Studio](https://aistudio.google.com/apikey) (or point it at a local
-model, see [configuration](docs/configuration.md#using-a-local-model-with-ollama)).
-Watch sections and the built-in format for Add new items both work without AI.
+## Read on
 
-## Install on Kubernetes
-
-Build the three images from one checkout, push them under one tag to a registry
-your cluster can read, and install `charts/arxtic` with your Accounts settings.
-[docs/self-hosting.md](docs/self-hosting.md) has the values file to start from,
-and covers the database, Ingress or Gateway API with WebSockets, secrets,
-storage, backups and upgrades.
-
-## Configuration
-
-Everything is configured at runtime through environment variables, Helm values
-or an optional JSON file; nothing is baked into the images. Accounts and three
-secrets are required. AI, S3 storage, connectors, source hooks, inbound email,
-retrieval and links are off until you set them; API keys and MCP are on.
-[Shared settings](docs/shared-settings.md) has Accounts, the name and look,
-links and proxies, and [docs/configuration.md](docs/configuration.md) every
-other setting, each with its environment variable, Helm value and secret key.
-
-## Development
-
-Install the .NET 10 SDK, Node.js 22 (22.22.3 or newer in the 22.x line)
-and Docker, and follow the [development setup](CONTRIBUTING.md#development-setup).
-
-Run the unit tests with `./test.sh` (backend, frontend, collab service, and the
-e2e stubs); `ARXTIC_FUZZ_SELECTORS=1000000 ./test.sh` also runs the full
-million-selector web page fuzz instead of the default 100,000.
-The end-to-end suite runs against a compose stack: see
-[test/e2e/README.md](test/e2e/README.md). The repository layout:
-
-```text
-backend/            .NET 10 API and worker (Clean Architecture: Api, Application, Domain, Infrastructure, Tests)
-spa/arxtic/         Angular 22 web app with the Tiptap editor
-collab/             Collab service (Node.js 22.22.3+ (22.x) or 24.15+ (24.x), Hocuspocus): real-time editing, document content, versions
-packages/doc-core/  Document schema, Markdown, projections and patches, shared by the web app and the collab service
-templates/          Built-in document templates
-eval/               Evaluations for AI patches, the assistant and workspace answers
-test/               End-to-end tests, stub model and connector stub
-docker/             Dockerfiles and the frontend's nginx configuration
-charts/arxtic/      Helm chart
-docs/               Getting started, product spec, configuration, self-hosting, connectors, workspaces, agents and contracts
-```
-
-The product is described in [docs/ARXTIC.md](docs/ARXTIC.md) and the guides it lists, and the
-interfaces between its parts in [docs/CONTRACTS.md](docs/CONTRACTS.md).
-Why it's built this way is in [docs/DECISIONS.md](docs/DECISIONS.md),
-and what's still open in [docs/FOLLOW-UPS.md](docs/FOLLOW-UPS.md).
-Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Security
-
-Please report vulnerabilities privately as described in
-[SECURITY.md](SECURITY.md).
+- [What Arxtic is](docs/ARXTIC.md), with all its guides.
+- [Self-hosting](docs/self-hosting.md) for your team, with Helm, and [every setting](docs/configuration.md).
+- [How the parts talk to each other](docs/CONTRACTS.md), [why it is built this way](docs/DECISIONS.md) and
+  [what is still open](docs/FOLLOW-UPS.md).
+- [Changelog](CHANGELOG.md): what changed in each release. [Upgrades](docs/self-hosting.md#upgrades-and-migrations) says how to take one.
+- [Contributing](CONTRIBUTING.md): the development setup, the tests and how to send a change.
+- [Security](SECURITY.md): how to report a vulnerability in private. Fixes go into the latest release.
 
 ## License
 
-Copyright (C) 2026 The Arxtic Authors.
-SPDX-License-Identifier: `AGPL-3.0-only`
+Arxtic is free software under the [GNU Affero General Public License, version 3 only](LICENSE) ([NOTICE](NOTICE)). You may run
+it, change it and charge for it. If people use your changed version over a network, offer them its source code: the
+**Source code** link in the footer is there for that ([setting](docs/shared-settings.md)). The parts it shares with other apps
+are in [packages](https://github.com/jagveerllc/packages), under the same license.
 
-Arxtic is licensed under the [GNU Affero General Public License, version 3
-only](LICENSE) (not "or any later version"); see [NOTICE](NOTICE).
-If you run a modified version as a network service, the AGPL requires you to
-offer its source code to the service's users.
+The name and the logo aren't covered by the license. [TRADEMARKS.md](TRADEMARKS.md) says how you may use them.

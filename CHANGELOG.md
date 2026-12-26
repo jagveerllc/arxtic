@@ -4,6 +4,12 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## Unreleased
+
+- **Source code** in the footer leads to the source of exactly the release that runs. If you host Arxtic with changed code, set
+  `Links:source` to yours ([settings](docs/shared-settings.md)).
+- [TRADEMARKS.md](TRADEMARKS.md) says how the names and logos may be used.
+
 ## 0.36.1 (2026-12-26)
 
 - The notice says who the authors are.
@@ -396,7 +402,7 @@ without Accounts is gone, and this version is about 2,800 lines smaller than the
   MCP sign-in at the identity provider (`Mcp:OAuth:*`; connections through Accounts and API keys stay).
   `Workspaces:Product` is now `Instance:Id`. The chart refuses the removed keys.
 - Removed: `compose.oidc.yaml`, `compose.release.yaml` and the Keycloak demo. Accounts' development stack runs the two
-  together ([README](README.md#quick-start)).
+  together ([README](README.md#run-it-on-your-computer)).
 - Removed: reading connected GitHub accounts and migration history from before 0.6.
 - Removed: community profiles, with their tables and data. The chart refuses the `community` switch of
   `config.features`. The database no longer records which issuer it belongs to.
