@@ -7,6 +7,9 @@
 # (see NGINX_ENVSUBST_FILTER in the Dockerfile); every other $name below is an
 # nginx variable.
 
+# What the access log says of a request (requests, in the servers below).
+include /etc/nginx/snippets/request-log.conf;
+
 # API_UPSTREAM reduced to scheme://host[:port]. Any path is dropped, because a
 # proxy_pass URL built from a variable replaces the request URI. Empty means
 # the /api/ proxy is disabled and those paths return 404.
@@ -75,6 +78,7 @@ server {
     index index.html;
 
     server_tokens off;
+    access_log /var/log/nginx/access.log requests;
     absolute_redirect off;
 
     # Access tokens carry the workspaces claim (one product's entitlements for
@@ -104,9 +108,7 @@ server {
     }
 
     # Backend routes when API_UPSTREAM is set (compose, or Kubernetes without
-    # an Ingress/HTTPRoute). /health/ is proxied too so the stack can be
-    # checked through this port; the backend only reports statuses there. The
-    # chart's Ingress and HTTPRoute route /api only.
+    # an Ingress/HTTPRoute). The chart's Ingress and HTTPRoute route /api only.
     location ^~ /api/ {
         # Uploads (files, imports); the backend enforces its own limits.
         client_max_body_size ${NGINX_API_MAX_BODY_SIZE};
@@ -128,28 +130,24 @@ server {
         limit_req zone=arxtic_public_per_ip burst=60 nodelay;
         limit_req_status 429;
         client_max_body_size 1k;
-        access_log off;
-        error_log /var/log/nginx/error.log crit;
+        include /etc/nginx/snippets/secret-path.conf;
         include /etc/nginx/snippets/api-proxy.conf;
     }
     # Opening a document link (C16): not logged, since the path is the link.
     location ^~ /api/links/ {
         client_max_body_size 1k;
-        access_log off;
+        include /etc/nginx/snippets/secret-path.conf;
         include /etc/nginx/snippets/api-proxy.conf;
     }
     # Source hooks (C34): anonymous, so limited per client address, with their
     # own body limit (NGINX_HOOKS_MAX_BODY_SIZE; the API caps them at
     # Sources:Hooks:MaxBodyBytes). Not logged: a hook's URL may carry its
-    # secret (/api/hooks/s/<id>/<token>, for senders that can only set a URL),
-    # and nginx's error lines (a body too large, one buffered to disk, a
-    # refused request) quote the request line, so only critical ones are kept.
+    # secret (/api/hooks/s/<id>/<token>, for senders that can only set a URL).
     location ^~ /api/hooks/ {
         limit_req zone=arxtic_hooks_per_ip burst=60 nodelay;
         limit_req_status 429;
         client_max_body_size ${NGINX_HOOKS_MAX_BODY_SIZE};
-        access_log off;
-        error_log /var/log/nginx/error.log crit;
+        include /etc/nginx/snippets/secret-path.conf;
         include /etc/nginx/snippets/api-proxy.conf;
     }
     # The MCP server (C27) and its OAuth protected-resource metadata (RFC 9728),
@@ -163,9 +161,9 @@ server {
         client_max_body_size 1k;
         include /etc/nginx/snippets/api-proxy.conf;
     }
+    # The API's own checks say which of its parts work: whoever runs the app asks the container or the pod itself.
     location ^~ /health/ {
-        access_log off;
-        include /etc/nginx/snippets/api-proxy.conf;
+        return 404;
     }
 
     # Collaboration WebSockets (the collab service) when COLLAB_UPSTREAM is set.
@@ -185,7 +183,7 @@ server {
     # sending no referrer, so the token never leaves in a Referer header. Not
     # logged, for the same reason.
     location ^~ /p/ {
-        access_log off;
+        include /etc/nginx/snippets/secret-path.conf;
         root /tmp/instance-shell;
         try_files /index.html =404;
         add_header Cache-Control "no-cache" always;
@@ -197,7 +195,7 @@ server {
     # Document links (C16): the app shell at /l/<token>. Not logged, since the
     # path is the link.
     location ^~ /l/ {
-        access_log off;
+        include /etc/nginx/snippets/secret-path.conf;
         root /tmp/instance-shell;
         try_files /index.html =404;
         add_header Cache-Control "no-cache" always;

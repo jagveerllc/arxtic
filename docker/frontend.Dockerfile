@@ -8,7 +8,7 @@
 # reads GET /api/config at startup. Runtime settings (environment variables):
 #
 #   API_UPSTREAM     Backend base URL (scheme://host:port). When set, nginx
-#                    proxies /api/ and /health/ to it. Leave empty when an
+#                    proxies /api/ to it. Leave empty when an
 #                    Ingress or HTTPRoute routes those paths to the backend.
 #   COLLAB_UPSTREAM  Collab service base URL. When set, nginx proxies the
 #                    /collab WebSocket to it (only that exact path).

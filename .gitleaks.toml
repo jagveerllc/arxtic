@@ -25,10 +25,9 @@ regexes = [
 ]
 
 [[allowlists]]
-description = "Names of settings and of browser storage"
+description = "Names of settings"
 regexTarget = "match"
 regexes = [
   '''key: previous-signing-secret-\d''',
   '''s\.storageS3SecretAccessKey''',
-  '''xygnal\.campaign\.v\d''',
 ]

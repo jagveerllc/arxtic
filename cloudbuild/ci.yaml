@@ -49,7 +49,7 @@ timeout: 5400s
 steps:
   # The checks of the source files come before anything writes to the checkout.
   - id: scripts
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
+    name: gcr.io/cloud-builders/docker:29@sha256:d495d41c3986504a473c0dc0cc39c01139f62451b2b3112b6ff31fe11ae499d5
     entrypoint: bash
     args:
       - -c
@@ -160,13 +160,13 @@ steps:
 
   - id: chart
     waitFor: [scripts]
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
+    name: gcr.io/cloud-builders/docker:29@sha256:d495d41c3986504a473c0dc0cc39c01139f62451b2b3112b6ff31fe11ae499d5
     entrypoint: bash
     args: ["-c", ". cloudbuild/lib.sh && cb_check chart cb_charts"]
 
   - id: images
     waitFor: [scripts]
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
+    name: gcr.io/cloud-builders/docker:29@sha256:d495d41c3986504a473c0dc0cc39c01139f62451b2b3112b6ff31fe11ae499d5
     entrypoint: bash
     args: ["-c", ". cloudbuild/lib.sh && cb_check images cb_build_images load"]
 
@@ -210,7 +210,7 @@ steps:
   # On the build VM's 127.0.0.1, where cb_host_run reaches it.
   - id: stack
     waitFor: [e2e-tooling, collab]
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
+    name: gcr.io/cloud-builders/docker:29@sha256:d495d41c3986504a473c0dc0cc39c01139f62451b2b3112b6ff31fe11ae499d5
     entrypoint: bash
     env:
       - COMPOSE_PROJECT_NAME=arxtic-e2e
@@ -256,7 +256,7 @@ steps:
         docker compose down --volumes >/dev/null 2>&1 || true
 
   - id: ci-verified
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
+    name: gcr.io/cloud-builders/docker:29@sha256:d495d41c3986504a473c0dc0cc39c01139f62451b2b3112b6ff31fe11ae499d5
     entrypoint: bash
     args:
       - -c

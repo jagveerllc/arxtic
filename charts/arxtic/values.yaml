@@ -489,7 +489,7 @@ frontend:
       memory: 32Mi
     limits:
       memory: 128Mi
-  # Backend URL nginx proxies /api/ and /health/ to. When empty, the chart
+  # Backend URL nginx proxies /api/ to. When empty, the chart
   # points it at the backend Service if neither ingress nor httpRoute is
   # enabled (so `kubectl port-forward` to the frontend works), and disables
   # the proxy otherwise, because the Ingress/HTTPRoute routes /api.
@@ -517,6 +517,8 @@ frontend:
   csp:
     connectSrc: []
     frameSrc: []
+    # Where profile pictures come from, such as https://images.example.org, when it isn't the app itself.
+    imgSrc: []
     scriptSrc: []
   podAnnotations: {}
   podLabels: {}
@@ -593,11 +595,12 @@ httpRoute:
 networkPolicy:
   enabled: false
   # Peers allowed to reach the API and frontend, e.g. the ingress controller
-  # namespace. Empty allows all sources.
+  # namespace. Empty allows all sources, but the API is open to them only if
+  # an Ingress or HTTPRoute is on: otherwise only the frontend asks it.
   ingressFrom: []
   # Let the API and worker reach the internet (AI providers, OIDC discovery,
-  # GitHub and source connectors). 169.254.169.254 (cloud metadata)
-  # is excluded; add it to extraEgress if workload identity needs it.
+  # GitHub and source connectors), but not the cloud's metadata server; add
+  # 169.254.169.254/32 to extraEgress if workload identity needs it.
   allowExternalEgress: true
   # Extra egress rules for the API and worker (e.g. an in-cluster database or
   # identity provider).

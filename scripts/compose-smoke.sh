@@ -19,8 +19,9 @@ print("ok    " + sys.argv[1])
 ' "$1"
 }
 
-curl -fsS "$base/health/ready"
-echo
+status=$(curl -s -o /dev/null -w '%{http_code}' "$base/health/ready")
+[[ "$status" == 404 ]] || { echo "FAILED: /health/ready answered $status, not 404: it is for whoever runs the app"; exit 1; }
+echo "ok    the API's own checks aren't public"
 
 config=$(curl -fsS "$base/api/config")
 echo "$config"
