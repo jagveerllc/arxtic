@@ -1,0 +1,75 @@
+{
+  "name": "@arxtic/doc-core",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@tiptap/core": "3.32.2",
+    "@tiptap/extension-code": "3.32.2",
+    "@tiptap/extension-code-block": "3.32.2",
+    "@tiptap/extension-details": "3.32.2",
+    "@tiptap/extension-hard-break": "3.32.2",
+    "@tiptap/extension-heading": "3.32.2",
+    "@tiptap/extension-highlight": "3.32.2",
+    "@tiptap/extension-link": "3.32.2",
+    "@tiptap/extension-list": "3.32.2",
+    "@tiptap/extension-paragraph": "3.32.2",
+    "@tiptap/extension-table": "3.32.2",
+    "@tiptap/extension-underline": "3.32.2",
+    "@tiptap/extension-unique-id": "3.32.2",
+    "@tiptap/markdown": "3.32.2",
+    "@tiptap/pm": "3.32.2",
+    "@tiptap/starter-kit": "3.32.2",
+    "@tiptap/y-tiptap": "3.0.12",
+    "yjs": "13.6.33"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "diff": "9.0.0",
+    "marked": "18.4.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@tiptap/core": "3.32.2",
+    "@tiptap/extension-code": "3.32.2",
+    "@tiptap/extension-code-block": "3.32.2",
+    "@tiptap/extension-details": "3.32.2",
+    "@tiptap/extension-hard-break": "3.32.2",
+    "@tiptap/extension-heading": "3.32.2",
+    "@tiptap/extension-highlight": "3.32.2",
+    "@tiptap/extension-link": "3.32.2",
+    "@tiptap/extension-list": "3.32.2",
+    "@tiptap/extension-paragraph": "3.32.2",
+    "@tiptap/extension-table": "3.32.2",
+    "@tiptap/extension-underline": "3.32.2",
+    "@tiptap/extension-unique-id": "3.32.2",
+    "@tiptap/markdown": "3.32.2",
+    "@tiptap/pm": "3.32.2",
+    "@tiptap/starter-kit": "3.32.2",
+    "@tiptap/y-tiptap": "3.0.12",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "yjs": "13.6.33"
+  },
+  "description": "Arxtic document model: schema, Markdown, projections, suggestions and the Yjs bridge"
+}

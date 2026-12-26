@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Reported by GET /api/config. Release builds pass -p:Version=X.Y.Z (or 0.0.0-main.sha-<sha7>). -->
+    <Version>0.0.0-dev</Version>
+    <!-- The endpoints' request delegates are generated at build time (ASP.NET Core's request delegate generator)
+         instead of compiled by every host as it starts: about a second of CPU, which every API test's host paid. A Map
+         call the generator can't handle stays on the runtime path, with a build warning (RDGnnn). -->
+    <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Arxtic.Application\Arxtic.Application.csproj" />
+    <ProjectReference Include="..\Arxtic.Infrastructure\Arxtic.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
+    <!-- The MCP server (CONTRACTS C27.1), Apache-2.0. Pinned exactly; a newer major is upgraded by hand. -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+    <!-- Design-time only: lets `dotnet ef` use this project as the startup project. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <!-- EF Core Design 10.0.0 pulls System.Security.Cryptography.Pkcs 9.0.0, which has published advisories. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Mcp/Document.html" />
+    <EmbeddedResource Include="Mcp/mcp-icon.jpg" LogicalName="mcp-icon.jpg" />
+  </ItemGroup>
+</Project>

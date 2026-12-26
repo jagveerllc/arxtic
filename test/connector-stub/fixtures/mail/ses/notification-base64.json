@@ -1,0 +1,11 @@
+{
+  "Type": "Notification",
+  "MessageId": "22b80b92-fdea-4c2c-8f9d-bdfb0c7bf326",
+  "TopicArn": "arn:aws:sns:us-east-1:123456789012:arxtic-inbound",
+  "Message": "{\"notificationType\":\"Received\",\"receipt\":{\"timestamp\":\"2026-12-09T07:31:48.000Z\",\"processingTimeMillis\":222,\"recipients\":[\"abcdefghijklmnopqrst@in.example.org\"],\"spamVerdict\":{\"status\":\"PASS\"},\"virusVerdict\":{\"status\":\"PASS\"},\"spfVerdict\":{\"status\":\"PASS\"},\"dkimVerdict\":{\"status\":\"PASS\"},\"dmarcVerdict\":{\"status\":\"GRAY\"},\"action\":{\"type\":\"SNS\",\"topicArn\":\"arn:aws:sns:us-east-1:123456789012:arxtic-inbound\",\"encoding\":\"BASE64\"}},\"mail\":{\"timestamp\":\"2026-12-09T07:31:48.000Z\",\"source\":\"ada@example.org\",\"messageId\":\"d6iitobk75ur44p8kdnnp7g2n800\",\"destination\":[\"abcdefghijklmnopqrst@in.example.org\"],\"headersTruncated\":false,\"headers\":[],\"commonHeaders\":{\"from\":[\"ada@example.org\"],\"to\":[\"abcdefghijklmnopqrst@in.example.org\"],\"subject\":\"Quarterly numbers\"}},\"content\":\"RnJvbTogIkFkYSBMb3ZlbGFjZSIgPGFkYUBleGFtcGxlLm9yZz4NClRvOiBhYmNkZWZnaGlqa2xtbm9wcXJzdEBpbi5leGFtcGxlLm9yZw0KU3ViamVjdDogUXVhcnRlcmx5IG51bWJlcnMNCkRhdGU6IFdlZCwgMDkgRGVjIDIwMjYgMDc6MzE6NDggKzAwMDANCk1lc3NhZ2UtSUQ6IDxzZXMtZml4dHVyZS0xQGV4YW1wbGUub3JnPg0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpSZXZlbnVlIGdyZXcgMTIlIHRoaXMgcXVhcnRlci4NCg==\"}",
+  "Timestamp": "2026-12-09T07:31:48.000Z",
+  "SignatureVersion": "2",
+  "Signature": "tZu4Ji7lHmQIVKx4nHjowrBSgBymBrp7VRhpwzoSmZezAgpVqycZZq8zkO1uXMUM+SddEUqJFOmA4PL2rlRSMamY8IkgAHLD6aFGQyx23GUSN/x42uV4WCv1X0YtzP0oSKShCmvqtu001OngY1MuG6M6J+oS9YvTFZCCFHAseRIRh4w234caEWC8iYnIbd/3e3G9g0nV1frnrY5WjlbGoaO7WeOI6p9OVc0GV5E50XDWFlXkwBmvltU4aj4dNT8+8z0OGzGHsQcT1T9A+s7gyhRQBF/z9789dIBfOsdqcJ2lzz6xInL6uOeSk651y0TSDqjhApyd6LeOYSC29Z/v0Q==",
+  "SigningCertURL": "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-0000000000000000000000000000000a.pem",
+  "UnsubscribeURL": "https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:123456789012:arxtic-inbound:0000"
+}

@@ -1,0 +1,57 @@
+{
+  "key": "sample:battlecard",
+  "name": "Sample: sales battlecard",
+  "description": "",
+  "brief": "A brief on Acme Desk for Harbor's sales team, read minutes before a call: how we win, what they charge and what they shipped. Plain, factual and short.",
+  "markdown": "This is a sample: how a help desk called Harbor could prepare for calls where Acme Desk comes up. Its two sources are notes that stand in for Acme's own pages. Acme raised a price after this was written, so Arxtic suggests an edit in a moment. Open it, read the quote it is based on, and accept or reject it.\n\n<!-- live:win -->\n## How we win\n\n- **Price for a real team.** Ten people pay $190 a month with us, everything included. Acme's Team plan is $250 for the same ten, and its AI answers come on top.\n- **Every channel from the first day.** Acme's free plan only answers email. Ours has chat and phone too.\n- **Moving is our job.** We bring over the old tickets within two days. Ask how many they would hate to lose.\n<!-- /live -->\n\n<!-- live:pricing -->\n## Pricing\n\n| Plan | Price | What's included |\n|---|---|---|\n| Starter | Free | Up to 2 agents, email inbox |\n| Team | $25 per agent per month | Chat, shared inbox, reports |\n| Business | $59 per agent per month | Single sign-on, audit log, 99.9% uptime guarantee |\n\nAI answers cost extra on every plan: $0.90 for each conversation they resolve.\n<!-- /live -->\n\n<!-- live:shipped -->\n## What they shipped\n\n- **December 9:** Reports can be scheduled and sent by email.\n- **November 18:** WhatsApp messages arrive in the shared inbox.\n- **October 27:** Business customers can export the audit log.\n<!-- /live -->\n\n## What they say, and our answer\n\n- **“Acme starts free.”** It does, for two agents and email only. Ask how many people answer customers today.\n- **“Acme's AI answers most questions.”** Each one it resolves costs $0.90. Ask how many conversations they have in a month, and do the sum together.\n\n## What to try next\n\n- Change a price in the note, under Sources in this project, and watch this document follow.\n- Type /live in any document to add a section that reads a source of your own.\n",
+  "sections": [
+    {
+      "ref": "win",
+      "title": "How we win",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "section": "pricing" },
+        { "section": "shipped" }
+      ]
+    },
+    {
+      "ref": "pricing",
+      "title": "Pricing",
+      "instruction": "A table of the competitor's plans with the columns Plan, Price and What's included: one row per plan, in the order the pricing page lists them, each price with its unit. Below the table, one line for each add-on that costs extra.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "pricingPage",
+          "label": "Acme Desk pricing page",
+          "name": "Acme Desk pricing page",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Acme Desk pricing\n\nStarter: free, for up to 2 agents. Includes an email inbox.\n\nTeam: $29 per agent per month. Includes chat, a shared inbox and reports.\n\nBusiness: $59 per agent per month. Includes single sign-on, an audit log and a 99.9% uptime guarantee.\n\nAI answers are an add-on for every plan: $0.90 for each conversation they resolve."
+        }
+      ]
+    },
+    {
+      "ref": "shipped",
+      "title": "What they shipped",
+      "instruction": "A bulleted list of their releases, newest first: the date in bold, then what is new in one line.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "changelog",
+          "label": "Acme Desk changelog",
+          "name": "Acme Desk changelog",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Acme Desk changelog\n\nDecember 9: Reports can be scheduled and sent by email.\n\nNovember 18: WhatsApp messages arrive in the shared inbox.\n\nOctober 27: Business customers can export the audit log."
+        }
+      ]
+    }
+  ]
+}

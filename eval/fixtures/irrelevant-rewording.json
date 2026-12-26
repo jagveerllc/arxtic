@@ -1,0 +1,55 @@
+{
+  "id": "irrelevant-rewording",
+  "category": "irrelevant",
+  "description": "Marketing copy is reworded with the same facts.",
+  "document": {
+    "title": "Orbital Freight overview",
+    "outline": [
+      "Company",
+      "Customers",
+      "Pricing"
+    ]
+  },
+  "section": {
+    "title": "Company",
+    "instruction": "A short company overview: what they do, headcount, founding.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "Orbital Freight builds route-planning software for regional trucking fleets."
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "It was founded in 2017 by two former dispatchers and has about 250 employees."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Orbital Freight home page",
+      "connector": "WebPage",
+      "url": "https://orbitalfreight.example",
+      "before": [
+        "# Route planning for regional fleets",
+        "Orbital Freight helps regional trucking fleets plan better routes.",
+        "Founded in 2017 by two dispatchers. 250 people and growing."
+      ],
+      "after": [
+        "# Smarter routes for regional trucking",
+        "Orbital Freight gives regional trucking fleets better route plans, every day.",
+        "Founded in 2017 by two dispatchers. 250 people and growing."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": false,
+    "reference": {
+      "changed": false,
+      "summary": "",
+      "edits": []
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "id": "table-plan-removed",
+  "category": "table",
+  "description": "A plan is retired; its row is removed.",
+  "document": {
+    "title": "Streamly pricing tracker",
+    "outline": [
+      "Plans",
+      "History"
+    ]
+  },
+  "section": {
+    "title": "Plans",
+    "instruction": "Streamly's current plans: name, price, video hours.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "table",
+        "markdown": [
+          "| Plan | Price | Video hours |",
+          "|---|---|---|",
+          "| Basic | $8/mo | 10 |",
+          "| Plus | $18/mo | 40 |",
+          "| Studio | $45/mo | Unlimited |"
+        ]
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "Annual billing saves two months."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Streamly plans",
+      "connector": "WebPage",
+      "url": "https://streamly.example/plans",
+      "before": [
+        "Basic — $8/mo — 10 video hours",
+        "Plus — $18/mo — 40 video hours",
+        "Studio — $45/mo — unlimited video hours",
+        "Save two months with annual billing."
+      ],
+      "after": [
+        "Basic — $8/mo — 10 video hours",
+        "Studio — $45/mo — unlimited video hours",
+        "The Plus plan was retired on October 1, 2026; existing subscribers keep it until renewal.",
+        "Save two months with annual billing."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "after": [
+          "| Plan | Price | Video hours |",
+          "|---|---|---|",
+          "| Basic | $8/mo | 10 |",
+          "| Studio | $45/mo | Unlimited |"
+        ],
+        "contains": [
+          "Basic",
+          "Studio"
+        ],
+        "absent": [
+          "Plus"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "The Plus plan was retired.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "| Plan | Price | Video hours |\n|---|---|---|\n| Basic | $8/mo | 10 |\n| Studio | $45/mo | Unlimited |",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "The Plus plan was retired on October 1, 2026"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

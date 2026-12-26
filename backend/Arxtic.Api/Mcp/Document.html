@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arxtic document</title>
+<style>
+  :root{color-scheme:light dark;--ink:light-dark(#192634,#ecf1f6);--soft:light-dark(#52667a,#b6c5d4);
+    --line:light-dark(#dbe5ee,#394653);--accent:light-dark(#155ea1,#84c9ff);--paper:light-dark(#fff,#171e27)}
+  *{box-sizing:border-box}body{margin:0;font:14px/1.55 system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere}
+  main{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--soft);font-size:13px}
+  strong{font-size:15px;color:var(--accent)}h1{margin:10px 0 14px;font:600 1.65em/1.28 Georgia,serif}
+  article{max-height:315px;overflow:auto;overscroll-behavior:contain;padding-right:5px;font:16px/1.6 Georgia,serif}
+  article>:first-child{margin-top:0}p{white-space:pre-wrap;margin:0 0 .8em}h2{font:600 1em/1.4 system-ui,sans-serif;margin:1em 0 .3em}
+  footer{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+  button{border:none;background:none;color:var(--accent);font:600 14px system-ui;cursor:pointer;padding:10px 0}
+  button:hover{text-decoration:underline}
+  button::after{content:"";display:inline-block;margin-left:7px;width:6px;height:6px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg) translateY(-1px)}
+</style>
+<main aria-live="polite" hidden>
+  <header><strong>Arxtic</strong><span id="status"></span></header>
+  <h1></h1><article tabindex="0" aria-label="Document preview"></article>
+  <footer><span id="more"></span><button hidden type="button">Open in Arxtic</button></footer>
+</main>
+<script>
+'use strict';
+const main=document.querySelector('main'),article=document.querySelector('article'),openButton=document.querySelector('button');
+let seq=0,ready=false;
+function send(method,params,request=false){
+  if(parent!==window)parent.postMessage({jsonrpc:'2.0',...(request?{id:++seq}:{}),method,params},'*');
+}
+function link(value,id){
+  try{
+    const url=new URL(value);
+    if(url.origin==='__APP_ORIGIN__'&&!url.username&&!url.password&&!url.search&&!url.hash&&
+      /^\/w\/[a-z0-9_-]+\/d\/[a-f\d-]{36}$/i.test(url.pathname)&&url.pathname.endsWith('/'+id))return url.href;
+  }catch{}
+}
+function render(doc,meta){
+  if(!Array.isArray(doc?.blocks)||typeof doc.title!=='string')return;
+  document.querySelector('h1').textContent=doc.title;
+  const pending=doc.suggestions?.length||0;
+  document.querySelector('#status').textContent=pending?pending+(pending===1?' suggestion':' suggestions'):'Accepted text';
+  article.replaceChildren();
+  let shortened=doc.truncated||doc.blocks.length>35;
+  for(const block of doc.blocks.slice(0,35)){
+    if(typeof block?.markdown!=='string')continue;
+    const heading=block.type==='heading',node=document.createElement(heading?'h2':'p');
+    const text=block.markdown.slice(0,2400);
+    node.textContent=heading?text.replace(/^#{1,6}\s+/,''):text;
+    shortened||=block.truncated||text.length<block.markdown.length;
+    article.append(node);
+  }
+  if(!article.textContent.trim())article.textContent='No accepted text yet.';
+  article.scrollTop=0;
+  document.querySelector('#more').textContent=shortened?'Partial preview':'Document preview';
+  const url=link(meta?.documentUrl,doc.id);
+  openButton.hidden=!url;
+  openButton.onclick=()=>{
+    if(!url)return;
+    if(!ready&&window.openai?.openExternal)window.openai.openExternal({href:url});
+    else send('ui/open-link',{url},true);
+  };
+  main.hidden=false;
+}
+window.addEventListener('message',event=>{
+  if(event.source!==parent||event.data?.jsonrpc!=='2.0')return;
+  const {id,result,method,params}=event.data;
+  if(id===1&&result&&!ready){
+    ready=true;
+    send('ui/notifications/initialized',{});
+    new ResizeObserver(()=>send('ui/notifications/size-changed',{height:main.offsetHeight})).observe(main);
+  }
+  if(method==='ui/notifications/tool-result')render(params?.structuredContent,params?._meta);
+});
+send('ui/initialize',{appInfo:{name:'Arxtic',version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'},true);
+window.addEventListener('openai:set_globals',e=>render(e.detail?.globals?.toolOutput,e.detail?.globals?.toolResponseMetadata));
+render(window.openai?.toolOutput,window.openai?.toolResponseMetadata);
+</script>
+</html>

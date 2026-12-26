@@ -1,0 +1,49 @@
+{{- /* The service that holds open documents. */}}
+{{- define "arxtic.collab.env" -}}
+{{- $secret := include "arxtic.secretName" . }}
+{{- include "arxtic.database.env" (dict "root" . "secretName" $secret "maxPoolSize" .Values.collab.maxPoolSize) }}
+- name: Collab__InternalSecret
+  {{- include "arxtic.secretKeyRef" (dict "name" $secret "key" "collab-internal-secret" "optional" false) | nindent 2 }}
+- name: Collab__TokenSecret
+  {{- include "arxtic.secretKeyRef" (dict "name" $secret "key" "collab-token-secret" "optional" false) | nindent 2 }}
+- name: Collab__Port
+  value: "8080"
+- name: Collab__InternalPort
+  value: "8081"
+- name: Logging__Level
+  value: {{ .Values.collab.logLevel | quote }}
+{{- /* Metrics over OTLP to the API's collector, as arxtic-collab (config.telemetry.serviceName names the API and the worker). */}}
+{{- include "arxtic.setting" (dict "name" "Telemetry" "value" (pick .Values.config.telemetry "otlpEndpoint" "otlpProtocol")) }}
+{{- include "arxtic.setting" (dict "name" "Collab" "value" .Values.collab.settings) }}
+{{- end }}
+{{- if .Values.collab.enabled }}
+{{- $v := .Values.collab }}
+{{- $labels := dict "root" . "component" "collab" }}
+# One replica: open documents live in its memory (several need the Redis extension, not built yet). Recreate stops the old
+# pod, which stores every open document, before the new one starts, so two never write one document. It has the API's
+# ServiceAccount, for the same access to the database.
+{{ include "arxtic.deployment" (dict "root" . "component" "collab" "values" (merge (dict "replicaCount" 1) $v)
+  "env" (include "arxtic.collab.env" .) "secret" true "serviceAccount" (include "arxtic.serviceAccountName" .)
+  "strategy" (dict "type" "Recreate") "ports" (list (dict "name" "internal" "containerPort" 8081 "protocol" "TCP"))) }}
+---
+# /collab and health checks only: collab.service.type may expose it.
+{{ include "arxtic.service" (dict "root" . "component" "collab" "values" (merge (dict "port" 8080) $v.service)) }}
+---
+# The internal API (Collab:Url), for the API and the worker only: always ClusterIP, never exposed outside the
+# cluster, whatever collab.service.type is.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "arxtic.componentName" (list . "collab-internal") }}
+  labels:
+    {{- include "arxtic.componentLabels" $labels | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: internal
+      port: 8081
+      targetPort: internal
+      protocol: TCP
+  selector:
+    {{- include "arxtic.componentSelectorLabels" $labels | nindent 4 }}
+{{- end }}

@@ -1,0 +1,27 @@
+{
+  "id": "title-match-holiday-calendar",
+  "category": "lookup",
+  "description": "The question's words are in a document's title, not its text: its first blocks are read.",
+  "question": "Which days are in the holiday calendar?",
+  "documents": [
+    {
+      "title": "Holiday calendar 2027",
+      "project": "People",
+      "blocks": ["- 1 January: New Year's Day", "- 3 April: Good Friday", "- 25 December: Christmas Day"]
+    },
+    {
+      "title": "Vacation policy",
+      "project": "People",
+      "blocks": ["# Vacation policy", "Everyone gets 25 days of annual leave, plus public holidays."]
+    }
+  ],
+  "expect": {
+    "retrieves": ["Holiday calendar 2027"],
+    "cites": ["Holiday calendar 2027"],
+    "answerContains": ["Good Friday"],
+    "reference": {
+      "answer": "The holiday calendar lists New Year's Day (1 January), Good Friday (3 April) and Christmas Day (25 December) (Holiday calendar 2027).",
+      "citations": [{ "document": "Holiday calendar 2027", "quote": "3 April: Good Friday" }]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@arxtic/connector-stub",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "The end-to-end connector stub (CONTRACTS C41): every provider the connectors reach, with no dependencies",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}

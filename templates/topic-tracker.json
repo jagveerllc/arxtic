@@ -1,0 +1,33 @@
+{
+  "key": "topic-tracker",
+  "name": "Topic tracker",
+  "description": "Follow a news feed and get a daily summary of developments on your topic.",
+  "brief": "A tracker for one topic, for readers who want to know what is happening without following every story. Factual and even-handed.",
+  "markdown": "What is happening with this topic, kept current from the news.\n\n<!-- live:state -->\n## State of play\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:latest -->\n## Latest\n\n_Arxtic fills this in._\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "latest",
+      "title": "Latest",
+      "instruction": "",
+      "mode": "AddItems",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "addPosition": "Top",
+      "inputs": [
+        { "slot": "news", "label": "News RSS feed URL", "name": "News feed", "connector": "Rss", "fields": ["feedUrl"], "checkInterval": "Hourly" }
+      ]
+    },
+    {
+      "ref": "state",
+      "title": "State of play",
+      "instruction": "Two short paragraphs on the current state of play: what has happened, where things stand now, and what is expected next, from the page and the latest items.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Daily", "time": "09:00" },
+      "inputs": [
+        { "slot": "page", "label": "URL of a page that tracks the topic", "name": "Topic page", "connector": "WebPage", "fields": ["url"], "checkInterval": "Every6Hours" },
+        { "section": "latest" }
+      ]
+    }
+  ]
+}

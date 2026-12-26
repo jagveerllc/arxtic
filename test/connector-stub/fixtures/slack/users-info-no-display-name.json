@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "user": {
+    "id": "U0LIN00002",
+    "team_id": "T0STUB0001",
+    "name": "lin",
+    "deleted": false,
+    "real_name": "Lin Chen",
+    "tz": "Europe/London",
+    "is_bot": false,
+    "profile": {
+      "real_name": "Lin Chen",
+      "display_name": "",
+      "real_name_normalized": "Lin Chen",
+      "display_name_normalized": "",
+      "email": "lin@example.org",
+      "image_48": "https://avatars.example.org/U0LIN00002.png"
+    }
+  }
+}

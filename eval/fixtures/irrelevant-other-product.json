@@ -1,0 +1,54 @@
+{
+  "id": "irrelevant-other-product",
+  "category": "irrelevant",
+  "description": "The page's other product changes price; the section's product doesn't.",
+  "document": {
+    "title": "Acme Docs evaluation",
+    "outline": [
+      "Summary",
+      "Acme Docs pricing",
+      "Alternatives"
+    ]
+  },
+  "section": {
+    "title": "Acme Docs pricing",
+    "instruction": "What Acme Docs costs, per user, monthly and yearly.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "Acme Docs costs $8 per user per month, or $80 per user per year."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Acme pricing for all products",
+      "connector": "WebPage",
+      "url": "https://acme.example/all-pricing",
+      "before": [
+        "# All products",
+        "## Acme Docs",
+        "$8 per user per month, or $80 per user per year.",
+        "## Acme Chat",
+        "$5 per user per month, or $50 per user per year."
+      ],
+      "after": [
+        "# All products",
+        "## Acme Docs",
+        "$8 per user per month, or $80 per user per year.",
+        "## Acme Chat",
+        "$6 per user per month, or $60 per user per year. Now with huddles."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": false,
+    "reference": {
+      "changed": false,
+      "summary": "",
+      "edits": []
+    }
+  }
+}

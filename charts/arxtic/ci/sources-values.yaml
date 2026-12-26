@@ -1,0 +1,39 @@
+# Every connected source with its secret, files in S3, search by meaning, telemetry and the assistant sold on its own.
+config:
+  commerce:
+    resources:
+      assistant: studio
+  github:
+    app:
+      appId: "1001"
+      slug: arxtic-example
+      clientId: Iv1.example
+  sources:
+    google: { clientId: example-google-client }
+    notion: { clientId: example-notion-client }
+    slack: { clientId: example-slack-client }
+    linear: { clientId: example-linear-client }
+    # Postmark posts each message to {publicUrl}/api/hooks/email.
+    inboundEmail:
+      format: postmark
+      addressTemplate: "{token}@in.example.org"
+  storage:
+    provider: s3
+    s3: { bucket: files, accessKeyId: AKID }
+  retrieval: { enabled: true, provider: gemini, model: example-embedding }
+  telemetry:
+    otlpEndpoint: http://otel-collector.observability:4318
+    otlpProtocol: HttpProtobuf
+    traceSampleRatio: 0.25
+    serviceName: arxtic-eu
+secrets:
+  githubAppClientSecret: placeholder-github-app-client-secret
+  githubAppPrivateKey: placeholder-github-app-private-key
+  githubAppWebhookSecret: placeholder-github-app-webhook-secret
+  googleClientSecret: placeholder-google-client-secret
+  notionClientSecret: placeholder-notion-client-secret
+  slackClientSecret: placeholder-slack-client-secret
+  linearClientSecret: placeholder-linear-client-secret
+  inboundEmailSecret: placeholder-inbound-email-secret
+  storageS3SecretAccessKey: placeholder-s3-secret-access-key
+  retrievalApiKey: placeholder-retrieval-api-key

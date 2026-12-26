@@ -1,0 +1,32 @@
+Document: Rust reading list
+Outline of the whole document (for orientation; only the section below can change):
+  - Reading list
+
+Section: Reading list
+Instruction: Add each new post from the feed as a bullet: linked title, then the author. The list is oldest first.
+Mode: Add new items. Add one entry for each item in the sources that the section doesn't have yet, written like the existing entries and as the instruction says. Don't change or remove existing entries. Only two ops are allowed: "insert_before" block "b1" to add at the top, or "insert_after" block "b2" to add at the bottom; use the end where the section puts its newest entries. Never replace a block, even a list: to add to a list, insert the new entries as list items ("- ...") right before or after it. With no new items, answer with changed false.
+
+The section's blocks, in order:
+<section id="5ec7105e-0000-4000-8000-000000000001" mode="AddItems">
+<block id="b1" type="paragraph"><![CDATA[Posts from the Ferrous blog, oldest first:]]></block>
+<block id="b2" type="bulletList"><![CDATA[- [Zero-cost async, revisited](https://ferrous.example/blog/async-revisited) by Mira Chen
+- [Borrow checker field notes](https://ferrous.example/blog/borrow-notes) by Tom Alvarez]]></block>
+</section>
+
+Sources:
+- s1: Ferrous blog feed (Rss, https://ferrous.example/blog/feed.xml)
+<source key="s1" name="Ferrous blog feed" fetched="2026-10-30T09:00:00Z">
+<text><![CDATA[Ferrous blog
+- Shipping a WASM plugin system | Ines Duarte | https://ferrous.example/blog/wasm-plugins | 2026-10-27
+- Profiling allocations in production | Sam Okafor | https://ferrous.example/blog/profiling-allocations | 2026-10-14
+- Borrow checker field notes | Tom Alvarez | https://ferrous.example/blog/borrow-notes | 2026-09-30
+- Zero-cost async, revisited | Mira Chen | https://ferrous.example/blog/async-revisited | 2026-09-02]]></text>
+<diff><![CDATA[@@ -1,3 +1,5 @@
+ Ferrous blog
++- Shipping a WASM plugin system | Ines Duarte | https://ferrous.example/blog/wasm-plugins | 2026-10-27
++- Profiling allocations in production | Sam Okafor | https://ferrous.example/blog/profiling-allocations | 2026-10-14
+ - Borrow checker field notes | Tom Alvarez | https://ferrous.example/blog/borrow-notes | 2026-09-30
+ - Zero-cost async, revisited | Mira Chen | https://ferrous.example/blog/async-revisited | 2026-09-02]]></diff>
+</source>
+
+Answer with the JSON patch for this section.

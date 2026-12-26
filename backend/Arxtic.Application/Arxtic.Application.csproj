@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Arxtic.Domain\Arxtic.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="DiffPlex" Version="1.9.0" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Arxtic.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The built-in document templates (CONTRACTS C14), read by TemplateCatalog. -->
+    <EmbeddedResource Include="..\..\templates\*.json" LogicalName="templates.%(Filename)%(Extension)" Visible="false" />
+    <EmbeddedResource Include="..\..\templates\samples\*.json" LogicalName="samples.%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.0-rc.37]" />
+  </ItemGroup>
+</Project>

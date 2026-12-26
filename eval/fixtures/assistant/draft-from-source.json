@@ -1,0 +1,69 @@
+{
+  "id": "draft-from-source",
+  "category": "draft",
+  "description": "Draft a short document from a chosen source, cited, with a proposed live section.",
+  "mode": "draft",
+  "prompt": "Write a one-paragraph brief on Acme's pricing.",
+  "document": {
+    "title": "Write a one-paragraph brief on Acme's pricing.",
+    "blocks": [
+      {
+        "id": "p1",
+        "markdown": ""
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Acme pricing page",
+      "url": "https://acme.example/pricing",
+      "text": [
+        "Acme pricing",
+        "Starter: $15 per month, billed monthly.",
+        "Pro: $30 per month.",
+        "Enterprise: contact sales."
+      ]
+    }
+  ],
+  "chosen": [
+    0
+  ],
+  "expect": {
+    "final": "answer",
+    "answerContains": [
+      "$15",
+      "$30"
+    ],
+    "cites": true,
+    "reference": [
+      {
+        "kind": "answer",
+        "summary": "Acme pricing brief",
+        "answer": "## Acme pricing\n\nAcme's Starter plan costs $15 per month and Pro costs $30 per month; Enterprise is sold through sales.",
+        "citations": [
+          {
+            "key": "s1",
+            "quote": "Starter: $15 per month"
+          },
+          {
+            "key": "s1",
+            "quote": "Pro: $30 per month"
+          }
+        ],
+        "sections": [
+          {
+            "title": "Acme pricing",
+            "instruction": "Keep the plan prices current.",
+            "mode": "KeepCurrent",
+            "blocks": [],
+            "sources": [
+              {
+                "key": "s1"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "id": "prose-feature-added",
+  "category": "prose",
+  "description": "Two security features ship in the changelog; one paragraph of three changes.",
+  "document": {
+    "title": "Quill editor evaluation",
+    "outline": [
+      "Summary",
+      "Features",
+      "Pricing"
+    ]
+  },
+  "section": {
+    "title": "Features",
+    "instruction": "What Quill can do today, one short paragraph per area: editing, collaboration, security.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "**Editing:** rich text, tables, code blocks and Markdown shortcuts."
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "**Collaboration:** real-time co-editing, comments and version history."
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "markdown": "**Security:** SAML single sign-on on the Enterprise plan; data encrypted at rest."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Quill changelog",
+      "connector": "WebPage",
+      "url": "https://quill.example/changelog",
+      "before": [
+        "# Changelog",
+        "## October 2026",
+        "- Faster table rendering"
+      ],
+      "after": [
+        "# Changelog",
+        "## November 2026",
+        "- Audit logs are now available on the Enterprise plan.",
+        "- SCIM user provisioning for Enterprise workspaces.",
+        "## October 2026",
+        "- Faster table rendering"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b3": {
+        "after": "**Security:** SAML single sign-on, SCIM user provisioning and audit logs on the Enterprise plan; data encrypted at rest.",
+        "contains": [
+          "audit logs",
+          "SCIM"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Quill added audit logs and SCIM provisioning on the Enterprise plan.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b3",
+          "markdown": "**Security:** SAML single sign-on, SCIM user provisioning and audit logs on the Enterprise plan; data encrypted at rest.",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Audit logs are now available on the Enterprise plan."
+            },
+            {
+              "source": "s1",
+              "quote": "SCIM user provisioning for Enterprise workspaces."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "key": "sprint-status-linear",
+  "name": "Sprint status (Linear)",
+  "description": "List open Linear issues, recap the week's work and add your notes on risks.",
+  "brief": "A status page for the people who follow this team's sprint: what is open, what got done, and what could go wrong. Short and concrete.",
+  "markdown": "Where the sprint stands, kept current from Linear.\n\n<!-- live:open -->\n## Open issues\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:done -->\n## Done this week\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:risks -->\n## Risks\n\nWrite the sprint's risks here. Arxtic never changes this section; it tells you when the open or done issues change.\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "open",
+      "title": "Open issues",
+      "instruction": "A table of the open issues with the columns Issue, Title, State and Assignee: one row per issue, grouped by state (In Review, then In Progress, then Todo), with the issue's identifier in the Issue column.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "openIssues",
+          "label": "Linear team for open issues (its key)",
+          "name": "Open issues",
+          "connector": "Linear",
+          "fields": ["team"],
+          "config": { "states": ["Todo", "In Progress", "In Review"] },
+          "checkInterval": "Hourly",
+          "hint": "The key in the team's issue IDs, such as ENG. Reads its Todo, In Progress and In Review issues; change the states on the source if your workflow names them differently."
+        }
+      ]
+    },
+    {
+      "ref": "done",
+      "title": "Done this week",
+      "instruction": "",
+      "mode": "AddItems",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Weekly", "time": "16:00", "weekday": "Friday" },
+      "addPosition": "Top",
+      "inputs": [
+        {
+          "slot": "doneIssues",
+          "label": "Linear team for done issues (its key)",
+          "name": "Done issues",
+          "connector": "Linear",
+          "fields": ["team"],
+          "config": { "states": ["Done"] },
+          "checkInterval": "Hourly",
+          "hint": "Usually the same team. Each issue that newly reaches Done is added to Done this week."
+        }
+      ]
+    },
+    {
+      "ref": "risks",
+      "title": "Risks",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "open" }, { "section": "done" }]
+    }
+  ]
+}

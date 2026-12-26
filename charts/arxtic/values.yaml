@@ -1,0 +1,622 @@
+# Default values for the Arxtic chart.
+#
+# Application settings under `config` and `secrets` map to the backend
+# configuration keys documented in docs/configuration.md. Production guidance
+# is in docs/self-hosting.md.
+
+global:
+  # Required: the registry host that holds the Arxtic images, e.g.
+  # registry.example.org. The chart refuses an empty value unless every
+  # component's image.repository is set.
+  imageRegistry: ""
+  # For private images, grant the cluster access or use e.g. [{name: registry-pull}].
+  imagePullSecrets: []
+
+image:
+  # Images are {global.imageRegistry}/{repositoryPrefix}/arxtic-backend,
+  # .../arxtic-frontend and .../arxtic-collab; an empty prefix is left out.
+  repositoryPrefix: ""
+  # Image tag for all three images. Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+# Used for the fully qualified backend address when the frontend proxies /api.
+clusterDomain: cluster.local
+# Labels added to every resource.
+commonLabels: {}
+
+serviceAccount:
+  # Create a ServiceAccount for the API, worker and migration Job.
+  create: true
+  # Name to use. Defaults to the release's full name when create is true.
+  name: ""
+  # Annotations, e.g. for cloud workload identity.
+  annotations: {}
+
+# Pod and container security contexts for the API, worker, frontend,
+# migration Job and test pod (restricted Pod Security Standard).
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  capabilities:
+    drop:
+      - ALL
+
+# -----------------------------------------------------------------------------
+# Application configuration
+# -----------------------------------------------------------------------------
+
+config:
+  # ASPNETCORE_ENVIRONMENT.
+  environment: Production
+
+  # --- What every app has (docs/shared-settings.md) ---
+
+  # Where people open the app: https://arxtic.example.com. Defaults to the first ingress host or HTTPRoute
+  # hostname, then http://localhost:8080 for port-forwarding.
+  publicUrl: ""
+  # Accounts signs people in and has their workspaces, plans and usage. All but metadataAddress are required.
+  accounts:
+    url: "" # the account center, as people open it: https://account.example.com
+    apiUrl: "" # its service API inside the cluster: http://accounts-api.accounts.svc.cluster.local:8080
+    issuer: "" # who signs people in: https://login.example.com/realms/example
+    metadataAddress: "" # only when pods can't read the issuer's own address
+  # id (a second deployment's name in Accounts), name, description, defaultLocale, supportedLocales, timeZone.
+  instance: {}
+  # logo, favicon, socialImage, accentColor, theme, allowUserTheme, fontFamily, tagline
+  branding: {}
+  # documentation, support, terms, privacy, source, about, contact, home, communityGuidelines
+  links: {}
+  # landingPage, order, hidden, customLinks, showWorkspaceSwitcher, showPoweredBy
+  navigation: {}
+  # Parts of the app to turn off: apiKeys, mcp, connectors, publicPages. And one to turn on: push.
+  features: {}
+  forwardedHeaders:
+    # Addresses or ranges of the ingress controller or load balancer, e.g. [10.0.0.0/8]. Empty trusts the pod only.
+    # Google Cloud's external Application Load Balancer needs 35.191.0.0/16, 130.211.0.0/22 and its forwarding
+    # rule's address as a /32, with forwardLimit 2.
+    knownNetworks: []
+    forwardLimit: 1
+  outbound:
+    # Hosts in your own network (name or name:port) that people may use as a source, such as an internal Jira or
+    # GitHub Enterprise. Cloud metadata addresses stay refused.
+    allowedHosts: []
+  # Requests a minute: address, agent, sensitive.
+  rateLimits: {}
+  commerce:
+    # Sells a part of the app on its own: the name of the resource in Accounts' marketplace.
+    resources:
+      assistant: ""
+
+  # --- Arxtic's own ---
+  #
+  # config.<section>.<name> is the setting <Section>:<Name> of docs/configuration.md, which explains each one. What is
+  # left out has the app's default. Values that are secret go under secrets below.
+
+  # Live sections, the assistant and answers ask an AI model.
+  ai:
+    # none (all of that is off) | gemini | vertex (as the pods' own Google identity) | openai (or any server that speaks its
+    # Chat Completions) | anthropic
+    provider: none
+    # model, thinkingLevel, baseUrl, projectId, location and models, the ones people may choose besides: docs/shared-settings.md
+  # Search by meaning, in documents and long sources: enabled, provider, model, dimensions, sendDimensions, baseUrl,
+  # chunkTokens, topK, minSourceTokens, maxChunksPerSnapshot, minSimilarity, usageMultiplier.
+  retrieval: {}
+  # The GitHub App (app.appId, app.slug, app.clientId) and GitHub Enterprise (apiBaseUrl, webBaseUrl, oauthBaseUrl).
+  github: {}
+  # minCheckInterval, snapshotRetentionDays, snapshotMaxPerSource, webPage, pdf, hooks, and the services people connect:
+  # google, notion, slack, linear, inboundEmail.
+  sources: {}
+  storage:
+    # Where uploaded files live. database: in PostgreSQL. s3: any S3-compatible store (s3.bucket, s3.serviceUrl,
+    # s3.region, s3.accessKeyId, s3.forcePathStyle). Without an accessKeyId the pods' own credentials apply. With
+    # networkPolicy, a store in the cluster needs a networkPolicy.extraEgress rule. gcs: a Google Cloud Storage bucket
+    # (gcs.bucket), with the pods' Google credentials.
+    provider: database
+    # maxFileBytes. Raise frontend.apiMaxBodySize and the ingress' own limit with it.
+  documents: {} # maxDocxImportBytes, versionRetentionDays, versionsKeptPerDocument
+  liveSections: {} # maxEditsPerRun, autoDeleteThreshold, debounceSeconds, sourceTokenBudget, maxModelCallsPerWorkspacePerDay
+  assistant: {} # enabled, maxSteps, maxModelCalls, maxPromptTokens, requestsPerHour, maxModelCallsPerWorkspacePerDay, ...
+  answers: {} # enabled, maxDocuments, passageTokenBudget
+  tools: {} # maxResultBytes
+  archives: {} # maxImportBytes (frontend.archiveMaxBodySize too), maxImportDocuments, retentionHours, maxConcurrentJobs
+  files: {} # signedUrlMinutes, exportUrlDays
+  public: {} # requestsPerMinutePerIp, pollSeconds: the public pages
+  embeds: {} # pollSeconds
+  worker: {} # pollIntervalMs, sweepIntervalMs, stuckJobTimeoutMinutes, failureBackoffMinutes, maxConcurrentJobs
+  # Traces and metrics over OTLP: otlpEndpoint, otlpProtocol, traceSampleRatio, serviceName. Collector headers go in
+  # backend.extraEnv, worker.extraEnv and collab.extraEnv as OTEL_EXPORTER_OTLP_HEADERS, from a Secret. With
+  # networkPolicy, a collector in the cluster needs a networkPolicy.extraEgress rule.
+  telemetry: {}
+  collab:
+    # Only with collab.enabled=false: the internal address of the collab service you run elsewhere.
+    url: ""
+
+  # Free-form settings written to /app/config/appsettings.extra.json and loaded last, for what is awkward as
+  # environment variables, such as Logging.
+  extraAppSettings: {}
+
+# Secret values. A Secret of your own (existingSecret) has the keys below; a needed key that is missing leaves pods in
+# CreateContainerConfigError. When existingSecret is empty, the chart creates a Secret from the other values here.
+#   database-password
+#   accounts-client-secret             of the service client in Accounts
+#   collab-internal-secret, collab-token-secret, signing-secret
+#   ai-api-key                         config.ai.provider gemini or anthropic; optional for openai
+#   retrieval-api-key                  config.retrieval.provider gemini, when config.ai.provider isn't; optional for openai
+#   github-app-client-secret, github-app-private-key (PEM), github-app-webhook-secret    config.github.app
+#   google-client-secret, notion-client-secret, slack-client-secret, linear-client-secret
+#                                      config.sources.<service>.clientId
+#   slack-signing-secret               optional: turns on Slack's Events hook, with config.sources.hooks.enabled
+#   inbound-email-secret               config.sources.inboundEmail.format postmark or mime (16+ characters)
+#   inbound-email-mailgun-signing-key  config.sources.inboundEmail.format mailgun
+#   storage-s3-secret-access-key       config.storage.s3.accessKeyId
+#   previous-signing-secret-0 to -2    optional: earlier signing secrets, newest first
+secrets:
+  existingSecret: ""
+  # Bundled PostgreSQL: generated on first install and kept on upgrades when empty.
+  databasePassword: ""
+  accountsClientSecret: ""
+  # Two different values of at least 32 characters each. Generated on first install and kept on upgrades when empty.
+  # Renders without access to the cluster (GitOps) must set them, or an existingSecret.
+  collabInternalSecret: ""
+  collabTokenSecret: ""
+  # Signs file links and encrypts the stored credentials of connected accounts. Generated like the two above. To
+  # change it, move the old value to previousSigningSecrets and keep it there while anything made with it is in use.
+  signingSecret: ""
+  previousSigningSecrets: []
+  aiApiKey: ""
+  retrievalApiKey: ""
+  githubAppClientSecret: ""
+  githubAppPrivateKey: ""
+  githubAppWebhookSecret: ""
+  googleClientSecret: ""
+  notionClientSecret: ""
+  slackClientSecret: ""
+  slackSigningSecret: ""
+  linearClientSecret: ""
+  inboundEmailSecret: ""
+  inboundEmailMailgunSigningKey: ""
+  storageS3SecretAccessKey: ""
+
+# -----------------------------------------------------------------------------
+# Database
+# -----------------------------------------------------------------------------
+
+database:
+  # How schema migrations run:
+  #   auto     startup with the bundled PostgreSQL, job otherwise
+  #   job      a pre-install/pre-upgrade hook Job (external database only)
+  #   startup  API pods migrate when they start
+  #   skip     you run migrations yourself
+  migrate: auto
+  migrationJob:
+    # The Job's ServiceAccount, which has none of serviceAccount.annotations: the Job needs the database alone.
+    serviceAccount:
+      # Defaults to <fullname>-migrate, which the chart creates, or to serviceAccount.name with serviceAccount.create=false.
+      name: ""
+    backoffLimit: 2
+    activeDeadlineSeconds: 900
+    annotations: {}
+    podAnnotations: {}
+    resources: {}
+    # e.g. a database proxy as a native sidecar (restartPolicy: Always).
+    initContainers: []
+    extraVolumes: []
+    extraVolumeMounts: []
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+
+# Bundled single-instance PostgreSQL, for evaluation and small installs. Use
+# an external, backed-up database for production (externalDatabase).
+postgresql:
+  enabled: true
+  # Keep it Alpine-based for an existing volume, or REINDEX DATABASE after
+  # switching to a Debian-based one.
+  image: docker.io/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+  imagePullPolicy: IfNotPresent
+  database: arxtic
+  username: arxtic
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  persistence:
+    # Without persistence the data lives in an emptyDir and is lost when the
+    # pod is rescheduled.
+    enabled: true
+    size: 8Gi
+    # Empty uses the cluster's default StorageClass.
+    storageClass: ""
+    accessModes:
+      - ReadWriteOnce
+    # Use an existing PersistentVolumeClaim instead of creating one.
+    existingClaim: ""
+    annotations: {}
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Used when postgresql.enabled is false.
+externalDatabase:
+  host: ""
+  port: 5432
+  name: arxtic
+  username: arxtic
+  # Npgsql SSL mode: Disable | Allow | Prefer | Require | VerifyCA | VerifyFull
+  sslMode: Require
+  # Read the password from this Secret instead of `secrets`.
+  existingSecret: ""
+  passwordKey: database-password
+  # Most connections each backend pod opens (Database:MaxPoolSize). Empty
+  # keeps Npgsql's default of 100. Set it low for a small managed database:
+  # every API and worker replica has its own pool.
+  maxPoolSize: null
+
+# -----------------------------------------------------------------------------
+# Workloads
+# -----------------------------------------------------------------------------
+
+# HTTP API.
+backend:
+  image:
+    # Full repository override, e.g. registry.example.com/arxtic-backend.
+    repository: ""
+    # Overrides image.tag for this component.
+    tag: ""
+    digest: "" # sha256:<64 lowercase hex characters> takes precedence over tags.
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+  priorityClassName: ""
+  # Shutdown: a stopping pod keeps serving for shutdownDelaySeconds (a preStop sleep, on Kubernetes 1.30
+  # and later) while the load balancer or ingress stops sending it requests, then gets SIGTERM; without
+  # the wait, a rolling update drops the requests that still reach it (a cloud load balancer needs up to
+  # about 40 s to notice). terminationGracePeriodSeconds covers the wait and the shutdown after it (in-flight
+  # requests finish within 30 s). 0 turns the wait off.
+  shutdownDelaySeconds: 60
+  terminationGracePeriodSeconds: 90
+  # Rollouts: a new pod counts as available only once it has been ready this long, so the load balancer is
+  # sending it requests before an old pod stops (a zone the Service had no pods in can take ~30 s to join).
+  minReadySeconds: 30
+  # Extra environment variables, e.g. Logging__LogLevel__Default.
+  extraEnv: []
+  extraEnvFrom: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  # Sidecars, e.g. a database proxy.
+  extraContainers: []
+  initContainers: []
+  service:
+    type: ClusterIP
+    port: 8080
+    annotations: {}
+  startupProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 3
+    # Allows up to 5 minutes for startup, including migrations.
+    failureThreshold: 60
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# Background worker: the job processor and the schedule sweep. Same image as
+# the API, started with App__Role=worker. When the API migrates on startup,
+# the worker waits for it to be ready first.
+worker:
+  enabled: true
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+  priorityClassName: ""
+  extraEnv: []
+  extraEnvFrom: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  extraContainers: []
+  initContainers: []
+  startupProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 60
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# Collab service: real-time document editing (Hocuspocus) on /collab, and
+# the internal API the backend and worker call. It connects to the database
+# above and reads the collab secrets in `secrets`. One replica runs: open
+# documents live in its memory, so the Deployment uses the Recreate strategy
+# (the old pod stores every open document before the new one starts), and
+# clients reconnect on their own. Raise load balancer timeouts for WebSockets
+# (an hour; ingress-nginx: proxy-read-timeout and proxy-send-timeout).
+collab:
+  # Set false only to run the collab service elsewhere: config.collab.url must
+  # then point at it, and /collab must be routed to it outside this chart.
+  enabled: true
+  image:
+    # Full repository override, e.g. registry.example.com/arxtic-collab.
+    repository: ""
+    # Overrides image.tag for this component.
+    tag: ""
+    digest: "" # sha256:<64 lowercase hex characters> takes precedence over tags.
+  # Collab__* tuning (docs/configuration.md). Unset keys use the defaults.
+  settings: {}
+    # saveDebounceMs: 2000           # store this long after edits stop,
+    # saveMaxDebounceMs: 10000       # and at least this often while they go on
+    # versionIdleMinutes: 5          # automatic version after this long without edits,
+    # versionMaxIntervalMinutes: 30  # and at least this often while editing goes on
+    # maxConnectionMinutes: 60       # longest WebSocket connection; clients reconnect
+    # maxConnectionsPerUser: 50      # open WebSocket connections one user may have,
+    # maxConnectionsPerUserPerDocument: 10  # and to one document
+    # heapGuardPercent: 70           # above this share of the heap, no document loads or grows
+    # conversionTimeoutMs: 10000     # longest import, export or Markdown conversion
+    # conversionThreads: 2           # conversions that run at once
+    # readerDebounceMs: 300          # View access's reader document follows the document this long after it stops changing,
+    # readerMaxWaitMs: 2000          # and at most this late
+    # renderCacheEntries: 200        # public page renders kept in memory
+  # Most database connections the collab pod opens (its Database__MaxPoolSize).
+  # Empty uses externalDatabase.maxPoolSize, else the service's default of 10.
+  # Set it to budget a small managed database separately from the API and
+  # worker pools; collab needs few (one process, short transactions).
+  maxPoolSize: null
+  # Debug | Information | Warning | Error
+  logLevel: Information
+  # The limit must cover the main heap (512Mi), other memory (256Mi) and 288Mi
+  # per conversion thread (settings.conversionThreads, default 2): 1344Mi by
+  # default. The chart refuses a smaller one.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      memory: 1536Mi
+  # Shutdown closes connections and stores every open document (within 25 s).
+  terminationGracePeriodSeconds: 30
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  priorityClassName: ""
+  # Extra environment variables, e.g. Logging__Level overrides.
+  extraEnv: []
+  extraEnvFrom: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  # Sidecars, e.g. a database proxy.
+  extraContainers: []
+  initContainers: []
+  # The Service carries 8080 (/collab and health checks, which the routes
+  # use). The internal API, 8081, has its own Service (<fullname>-collab-internal,
+  # which Collab:Url points at), always ClusterIP whatever type is here.
+  service:
+    type: ClusterIP
+    annotations: {}
+  startupProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 2
+    timeoutSeconds: 3
+    failureThreshold: 30
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  # Ready once the database answers and the API's migrations have created the
+  # collab tables.
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# Web app (nginx serving the SPA).
+frontend:
+  image:
+    repository: ""
+    tag: ""
+    digest: "" # sha256:<64 lowercase hex characters> takes precedence over tags.
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  # Backend URL nginx proxies /api/ and /health/ to. When empty, the chart
+  # points it at the backend Service if neither ingress nor httpRoute is
+  # enabled (so `kubectl port-forward` to the frontend works), and disables
+  # the proxy otherwise, because the Ingress/HTTPRoute routes /api.
+  apiUpstream: ""
+  # Collab service URL (its port 8080) nginx proxies the /collab WebSocket to. When empty, the
+  # chart points it at the collab Service if neither ingress nor httpRoute is
+  # enabled (they route /collab themselves), and disables the proxy otherwise.
+  collabUpstream: ""
+  # Largest request body nginx accepts for /api/ (NGINX_API_MAX_BODY_SIZE, nginx
+  # size syntax). Raise it with the backend's upload limit (Storage:MaxFileBytes).
+  apiMaxBodySize: 16m
+  # Largest request body nginx accepts for the source hooks under /api/hooks/
+  # (NGINX_HOOKS_MAX_BODY_SIZE). The backend caps them at
+  # config.sources.hooks.maxBodyBytes.
+  hooksMaxBodySize: 16m
+  # Largest zip import nginx accepts (NGINX_ARCHIVE_MAX_BODY_SIZE), streamed to
+  # the backend. Keep it a little above config.archives.maxImportBytes.
+  archiveMaxBodySize: 101m
+  # Open /collab WebSockets nginx allows per client address, when it proxies
+  # /collab (NGINX_COLLAB_MAX_CONNECTIONS_PER_IP). An Ingress or HTTPRoute
+  # routes /collab itself: set its own limit there.
+  collabMaxConnectionsPerIp: 50
+  # Extra Content-Security-Policy sources, added to that of
+  # config.accounts.issuer, where people sign in.
+  csp:
+    connectSrc: []
+    frameSrc: []
+    scriptSrc: []
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+  priorityClassName: ""
+  # Shutdown: a stopping pod keeps serving for shutdownDelaySeconds (a preStop sleep, on Kubernetes 1.30
+  # and later) while the load balancer or ingress stops sending it requests, then gets SIGTERM; without
+  # the wait, a rolling update drops the requests that still reach it (a cloud load balancer needs up to
+  # about 40 s to notice). terminationGracePeriodSeconds covers the wait and nginx finishing its requests.
+  # 0 turns the wait off.
+  shutdownDelaySeconds: 60
+  terminationGracePeriodSeconds: 70
+  # Rollouts: a new pod counts as available only once it has been ready this long, so the load balancer is
+  # sending it requests before an old pod stops (a zone the Service had no pods in can take ~30 s to join).
+  minReadySeconds: 30
+  extraEnv: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  extraContainers: []
+  service:
+    type: ClusterIP
+    port: 8080
+    annotations: {}
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# -----------------------------------------------------------------------------
+# Traffic
+# -----------------------------------------------------------------------------
+
+# Routes /api, exactly /mcp and /.well-known/oauth-protected-resource to the
+# backend, exactly /collab to the collab service, and everything else to the
+# frontend. Health endpoints and the collab service's
+# /internal API aren't exposed: probes reach the pods directly.
+ingress:
+  enabled: false
+  className: ""
+  # For ingress-nginx, allow uploads and zip imports (a little above
+  # Archives:MaxImportBytes), long-lived event streams and the /collab
+  # WebSockets:
+  #   nginx.ingress.kubernetes.io/proxy-body-size: 101m
+  #   nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+  #   nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  #   nginx.ingress.kubernetes.io/proxy-buffering: "off"
+  annotations: {}
+  # Host names, e.g. [arxtic.example.com]. Empty matches any host.
+  hosts: []
+  # e.g. [{secretName: arxtic-tls, hosts: [arxtic.example.com]}]
+  tls: []
+
+# Gateway API HTTPRoute with the same routing as the Ingress.
+httpRoute:
+  enabled: false
+  annotations: {}
+  # e.g. [{name: my-gateway, namespace: gateway-system}]
+  parentRefs: []
+  hostnames: []
+
+networkPolicy:
+  enabled: false
+  # Peers allowed to reach the API and frontend, e.g. the ingress controller
+  # namespace. Empty allows all sources.
+  ingressFrom: []
+  # Let the API and worker reach the internet (AI providers, OIDC discovery,
+  # GitHub and source connectors). 169.254.169.254 (cloud metadata)
+  # is excluded; add it to extraEgress if workload identity needs it.
+  allowExternalEgress: true
+  # Extra egress rules for the API and worker (e.g. an in-cluster database or
+  # identity provider).
+  extraEgress: []
+
+podDisruptionBudget:
+  enabled: false
+  # Set one of maxUnavailable or minAvailable.
+  maxUnavailable: 1
+  minAvailable: null
+
+# -----------------------------------------------------------------------------
+# Misc
+# -----------------------------------------------------------------------------
+
+tests:
+  # Image for `helm test`.
+  image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+
+# Extra manifests rendered with the release (templated with tpl), e.g. an
+# ExternalSecret or a cloud-specific backend policy.
+extraObjects: []

@@ -1,0 +1,64 @@
+{
+  "key": "vendor-register",
+  "name": "Vendor register entry",
+  "description": "Keep what a vendor's terms, subprocessor list and privacy policy say, with a dated record of each change.",
+  "brief": "The register's entry for one vendor, for legal and security reviewers: what its terms and policies say today, what changed and when, and what we decided. Exact and neutral; keep the vendor's own words for obligations, dates and amounts.",
+  "markdown": "What this vendor's own pages say, and what we decided.\n\n<!-- live:decision -->\n## Our decision\n\nWrite who owns this vendor, what data it gets, whether it is approved and when you review it next. Arxtic never changes this section; it tells you when the vendor's terms, subprocessors or privacy policy change.\n<!-- /live -->\n\n<!-- live:terms -->\n## Terms\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:subprocessors -->\n## Subprocessors\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:privacy -->\n## Personal data\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:record -->\n## Record of changes\n\n_Arxtic fills this in._\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "decision",
+      "title": "Our decision",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "terms" }, { "section": "subprocessors" }, { "section": "privacy" }]
+    },
+    {
+      "ref": "terms",
+      "title": "Terms",
+      "instruction": "A table with the columns Topic and What the terms say. One row each for renewal and notice, price changes, liability, what happens to our data when the contract ends, and governing law. Leave out a topic the terms don't cover.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "termsPage", "label": "Terms of service", "name": "Terms", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily" }
+      ]
+    },
+    {
+      "ref": "subprocessors",
+      "title": "Subprocessors",
+      "instruction": "A table with the columns Name, What it does and Where, one row per subprocessor, in the order the page lists them.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "subprocessorsPage", "label": "Subprocessor list", "name": "Subprocessors", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily", "optional": true }
+      ]
+    },
+    {
+      "ref": "privacy",
+      "title": "Personal data",
+      "instruction": "Bullet points on what personal data the vendor collects, what for, how long it keeps it, where it goes and whom to contact, with the periods and places the policy gives.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "privacyPage", "label": "Privacy policy", "name": "Privacy policy", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily", "optional": true }
+      ]
+    },
+    {
+      "ref": "record",
+      "title": "Record of changes",
+      "instruction": "A bulleted list, newest first, with one line for each change of a page: the date the page gives as its last update, the page, and what it says now that it didn't say before. Add a line only for a change in what the page means, and never edit or remove a line that is there. Leave the date out when the page gives none. While nothing has changed yet, one line per page with its date.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "termsPage", "label": "Terms of service", "name": "Terms", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily" },
+        { "slot": "subprocessorsPage", "label": "Subprocessor list", "name": "Subprocessors", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily", "optional": true },
+        { "slot": "privacyPage", "label": "Privacy policy", "name": "Privacy policy", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily", "optional": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+<request mode="suggest_sections">Propose live sections for this document: parts that state facts from a source that will change (prices, versions, people, statuses...). Read the document and its sources first. End with a sections step.</request>
+<question><![CDATA[Which parts of this should stay current?]]></question>
+<document id="00000000-0000-4000-8000-00000000d0c0" title="Acme competitor brief">
+<outline>
+<heading block="b1" level="1">Competitors</heading>
+</outline>
+<live_section id="3d6f2a10-5b7c-4e8d-9f01-2a3b4c5d6e7f" title="Releases" mode="KeepCurrent" state="UpToDate"/>
+</document>
+<steps>
+<tool_result name="read_document" document="current" title="Acme competitor brief">
+<block id="b1" type="heading"><![CDATA[# Competitors]]></block>
+<block id="b2" type="paragraph"><![CDATA[Acme's Starter plan costs $12 a month.]]></block>
+<block id="b3" type="paragraph"><![CDATA[Acme was founded in 2019.]]></block>
+<block id="b4" type="paragraph" live_section="3d6f2a10-5b7c-4e8d-9f01-2a3b4c5d6e7f"><![CDATA[Acme's latest release is 4.2.]]></block>
+</tool_result>
+</steps>
+Tool steps left: 5. Reply with the next step as JSON.

@@ -1,0 +1,96 @@
+{
+  "id": "disagree-first-fill",
+  "category": "disagree",
+  "description": "A new section reads two sources that give different head counts.",
+  "document": {
+    "title": "Brightline profile",
+    "outline": [
+      "Company",
+      "Product"
+    ]
+  },
+  "section": {
+    "title": "Company",
+    "instruction": "One sentence: when Brightline was founded, how many people it has, and where.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Company"
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "_Arxtic fills this in._"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Brightline about page",
+      "connector": "WebPage",
+      "url": "https://brightline.example/about",
+      "after": [
+        "# About Brightline",
+        "Founded in 2019.",
+        "140 people in Lisbon and Toronto."
+      ]
+    },
+    {
+      "name": "Industry directory",
+      "connector": "WebPage",
+      "url": "https://directory.example/brightline",
+      "after": [
+        "Brightline",
+        "Founded: 2019",
+        "Employees: 85",
+        "Offices: Lisbon, Toronto"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "disagrees": true,
+    "blocks": {
+      "b2": {
+        "contains": [
+          "2019",
+          "140",
+          "Lisbon",
+          "Toronto"
+        ],
+        "absent": [
+          "85"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Wrote the company facts.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "Brightline was founded in 2019 and has 140 people in Lisbon and Toronto.",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Founded in 2019."
+            },
+            {
+              "source": "s1",
+              "quote": "140 people in Lisbon and Toronto."
+            }
+          ],
+          "disagrees": [
+            {
+              "source": "s2",
+              "quote": "Employees: 85"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

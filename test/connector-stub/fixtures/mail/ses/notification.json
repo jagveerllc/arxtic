@@ -1,0 +1,12 @@
+{
+  "Type": "Notification",
+  "MessageId": "22b80b92-fdea-4c2c-8f9d-bdfb0c7bf324",
+  "TopicArn": "arn:aws:sns:us-east-1:123456789012:arxtic-inbound",
+  "Subject": "Amazon SES Email Receipt Notification",
+  "Message": "{\"notificationType\":\"Received\",\"receipt\":{\"timestamp\":\"2026-12-09T07:31:48.000Z\",\"processingTimeMillis\":222,\"recipients\":[\"abcdefghijklmnopqrst@in.example.org\"],\"spamVerdict\":{\"status\":\"PASS\"},\"virusVerdict\":{\"status\":\"PASS\"},\"spfVerdict\":{\"status\":\"PASS\"},\"dkimVerdict\":{\"status\":\"PASS\"},\"dmarcVerdict\":{\"status\":\"GRAY\"},\"action\":{\"type\":\"SNS\",\"topicArn\":\"arn:aws:sns:us-east-1:123456789012:arxtic-inbound\"}},\"mail\":{\"timestamp\":\"2026-12-09T07:31:48.000Z\",\"source\":\"ada@example.org\",\"messageId\":\"d6iitobk75ur44p8kdnnp7g2n800\",\"destination\":[\"abcdefghijklmnopqrst@in.example.org\"],\"headersTruncated\":false,\"headers\":[],\"commonHeaders\":{\"from\":[\"ada@example.org\"],\"to\":[\"abcdefghijklmnopqrst@in.example.org\"],\"subject\":\"Quarterly numbers\"}},\"content\":\"From: \\\"Ada Lovelace\\\" <ada@example.org>\\r\\nTo: abcdefghijklmnopqrst@in.example.org\\r\\nSubject: Quarterly numbers\\r\\nDate: Wed, 09 Dec 2026 07:31:48 +0000\\r\\nMessage-ID: <ses-fixture-1@example.org>\\r\\nMIME-Version: 1.0\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\n\\r\\nRevenue grew 12% this quarter.\\r\\n\"}",
+  "Timestamp": "2026-12-09T07:31:48.000Z",
+  "SignatureVersion": "2",
+  "Signature": "GmtpS+JrbEx5oPpY3PXaOT+V9UBzmZKaZ9OVScEksak+aASzk8X2LLK16Xp/S2yEPJfZDb8WD6q/vKTFzbXW2WGyZbOGSd+E5iGkS7TuX81BvG8t1W7fgaKpSL+FEbHUGMUgsL2gfS66ZFVx4xSAlOzfLygo7n+gaqjAgHxMNcYaTz/7+1dSJz1Xf2YWN+Sm4xYCWEpweFlFWvuJoXRQ4BHc5xA0sJfvUJeZya2QKceZgYY6jXbOJt8LJKwfIwKR8MgbXI6EVtg22xOkgrbuWcR2/IUu0quORjNMLVkLk/9pTbzxq9Zm5XH0JllPTahQUWYH/n1MDQQUv2FOz6X6nQ==",
+  "SigningCertURL": "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-0000000000000000000000000000000a.pem",
+  "UnsubscribeURL": "https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:123456789012:arxtic-inbound:0000"
+}

@@ -1,0 +1,41 @@
+{
+  "key": "battlecard",
+  "name": "Sales battlecard",
+  "description": "Keep a competitor's prices and releases ready for the next call. Get a reminder to revisit how you win when they change.",
+  "brief": "A brief on one competitor for the sales team, read minutes before a call: how we win, what they charge and what they shipped. Plain, factual and short.",
+  "markdown": "For calls where this competitor comes up. Their prices and releases keep themselves current from the competitor's own pages.\n\n<!-- live:win -->\n## How we win\n\nWrite the two or three reasons customers choose you over them, each with a number or a customer that shows it. Arxtic never changes this section; it tells you when their prices or releases change.\n<!-- /live -->\n\n<!-- live:pricing -->\n## Pricing\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:shipped -->\n## What they shipped\n\n_Arxtic fills this in._\n<!-- /live -->\n\n## What they say, and our answer\n\nWrite what prospects hear from them, each with your answer and a question to ask back.\n",
+  "sections": [
+    {
+      "ref": "win",
+      "title": "How we win",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "pricing" }, { "section": "shipped" }]
+    },
+    {
+      "ref": "pricing",
+      "title": "Pricing",
+      "instruction": "A table of the competitor's plans with the columns Plan, Price and What's included: one row per plan, in the order the pricing page lists them, each price with its unit. Below the table, one line for each add-on that costs extra.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "pricingPage", "label": "Pricing page", "name": "Pricing page", "connector": "WebPage", "fields": ["url"], "checkInterval": "Every6Hours" }
+      ]
+    },
+    {
+      "ref": "shipped",
+      "title": "What they shipped",
+      "instruction": "",
+      "mode": "AddItems",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Weekly", "time": "09:00", "weekday": "Monday" },
+      "addPosition": "Top",
+      "inputs": [
+        { "slot": "changelogFeed", "label": "Changelog or blog feed", "name": "Changelog", "connector": "Rss", "fields": ["feedUrl"], "checkInterval": "Daily", "optional": true }
+      ]
+    }
+  ]
+}

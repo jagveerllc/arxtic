@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>CREATE WIDGET — Widget DB 9 documentation</title></head>
+<body>
+<div class="navheader"><a href="sql-commands.html">Prev</a> <a href="index.html">Home</a> <a href="sql-createx.html">Next</a></div>
+<div class="refentry" id="SQL-CREATEWIDGET">
+  <div class="titlepage"><h1>CREATE WIDGET</h1></div>
+  <p>CREATE WIDGET — define a new widget</p>
+  <h2>Synopsis</h2>
+  <pre class="synopsis">CREATE [ OR REPLACE ] WIDGET <em class="replaceable"><code>name</code></em> ON <em class="replaceable"><code>table_name</code></em>
+    [ WITH ( <em class="replaceable"><code>option</code></em> = <em class="replaceable"><code>value</code></em> [, ... ] ) ]</pre>
+  <h2>Description</h2>
+  <p><code>CREATE WIDGET</code> defines a widget that watches a table and reacts to inserted rows. A widget runs in the
+  same transaction as the insert, so a failing widget rolls the insert back. Widgets are owned by the user who
+  creates them and run with that user's privileges unless <code>SECURITY DEFINER</code> is given.</p>
+  <h2>Parameters</h2>
+  <table class="params">
+    <thead><tr><th>Name</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>batch_size</code></td><td>integer</td><td>100</td><td>Rows handled per call.</td></tr>
+      <tr><td><code>enabled</code></td><td>boolean</td><td>true</td><td>Whether the widget runs at all.</td></tr>
+    </tbody>
+  </table>
+  <h2>Notes</h2>
+  <p>Creating a widget takes a <code>SHARE ROW EXCLUSIVE</code> lock on the table. On a busy table, create widgets
+  during a quiet period or use a short <code>lock_timeout</code> and retry.</p>
+</div>
+<div class="navfooter"><p>Submit a correction</p><p>If you see anything in the documentation that is not correct, please tell us.</p></div>
+</body></html>

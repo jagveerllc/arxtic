@@ -1,0 +1,62 @@
+{
+  "key": "release-notes",
+  "name": "Release notes",
+  "description": "Summarize commits since the last GitHub release and keep a record of each release.",
+  "brief": "Release notes for the people who use this project: what changed and what it means for them, newest first. Plain words, short lines, no internal jargon.",
+  "markdown": "What has changed in the project, kept current from its GitHub repository.\n\n<!-- live:unreleased -->\n## Unreleased changes\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:released -->\n## Released\n\n_Arxtic fills this in._\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "unreleased",
+      "title": "Unreleased changes",
+      "instruction": "A bulleted list of the changes since the latest release, under the headings Added, Changed and Fixed (leave out a heading with nothing under it), one line each in plain words for the project's users. Use only the commits newer than the latest release in the releases source, and leave out merges, version bumps and changes to tests or CI. When there are none, say that nothing has changed since the latest release.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "commits",
+          "label": "GitHub repository for commits (owner and name)",
+          "name": "Commits",
+          "connector": "GitHub",
+          "fields": ["owner", "repo"],
+          "config": { "mode": "commits" },
+          "checkInterval": "Every6Hours",
+          "hint": "Reads the latest commits on the default branch."
+        },
+        {
+          "slot": "releases",
+          "label": "GitHub repository for releases (owner and name)",
+          "name": "Releases",
+          "connector": "GitHub",
+          "fields": ["owner", "repo"],
+          "config": { "mode": "releases" },
+          "checkInterval": "Daily",
+          "hint": "Each new release is added to Released.",
+          "sameAs": "commits"
+        }
+      ]
+    },
+    {
+      "ref": "released",
+      "title": "Released",
+      "instruction": "",
+      "mode": "AddItems",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "addPosition": "Top",
+      "inputs": [
+        {
+          "slot": "releases",
+          "label": "GitHub repository for releases (owner and name)",
+          "name": "Releases",
+          "connector": "GitHub",
+          "fields": ["owner", "repo"],
+          "config": { "mode": "releases" },
+          "checkInterval": "Daily",
+          "hint": "Each new release is added to Released.",
+          "sameAs": "commits"
+        }
+      ]
+    }
+  ]
+}

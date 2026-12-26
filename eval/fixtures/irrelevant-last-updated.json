@@ -1,0 +1,64 @@
+{
+  "id": "irrelevant-last-updated",
+  "category": "irrelevant",
+  "description": "Only the page's last-updated date and a typo change.",
+  "document": {
+    "title": "Payments API notes",
+    "outline": [
+      "Auth",
+      "Rate limits",
+      "Errors"
+    ]
+  },
+  "section": {
+    "title": "Rate limits",
+    "instruction": "Rate limits per plan: requests per second and burst.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "table",
+        "markdown": [
+          "| Plan | Requests per second | Burst |",
+          "|---|---|---|",
+          "| Sandbox | 25 | 50 |",
+          "| Live | 100 | 200 |",
+          "| Enterprise | 1,000 | 2,000 |"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Payments API docs: rate limits",
+      "connector": "WebPage",
+      "url": "https://docs.payments.example/rate-limits",
+      "before": [
+        "Last updated: October 1, 2026",
+        "# Rate limits",
+        "Sandbox keys: 25 requests per second, bursts up to 50.",
+        "Live keys: 100 requests per second, bursts up to 200.",
+        "Enterprise: 1,000 requests per second, bursts up to 2,000.",
+        "Requests over the limit get HTTP 429 with a Retry-After header.",
+        "Clients that recieve a 429 should back off."
+      ],
+      "after": [
+        "Last updated: November 1, 2026",
+        "# Rate limits",
+        "Sandbox keys: 25 requests per second, bursts up to 50.",
+        "Live keys: 100 requests per second, bursts up to 200.",
+        "Enterprise: 1,000 requests per second, bursts up to 2,000.",
+        "Requests over the limit get HTTP 429 with a Retry-After header.",
+        "Clients that receive a 429 should back off."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": false,
+    "reference": {
+      "changed": false,
+      "summary": "",
+      "edits": []
+    }
+  }
+}

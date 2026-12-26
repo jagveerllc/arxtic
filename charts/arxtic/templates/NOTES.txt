@@ -1,0 +1,5 @@
+{{ include "arxtic.notes" . }}
+
+AI: {{ .Values.config.ai.provider }}
+
+Documentation: https://github.com/jzingh98/arxtic/tree/main/docs

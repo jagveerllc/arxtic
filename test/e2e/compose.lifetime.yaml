@@ -1,0 +1,11 @@
+# End-to-end test overlay, never used in production: the collab service closes every connection 15 seconds after it
+# opens (Collab:MaxConnectionMinutes, CONTRACTS C6), for the `lifetime` project (specs/lifetime). Add it after
+# compose.e2e.yaml and recreate the collab service only; `docker compose up -d --wait` without it puts it back:
+#
+#   COMPOSE_FILE="${COMPOSE_FILE}:test/e2e/compose.lifetime.yaml" docker compose up -d --wait collab
+#
+# Paths are relative to the repository root (the first compose file).
+services:
+  collab:
+    environment:
+      Collab__MaxConnectionMinutes: "0.25"

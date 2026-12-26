@@ -1,0 +1,109 @@
+{
+  "id": "table-multi-cell",
+  "category": "table",
+  "description": "Two prices drop and a new GPU is added; one row stays.",
+  "document": {
+    "title": "Cloud GPU price watch",
+    "outline": [
+      "Providers",
+      "Nimbus GPU pricing"
+    ]
+  },
+  "section": {
+    "title": "Nimbus GPU pricing",
+    "instruction": "Nimbus on-demand GPU prices per hour, with memory, as a table.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Nimbus GPU pricing"
+      },
+      {
+        "id": "b2",
+        "type": "table",
+        "markdown": [
+          "| GPU | Memory | Price per hour |",
+          "|---|---|---|",
+          "| A10 | 24 GB | $0.75 |",
+          "| L40S | 48 GB | $1.80 |",
+          "| H100 | 80 GB | $3.20 |"
+        ]
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "markdown": "Prices are for the us-east region."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Nimbus GPU pricing page",
+      "connector": "WebPage",
+      "url": "https://nimbus.example/gpu-pricing",
+      "before": [
+        "On-demand GPU instances (us-east)",
+        "A10, 24 GB: $0.75/hr",
+        "L40S, 48 GB: $1.80/hr",
+        "H100, 80 GB: $3.20/hr"
+      ],
+      "after": [
+        "On-demand GPU instances (us-east)",
+        "A10, 24 GB: $0.75/hr",
+        "L40S, 48 GB: $1.55/hr",
+        "H100, 80 GB: $2.85/hr",
+        "H200, 141 GB: $4.10/hr"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b2": {
+        "after": [
+          "| GPU | Memory | Price per hour |",
+          "|---|---|---|",
+          "| A10 | 24 GB | $0.75 |",
+          "| L40S | 48 GB | $1.55 |",
+          "| H100 | 80 GB | $2.85 |",
+          "| H200 | 141 GB | $4.10 |"
+        ],
+        "contains": [
+          "L40S 48 GB $1.55",
+          "H100 80 GB $2.85",
+          "H200 141 GB $4.10"
+        ],
+        "absent": [
+          "$1.80",
+          "$3.20"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "L40S and H100 prices dropped; H200 added.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "| GPU | Memory | Price per hour |\n|---|---|---|\n| A10 | 24 GB | $0.75 |\n| L40S | 48 GB | $1.55 |\n| H100 | 80 GB | $2.85 |\n| H200 | 141 GB | $4.10 |",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "L40S, 48 GB: $1.55/hr"
+            },
+            {
+              "source": "s1",
+              "quote": "H100, 80 GB: $2.85/hr"
+            },
+            {
+              "source": "s1",
+              "quote": "H200, 141 GB: $4.10/hr"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

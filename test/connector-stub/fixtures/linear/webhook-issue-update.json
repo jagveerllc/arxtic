@@ -1,0 +1,27 @@
+{
+  "action": "update",
+  "actor": {
+    "id": "a3c3a9b4-6a2f-4c0e-9d7e-2b1f0c8d9e10",
+    "type": "user",
+    "name": "Mia Krystof"
+  },
+  "createdAt": "2025-12-05T10:00:00.000Z",
+  "data": {
+    "id": "9f1c2d3e-4b5a-6c7d-8e9f-0a1b2c3d4e5f",
+    "identifier": "ENG-12",
+    "title": "Export the sprint report as CSV",
+    "priority": 2,
+    "stateId": "b1e2c3d4-0000-4000-8000-000000000003",
+    "teamId": "c1d2e3f4-0000-4000-8000-000000000001",
+    "updatedAt": "2025-12-05T10:00:00.000Z"
+  },
+  "updatedFrom": {
+    "stateId": "b1e2c3d4-0000-4000-8000-000000000002",
+    "updatedAt": "2025-12-04T09:00:00.000Z"
+  },
+  "url": "https://linear.app/acme/issue/ENG-12/export-the-sprint-report-as-csv",
+  "type": "Issue",
+  "organizationId": "dc844923-f9a4-40a3-825c-dea7747e57d6",
+  "webhookTimestamp": 1767607200000,
+  "webhookId": "000042e3-d123-4980-b49f-8e140eef9329"
+}

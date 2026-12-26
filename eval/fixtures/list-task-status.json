@@ -1,0 +1,91 @@
+{
+  "id": "list-task-status",
+  "category": "list",
+  "description": "Two tasks are done on the board; their checkboxes are ticked.",
+  "document": {
+    "title": "Launch checklist: Pelican app",
+    "outline": [
+      "Goal",
+      "Checklist"
+    ]
+  },
+  "section": {
+    "title": "Checklist",
+    "instruction": "Launch tasks as a checklist, ticked when the board says they're done.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "taskList",
+        "markdown": [
+          "- [x] App Store listing approved",
+          "- [ ] Push notifications tested on Android",
+          "- [ ] Pricing page live",
+          "- [ ] Support macros written"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Pelican launch board",
+      "connector": "Api",
+      "url": "https://board.example/api/pelican-launch",
+      "before": [
+        "App Store listing approved: done",
+        "Push notifications tested on Android: in review",
+        "Pricing page live: todo",
+        "Support macros written: todo"
+      ],
+      "after": [
+        "App Store listing approved: done",
+        "Push notifications tested on Android: done",
+        "Pricing page live: todo",
+        "Support macros written: done"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "after": [
+          "- [x] App Store listing approved",
+          "- [x] Push notifications tested on Android",
+          "- [ ] Pricing page live",
+          "- [x] Support macros written"
+        ],
+        "contains": [
+          "[x] Push notifications",
+          "[x] Support macros",
+          "[ ] Pricing page"
+        ],
+        "absent": [
+          "[ ] Push",
+          "[ ] Support"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Push notification testing and support macros are done.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "- [x] App Store listing approved\n- [x] Push notifications tested on Android\n- [ ] Pricing page live\n- [x] Support macros written",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Push notifications tested on Android: done"
+            },
+            {
+              "source": "s1",
+              "quote": "Support macros written: done"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

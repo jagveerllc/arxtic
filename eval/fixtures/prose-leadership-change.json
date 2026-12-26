@@ -1,0 +1,95 @@
+{
+  "id": "prose-leadership-change",
+  "category": "prose",
+  "description": "A new CTO replaces the previous one on the leadership page.",
+  "document": {
+    "title": "Lumen Health company profile",
+    "outline": [
+      "Overview",
+      "Leadership",
+      "Products"
+    ]
+  },
+  "section": {
+    "title": "Leadership",
+    "instruction": "Who runs Lumen Health: CEO, CTO and CFO, with one line each.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Leadership"
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "**CEO:** Dana Whitfield, a co-founder, has led the company since 2019."
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "markdown": "**CTO:** Marco Ruiz joined from the payments startup Paylane in 2021."
+      },
+      {
+        "id": "b4",
+        "type": "paragraph",
+        "markdown": "**CFO:** Priya Natarajan oversees finance and operations."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Lumen Health leadership page",
+      "connector": "WebPage",
+      "url": "https://lumenhealth.example/about/leadership",
+      "before": [
+        "# Leadership team",
+        "Dana Whitfield, Chief Executive Officer and co-founder",
+        "Marco Ruiz, Chief Technology Officer",
+        "Priya Natarajan, Chief Financial Officer"
+      ],
+      "after": [
+        "# Leadership team",
+        "Dana Whitfield, Chief Executive Officer and co-founder",
+        "Elena Kovacs, Chief Technology Officer (since September 2026)",
+        "Priya Natarajan, Chief Financial Officer",
+        "Marco Ruiz, Technical Advisor"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b3": {
+        "contains": [
+          "Elena Kovacs",
+          "September 2026"
+        ],
+        "absent": [
+          "Marco Ruiz joined"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Elena Kovacs is the new CTO; Marco Ruiz became a technical advisor.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b3",
+          "markdown": "**CTO:** Elena Kovacs has led engineering since September 2026; Marco Ruiz is now a technical advisor.",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Elena Kovacs, Chief Technology Officer (since September 2026)"
+            },
+            {
+              "source": "s1",
+              "quote": "Marco Ruiz, Technical Advisor"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

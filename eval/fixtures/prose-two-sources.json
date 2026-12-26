@@ -1,0 +1,106 @@
+{
+  "id": "prose-two-sources",
+  "category": "prose",
+  "description": "One of two sources changes: the blog announces an integration the page still lists as coming soon.",
+  "document": {
+    "title": "Brightline competitive notes",
+    "outline": [
+      "Brightline",
+      "Pricing",
+      "Integrations"
+    ]
+  },
+  "section": {
+    "title": "Integrations",
+    "instruction": "Which tools Brightline integrates with, and anything announced as coming soon.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Integrations"
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "Brightline integrates with Slack, Jira and GitHub; a Linear integration is listed as coming soon."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Brightline integrations page",
+      "connector": "WebPage",
+      "url": "https://brightline.example/integrations",
+      "before": [
+        "# Integrations",
+        "Slack",
+        "Jira",
+        "GitHub",
+        "Coming soon: Linear"
+      ],
+      "after": [
+        "# Integrations",
+        "Slack",
+        "Jira",
+        "GitHub",
+        "Coming soon: Linear"
+      ]
+    },
+    {
+      "name": "Brightline blog",
+      "connector": "WebPage",
+      "url": "https://brightline.example/blog",
+      "before": [
+        "# Blog",
+        "## Our 2026 roadmap",
+        "What we're building next."
+      ],
+      "after": [
+        "# Blog",
+        "## The Linear integration is live",
+        "Brightline now syncs issues with Linear in both directions.",
+        "## Our 2026 roadmap",
+        "What we're building next."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "disagrees": true,
+    "blocks": {
+      "b2": {
+        "after": "Brightline integrates with Slack, Jira, GitHub and Linear.",
+        "contains": [
+          "Linear"
+        ],
+        "absent": [
+          "coming soon"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "The Linear integration launched.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "Brightline integrates with Slack, Jira, GitHub and Linear.",
+          "citations": [
+            {
+              "source": "s2",
+              "quote": "Brightline now syncs issues with Linear in both directions."
+            }
+          ],
+          "disagrees": [
+            {
+              "source": "s1",
+              "quote": "Coming soon: Linear"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

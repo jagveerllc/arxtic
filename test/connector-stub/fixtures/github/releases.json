@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1,
+    "tag_name": "v1.0.0",
+    "name": "v1.0.0",
+    "body": "Description of the release",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-01-01T00:00:00Z",
+    "published_at": "2026-01-01T00:00:00Z",
+    "html_url": "https://github.com/octo-org/hello-world/releases/tag/v1.0.0"
+  }
+]

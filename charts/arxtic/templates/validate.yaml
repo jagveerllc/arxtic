@@ -1,0 +1,35 @@
+{{- /* Renders nothing: it stops an install whose values contradict each other. */}}
+{{- include "arxtic.validate" . }}
+{{- $v := .Values }}
+{{- /*
+PDFs are read in child processes inside the API's and the worker's containers,
+each with a hard heap limit: the container's memory limit must hold them all
+and the server too, or a large PDF gets the pod OOM-killed instead of failing
+its one check. Limits the chart can't read (other quantity forms) aren't checked.
+*/}}
+{{- $pdf := dig "pdf" dict ($v.config.sources | default dict) }}
+{{- if ne (lower (toString ($pdf.isolation | default "Process"))) "none" }}
+{{- $pdfBytes := mul (int64 ($pdf.maxMemoryBytes | default 536870912)) (int64 ($pdf.maxConcurrentExtractions | default 1)) }}
+{{- range $component := list "backend" "worker" }}
+{{- $values := index $v $component }}
+{{- if or (eq $component "backend") $values.enabled }}
+{{- $limit := dig "limits" "memory" "" ($values.resources | default dict) }}
+{{- $bytes := include "arxtic.memoryBytes" $limit }}
+{{- if and $bytes (lt (int64 $bytes) (add $pdfBytes 268435456)) }}
+{{- fail (printf "%s.resources.limits.memory (%v) must hold config.sources.pdf.maxMemoryBytes x maxConcurrentExtractions (%d MiB) plus 256 MiB for the server: raise the limit, or lower the PDF settings" $component $limit (div $pdfBytes 1048576)) }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- /* The collab service: the main thread's heap (512 MiB, NODE_OPTIONS in the image), 256 MiB for other memory, and 288 MiB
+(a 256 MB heap and a 32 MB young generation) for each conversion thread. */}}
+{{- if $v.collab.enabled }}
+{{- $needed := add 768 (mul (int (dig "conversionThreads" 2 $v.collab.settings)) 288) }}
+{{- $limit := dig "limits" "memory" "" $v.collab.resources }}
+{{- $bytes := include "arxtic.memoryBytes" $limit }}
+{{- if and $bytes (lt (int64 $bytes) (mul $needed 1048576)) }}
+{{- fail (printf "collab.resources.limits.memory (%v) is below the %dMi collab needs: 768Mi plus 288Mi per conversion thread (collab.settings.conversionThreads)" $limit $needed) }}
+{{- end }}
+{{- else if not $v.config.collab.url }}
+{{- fail "collab.enabled=false requires config.collab.url (the collab service you run elsewhere)" }}
+{{- end }}

@@ -1,0 +1,51 @@
+using Arxtic.Application.Assistant;
+using Arxtic.Application.LiveSections;
+using Arxtic.Domain.Pipeline;
+using Jagveer.Platform.Contracts.Problems;
+using Microsoft.Extensions.Options;
+
+namespace Arxtic.Application.Usage;
+
+/// <summary>
+/// How often a workspace may call the AI model in a day (UTC): <c>LiveSections:MaxModelCallsPerWorkspacePerDay</c> and
+/// <c>Assistant:MaxModelCallsPerWorkspacePerDay</c>, 0 for no cap, and <see cref="SearchCap"/>. Every call counts, also
+/// one that fails and so costs nothing, which keeps failures from being free work.
+/// </summary>
+public sealed class ModelCallCaps(
+    IModelCallCounter counter, IOptions<LiveSectionsOptions> sections, IOptions<AssistantOptions> assistant, TimeProvider clock)
+{
+    /// <summary>
+    /// Embedding the documents of a workspace, up to 64 passages a call: more than 10,000 pages a day.
+    /// </summary>
+    public const int SearchCap = 500;
+
+    /// <summary>The cap, or null when there is none.</summary>
+    public int? Cap(ModelCaller caller) => caller switch
+    {
+        ModelCaller.Assistant => assistant.Value.MaxModelCallsPerWorkspacePerDay,
+        ModelCaller.LiveSections => sections.Value.MaxModelCallsPerWorkspacePerDay,
+        _ => SearchCap
+    } is > 0 and var cap ? cap : null;
+
+    public async Task<bool> ReachedAsync(Guid workspaceId, ModelCaller caller, CancellationToken cancellationToken) =>
+        Cap(caller) is { } cap && await counter.CountAsync(workspaceId, caller, Today, cancellationToken) >= cap;
+
+    /// <summary>402 <c>limit-reached</c> at the cap. It is the server's, so the problem doesn't link to an upgrade.</summary>
+    public async Task RequireBelowAsync(Guid workspaceId, ModelCaller caller, CancellationToken cancellationToken)
+    {
+        if (await ReachedAsync(workspaceId, caller, cancellationToken))
+            throw new LimitReachedException(
+                caller == ModelCaller.Assistant ? "assistant_model_calls_per_day" : "model_calls_per_day", Cap(caller)!.Value,
+                $"{Sentence(caller)} Try again after midnight UTC.") { LinkKeys = [] };
+    }
+
+    /// <summary>Counts a call that is about to be made.</summary>
+    public Task CountAsync(Guid workspaceId, ModelCaller caller, CancellationToken cancellationToken) =>
+        counter.AddAsync(workspaceId, caller, Today, cancellationToken);
+
+    /// <summary>Why nothing was called at the cap.</summary>
+    public string Sentence(ModelCaller caller) =>
+        $"This workspace's {(caller == ModelCaller.Assistant ? "assistant has" : "live sections have")} called the AI model {Cap(caller)} times today, the most this server allows.";
+
+    private DateOnly Today => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+}

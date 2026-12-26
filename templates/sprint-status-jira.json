@@ -1,0 +1,57 @@
+{
+  "key": "sprint-status-jira",
+  "name": "Sprint status (Jira)",
+  "description": "List open Jira issues, recap the week's work and add your notes on risks.",
+  "brief": "A status page for the people who follow this sprint: what is open, what got done, and what could go wrong. Short and concrete.",
+  "markdown": "Where the sprint stands, kept current from Jira.\n\n<!-- live:open -->\n## Open issues\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:done -->\n## Done this week\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:risks -->\n## Risks\n\nWrite the sprint's risks here. Arxtic never changes this section; it tells you when the open or done issues change.\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "open",
+      "title": "Open issues",
+      "instruction": "A table of the open issues with the columns Issue, Summary, Status and Assignee: one row per issue, in the order the query lists them, with the issue's key in the Issue column. Leave out issues that are done.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "openIssues",
+          "label": "Jira query for the sprint's open issues",
+          "name": "Open issues",
+          "connector": "Jira",
+          "fields": ["jql"],
+          "checkInterval": "Hourly",
+          "hint": "In JQL, such as project = ENG AND sprint in openSprints() AND statusCategory != Done."
+        }
+      ]
+    },
+    {
+      "ref": "done",
+      "title": "Done this week",
+      "instruction": "",
+      "mode": "AddItems",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Weekly", "time": "16:00", "weekday": "Friday" },
+      "addPosition": "Top",
+      "inputs": [
+        {
+          "slot": "doneIssues",
+          "label": "Jira query for done issues",
+          "name": "Done issues",
+          "connector": "Jira",
+          "fields": ["jql"],
+          "checkInterval": "Hourly",
+          "hint": "In JQL, such as project = ENG AND statusCategory = Done AND resolved >= -14d. Each issue that newly matches is added to Done this week."
+        }
+      ]
+    },
+    {
+      "ref": "risks",
+      "title": "Risks",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "open" }, { "section": "done" }]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "irrelevant-unrelated-news",
+  "category": "irrelevant",
+  "description": "The newsroom adds a partnership post; the section is about funding.",
+  "document": {
+    "title": "Northwind Analytics brief",
+    "outline": [
+      "Overview",
+      "Funding",
+      "Product",
+      "Team"
+    ]
+  },
+  "section": {
+    "title": "Funding",
+    "instruction": "One paragraph on Northwind's latest funding round: round, amount, lead investor, date, valuation.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Funding"
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "Northwind raised a $20M Series A in March 2025, led by Harbor Ventures. The round valued the company at $120M."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Northwind newsroom",
+      "connector": "WebPage",
+      "url": "https://northwind.example/news",
+      "before": [
+        "# Newsroom",
+        "",
+        "## Northwind raises $20M Series A",
+        "March 12, 2025. Northwind raised a $20M Series A led by Harbor Ventures at a $120M valuation."
+      ],
+      "after": [
+        "# Newsroom",
+        "",
+        "## Northwind partners with Coastal University",
+        "October 2, 2026. Students will use Northwind in a new supply-chain analytics course.",
+        "",
+        "## Northwind raises $20M Series A",
+        "March 12, 2025. Northwind raised a $20M Series A led by Harbor Ventures at a $120M valuation."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": false,
+    "reference": {
+      "changed": false,
+      "summary": "",
+      "edits": []
+    }
+  }
+}

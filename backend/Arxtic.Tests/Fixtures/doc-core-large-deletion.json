@@ -1,0 +1,222 @@
+{
+  "section": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+  "maxDeletionShare": 0.4,
+  "cases": [
+    {
+      "name": "a rewording that keeps every word",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "For five seats, the **Starter** plan costs fifteen dollars, and includes email support."
+        }
+      ],
+      "removed": 0,
+      "total": 13
+    },
+    {
+      "name": "a trim of four words",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "The Starter plan costs fifteen dollars for five seats."
+        }
+      ],
+      "removed": 4,
+      "total": 13
+    },
+    {
+      "name": "a cut to one word",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "Starter."
+        }
+      ],
+      "removed": 12,
+      "total": 13
+    },
+    {
+      "name": "the words in a link title",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "[Plans](https://x.example \"The Starter plan costs fifteen dollars for five seats and includes email support.\")"
+        }
+      ],
+      "removed": 13,
+      "total": 13
+    },
+    {
+      "name": "the words in a reference definition",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "Plans [a].\n\n[a]: https://x.example \"The Starter plan costs fifteen dollars for five seats and includes email support.\""
+        }
+      ],
+      "removed": 13,
+      "total": 13
+    },
+    {
+      "name": "the words in a reference definition in a list",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "- Plans\n- [a]: # \"The Starter plan costs fifteen dollars for five seats and includes email support.\""
+        }
+      ],
+      "removed": 13,
+      "total": 13
+    },
+    {
+      "name": "the words in a label that spans lines",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "Plans.\n\n[The Starter plan costs fifteen dollars for\nfive seats and includes email support]: #"
+        }
+      ],
+      "removed": 13,
+      "total": 13
+    },
+    {
+      "name": "the words in a cell past the header row",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "| Plans |\n| --- |\n| Soon | The Starter plan costs fifteen dollars for five seats and includes email support. |"
+        }
+      ],
+      "removed": 13,
+      "total": 13
+    },
+    {
+      "name": "the words in a Mermaid comment",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "```mermaid\ngraph TD\n%% The Starter plan costs fifteen dollars for five seats and includes email support.\nA[Plans]\n```"
+        }
+      ],
+      "removed": 13,
+      "total": 13
+    },
+    {
+      "name": "the words after a quote reference in a title",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "Plans [a].\n\n[a]: # \"Soon &#34; The Starter plan costs fifteen dollars for five seats and includes email support.\""
+        }
+      ],
+      "removed": 13,
+      "total": 13
+    },
+    {
+      "name": "the words after a pipe reference in an extra cell",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "| Plans |\n| --- |\n| Soon | Soon &#124; The Starter plan costs fifteen dollars for five seats and includes email support. |"
+        }
+      ],
+      "removed": 13,
+      "total": 13
+    },
+    {
+      "name": "the words struck through",
+      "blocks": [
+        "The Starter plan costs fifteen dollars for five seats and includes email support."
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 0,
+          "markdown": "~~The Starter plan costs fifteen dollars for five seats and includes email support.~~"
+        }
+      ],
+      "removed": 13,
+      "total": 13
+    },
+    {
+      "name": "the placeholder filled",
+      "blocks": [
+        "## Plans",
+        "_Arxtic fills this in._"
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 1,
+          "markdown": "The Starter plan costs fifteen dollars for five seats and includes email support."
+        }
+      ],
+      "removed": 0,
+      "total": 1
+    },
+    {
+      "name": "the placeholder filled and the heading deleted",
+      "blocks": [
+        "## Plans",
+        "_Arxtic fills this in._"
+      ],
+      "edits": [
+        {
+          "op": "replace",
+          "index": 1,
+          "markdown": "The Starter plan costs fifteen dollars for five seats and includes email support."
+        },
+        {
+          "op": "delete",
+          "index": 0
+        }
+      ],
+      "removed": 1,
+      "total": 1
+    }
+  ]
+}

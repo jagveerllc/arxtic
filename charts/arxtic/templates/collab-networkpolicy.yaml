@@ -1,0 +1,74 @@
+{{- $np := .Values.networkPolicy }}
+{{- if and $np.enabled .Values.collab.enabled }}
+# The collab service accepts WebSockets on 8080 (/collab, from the ingress controller or the frontend's nginx; that port also
+# answers health checks), and its internal API on 8081 only from the API and the worker (every call also needs
+# Collab:InternalSecret).
+{{ include "arxtic.networkPolicy.head" (list . "collab") }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "arxtic.componentSelectorLabels" (dict "root" . "component" "collab") | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8080
+      {{- with $np.ingressFrom }}
+      from:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- include "arxtic.networkPolicy.peer" (list $ "frontend") | nindent 8 }}
+        {{- include "arxtic.networkPolicy.peer" (list $ "test") | nindent 8 }}
+      {{- end }}
+    - ports:
+        - protocol: TCP
+          port: 8081
+      from:
+        {{- include "arxtic.networkPolicy.peer" (list . "backend") | nindent 8 }}
+        {{- include "arxtic.networkPolicy.peer" (list . "worker") | nindent 8 }}
+  egress:
+    {{- include "arxtic.networkPolicy.dns" . | nindent 4 }}
+    {{- if .Values.postgresql.enabled }}
+    - to:
+        {{- include "arxtic.networkPolicy.peer" (list . "postgresql") | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: 5432
+    {{- else if $np.allowExternalEgress }}
+    # An external database. The collab service needs nothing else outside the cluster.
+    - to:
+        {{- include "arxtic.networkPolicy.anywhere" . | nindent 8 }}
+    {{- end }}
+    {{- with $np.extraEgress }}
+    {{- tpl (toYaml .) $ | nindent 4 }}
+    {{- end }}
+{{- range $from, $port := dict "backend" 8081 "worker" 8081 "frontend" 8080 }}
+---
+{{ include "arxtic.networkPolicy.head" (list $ (printf "%s-collab" $from)) }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "arxtic.componentSelectorLabels" (dict "root" $ "component" $from) | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        {{- include "arxtic.networkPolicy.peer" (list $ "collab") | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: {{ $port }}
+{{- end }}
+{{- if $.Values.postgresql.enabled }}
+---
+{{ include "arxtic.networkPolicy.head" (list $ "postgresql-collab") }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "arxtic.componentSelectorLabels" (dict "root" $ "component" "postgresql") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- include "arxtic.networkPolicy.peer" (list $ "collab") | nindent 8 }}
+      ports:
+        - protocol: TCP
+          port: 5432
+{{- end }}
+{{- end }}

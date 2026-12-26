@@ -1,0 +1,116 @@
+{
+  "id": "list-feed-newest",
+  "category": "list",
+  "description": "The newest posts of a feed with their dates, which the feed has on lines of their own.",
+  "document": {
+    "title": "Harbor news",
+    "outline": [
+      "Latest posts"
+    ]
+  },
+  "section": {
+    "title": "Latest posts",
+    "instruction": "List the 5 newest posts from the feed, newest first, as a bullet list. For each one, give the title as a link to the post, the date (such as 15 December 2026) and one short sentence on what it says. Drop older posts when newer ones arrive.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Latest posts"
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "_Arxtic fills this in._"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Harbor blog",
+      "connector": "Rss",
+      "url": "https://harbor.example/blog/rss.xml",
+      "after": [
+        "# Harbor blog",
+        "News from the Harbor team.",
+        "",
+        "## Harbor 3.16.0 alpha 3 is now available",
+        "*2026-12-15 00:00 UTC*",
+        "Try the new fallback operator, which gives a value when there is none.",
+        "Link: https://harbor.example/blog/harbor-3160-alpha-3",
+        "",
+        "## A stable interface for plugins",
+        "*2026-12-14 00:00 UTC*",
+        "Link: https://harbor.example/blog/stable-plugins",
+        "",
+        "## Harbor 3.15.3 and 3.14.11 are out",
+        "*2026-12-08 00:00 UTC*",
+        "Get your bug fixes.",
+        "Link: https://harbor.example/blog/harbor-3153-31411",
+        "",
+        "## Tern Labs sponsors the handbook's translations",
+        "*2026-11-16 00:00 UTC*",
+        "Tern Labs gives the translation teams a year of free access.",
+        "Link: https://harbor.example/blog/translations",
+        "",
+        "## Harbor 3.16.0 alpha 2 is now available",
+        "*2026-11-10 00:00 UTC*",
+        "The second preview is ready for testing.",
+        "Link: https://harbor.example/blog/harbor-3160-alpha-2",
+        ""
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b2": {
+        "contains": [
+          "Harbor 3.16.0 alpha 3 is now available",
+          "15 December 2026",
+          "14 December 2026",
+          "Harbor 3.15.3 and 3.14.11 are out",
+          "8 December 2026",
+          "16 November 2026",
+          "10 November 2026"
+        ],
+        "absent": [
+          "Arxtic fills this in"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Listed the five newest posts.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "- [Harbor 3.16.0 alpha 3 is now available](https://harbor.example/blog/harbor-3160-alpha-3), 15 December 2026: Brings the new fallback operator.\n- [A stable interface for plugins](https://harbor.example/blog/stable-plugins), 14 December 2026: A stable interface for plugins.\n- [Harbor 3.15.3 and 3.14.11 are out](https://harbor.example/blog/harbor-3153-31411), 8 December 2026: Bug fix releases.\n- [Tern Labs sponsors the handbook's translations](https://harbor.example/blog/translations), 16 November 2026: Tern Labs gives the translation teams a year of free access.\n- [Harbor 3.16.0 alpha 2 is now available](https://harbor.example/blog/harbor-3160-alpha-2), 10 November 2026: The second preview is ready for testing.",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Try the new fallback operator, which gives a value when there is none."
+            },
+            {
+              "source": "s1",
+              "quote": "A stable interface for plugins"
+            },
+            {
+              "source": "s1",
+              "quote": "Get your bug fixes."
+            },
+            {
+              "source": "s1",
+              "quote": "Tern Labs gives the translation teams a year of free access."
+            },
+            {
+              "source": "s1",
+              "quote": "The second preview is ready for testing."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "FromName": "Ada Lovelace",
+  "MessageStream": "inbound",
+  "From": "ada@example.org",
+  "FromFull": { "Email": "ada@example.org", "Name": "Ada Lovelace", "MailboxHash": "" },
+  "To": "\"Arxtic\" <abcdefghijklmnopqrst@in.example.org>",
+  "ToFull": [{ "Email": "abcdefghijklmnopqrst@in.example.org", "Name": "Arxtic", "MailboxHash": "" }],
+  "Cc": "\"Grace Hopper\" <grace@example.org>",
+  "CcFull": [{ "Email": "grace@example.org", "Name": "Grace Hopper", "MailboxHash": "" }],
+  "Bcc": "",
+  "BccFull": [],
+  "OriginalRecipient": "abcdefghijklmnopqrst@in.example.org",
+  "Subject": "Quarterly numbers",
+  "MessageID": "73e6d360-66eb-11e1-8e72-a8904824019b",
+  "ReplyTo": "ada@example.org",
+  "MailboxHash": "",
+  "Date": "Tue, 1 Dec 2026 09:59:58 +0000",
+  "TextBody": "Revenue grew 12% this quarter.",
+  "HtmlBody": "<html><body><p>Revenue grew <b>12%</b> this quarter.</p></body></html>",
+  "StrippedTextReply": "",
+  "Tag": "",
+  "Headers": [
+    { "Name": "X-Spam-Checker-Version", "Value": "SpamAssassin 3.3.1 (2010-03-16) onrs-ord-pm-inbound1.wildbit.com" },
+    { "Name": "X-Spam-Status", "Value": "No" },
+    { "Name": "X-Spam-Score", "Value": "-0.1" },
+    { "Name": "X-Spam-Tests", "Value": "DKIM_SIGNED,DKIM_VALID,DKIM_VALID_AU,SPF_PASS" },
+    { "Name": "Message-ID", "Value": "<postmark-fixture-1@example.org>" }
+  ],
+  "Attachments": [
+    { "Name": "notes.txt", "Content": "VGhlIGJvYXJkIG1lZXRzIG9uIEZyaWRheS4=", "ContentType": "text/plain", "ContentLength": 26 }
+  ]
+}

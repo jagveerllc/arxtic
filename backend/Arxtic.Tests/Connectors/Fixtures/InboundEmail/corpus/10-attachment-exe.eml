@@ -1,0 +1,20 @@
+From: "Ada Lovelace" <ada@example.org>
+To: abcdefghijklmnopqrst@in.example.org
+Subject: Executable attachment
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <executable-attachment@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="e"
+
+--e
+Content-Type: text/plain; charset=utf-8
+
+Run this.
+--e
+Content-Type: application/x-msdownload; name="setup.exe"
+Content-Disposition: attachment; filename="setup.exe"
+Content-Transfer-Encoding: base64
+
+TVqQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAFRoaXMgcHJvZ3JhbSBjYW5ub3QgYmUgcnVuIGluIERPUyBtb2RlLg==
+--e--

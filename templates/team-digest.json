@@ -1,0 +1,57 @@
+{
+  "key": "team-digest",
+  "name": "Team digest",
+  "description": "Summarize the week's Slack messages and decisions. Add open questions for the team.",
+  "brief": "A digest of the team's channel for people who can't follow every message: what was said, what was decided, and what is still open. Neutral and short.",
+  "markdown": "What the team has been discussing, kept current from its Slack channel.\n\n<!-- live:decisions -->\n## Decisions\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:week -->\n## This week\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:questions -->\n## Open questions\n\nList the questions the team still has to settle here. Arxtic never changes this section; it tells you when the decisions change, so you can strike what is settled.\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "week",
+      "title": "This week",
+      "instruction": "",
+      "mode": "AddItems",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Weekly", "time": "16:00", "weekday": "Friday" },
+      "addPosition": "Top",
+      "inputs": [
+        {
+          "slot": "channel",
+          "label": "Slack channel",
+          "name": "Team channel",
+          "connector": "Slack",
+          "fields": ["channel"],
+          "checkInterval": "Hourly",
+          "hint": "The channel's ID, link or #name. Invite the project's Slack app to the channel first."
+        }
+      ]
+    },
+    {
+      "ref": "decisions",
+      "title": "Decisions",
+      "instruction": "A bulleted list of the decisions the channel has reached, newest first: what was decided, who decided it and when, one line each. Only decisions the messages state; leave out proposals still under discussion. Keep earlier decisions unless a later message reverses them.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Daily", "time": "09:00" },
+      "inputs": [
+        {
+          "slot": "channel",
+          "label": "Slack channel",
+          "name": "Team channel",
+          "connector": "Slack",
+          "fields": ["channel"],
+          "checkInterval": "Hourly",
+          "hint": "The channel's ID, link or #name. Invite the project's Slack app to the channel first."
+        }
+      ]
+    },
+    {
+      "ref": "questions",
+      "title": "Open questions",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "decisions" }]
+    }
+  ]
+}

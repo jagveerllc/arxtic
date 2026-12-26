@@ -1,0 +1,90 @@
+{
+  "id": "table-api-limits",
+  "category": "table",
+  "description": "One row's two numbers change; thousands separators elsewhere must survive.",
+  "document": {
+    "title": "Payments API notes",
+    "outline": [
+      "Auth",
+      "Rate limits",
+      "Errors"
+    ]
+  },
+  "section": {
+    "title": "Rate limits",
+    "instruction": "Rate limits per plan: requests per second and burst.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "table",
+        "markdown": [
+          "| Plan | Requests per second | Burst |",
+          "|---|---|---|",
+          "| Sandbox | 25 | 50 |",
+          "| Live | 100 | 200 |",
+          "| Enterprise | 1,000 | 2,000 |"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Payments API docs: rate limits",
+      "connector": "WebPage",
+      "url": "https://docs.payments.example/rate-limits",
+      "before": [
+        "# Rate limits",
+        "Sandbox keys: 25 requests per second, bursts up to 50.",
+        "Live keys: 100 requests per second, bursts up to 200.",
+        "Enterprise: 1,000 requests per second, bursts up to 2,000.",
+        "Requests over the limit get HTTP 429 with a Retry-After header."
+      ],
+      "after": [
+        "# Rate limits",
+        "Sandbox keys: 25 requests per second, bursts up to 50.",
+        "Live keys: 150 requests per second, bursts up to 300.",
+        "Enterprise: 1,000 requests per second, bursts up to 2,000.",
+        "Requests over the limit get HTTP 429 with a Retry-After header."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "after": [
+          "| Plan | Requests per second | Burst |",
+          "|---|---|---|",
+          "| Sandbox | 25 | 50 |",
+          "| Live | 150 | 300 |",
+          "| Enterprise | 1,000 | 2,000 |"
+        ],
+        "contains": [
+          "Live 150 300",
+          "1,000"
+        ],
+        "absent": [
+          "Live 100"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Live keys now allow 150 requests per second with bursts up to 300.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "| Plan | Requests per second | Burst |\n|---|---|---|\n| Sandbox | 25 | 50 |\n| Live | 150 | 300 |\n| Enterprise | 1,000 | 2,000 |",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Live keys: 150 requests per second, bursts up to 300."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

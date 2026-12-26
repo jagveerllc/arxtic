@@ -1,0 +1,33 @@
+{
+  "id": "stems-expense-approval",
+  "category": "lookup",
+  "description": "The question's words differ from the document's (approves/approved, expenses/expense): only the stems find it.",
+  "question": "Who approves expenses?",
+  "documents": [
+    {
+      "title": "Finance handbook",
+      "project": "Operations",
+      "blocks": [
+        "# Finance handbook",
+        "## Expense reports",
+        "Expense reports are approved by the finance lead, Priya Shah, every Friday.",
+        "## Invoices",
+        "Invoices are paid on net 30 terms."
+      ]
+    },
+    {
+      "title": "Travel guide",
+      "project": "Operations",
+      "blocks": ["# Travel guide", "Book flights through the travel desk at least two weeks ahead."]
+    }
+  ],
+  "expect": {
+    "retrieves": ["Finance handbook"],
+    "cites": ["Finance handbook"],
+    "answerContains": ["Priya Shah"],
+    "reference": {
+      "answer": "Expense reports are approved by the finance lead, Priya Shah (Finance handbook).",
+      "citations": [{ "document": "Finance handbook", "quote": "Expense reports are approved by the finance lead, Priya Shah" }]
+    }
+  }
+}

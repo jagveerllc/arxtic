@@ -1,0 +1,12 @@
+{
+  "kind": "edits",
+  "summary": "Refined by the stub model.",
+  "edits": [
+    {
+      "op": "replace",
+      "block": "b2",
+      "markdown": "Refined by the stub model.",
+      "citations": []
+    }
+  ]
+}

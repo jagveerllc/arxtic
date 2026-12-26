@@ -1,0 +1,17 @@
+{
+  "recipient": "abcdefghijklmnopqrst@in.example.org",
+  "sender": "bounce+ada@example.org",
+  "from": "Ada Lovelace <ada@example.org>",
+  "subject": "Quarterly numbers",
+  "body-plain": "Revenue grew 12% this quarter.",
+  "stripped-text": "Revenue grew 12% this quarter.",
+  "stripped-signature": "",
+  "body-html": "<html><body><p>Revenue grew <b>12%</b> this quarter.</p></body></html>",
+  "stripped-html": "<p>Revenue grew <b>12%</b> this quarter.</p>",
+  "attachment-count": "1",
+  "timestamp": "1796119198",
+  "token": "5bd6f1e7c6b0f3cbb2b6c3a5f4c0a7e1d8e9f0a1b2c3d4e5f6",
+  "signature": "0000000000000000000000000000000000000000000000000000000000000000",
+  "message-headers": "[[\"Received\", \"by mxa.mailgun.org with SMTP\"], [\"From\", \"Ada Lovelace <ada@example.org>\"], [\"To\", \"abcdefghijklmnopqrst@in.example.org\"], [\"Subject\", \"Quarterly numbers\"], [\"Date\", \"Tue, 1 Dec 2026 09:59:58 +0000\"], [\"Message-Id\", \"<mailgun-fixture-1@example.org>\"], [\"Mime-Version\", \"1.0\"], [\"X-Mailgun-Sflag\", \"No\"], [\"X-Mailgun-Sscore\", \"0.0\"]]",
+  "content-id-map": "{}"
+}

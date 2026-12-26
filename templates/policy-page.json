@@ -1,0 +1,47 @@
+{
+  "key": "policy-page",
+  "name": "Policy page",
+  "description": "Summarize a policy in Google Drive and flag your notes for review when the policy changes.",
+  "brief": "A page that explains one policy to the people it applies to: what it asks of them and what has changed. Accurate, plain and brief.",
+  "markdown": "What this policy means for us. The summary keeps itself current from the policy document; the rest is ours to write.\n\n<!-- live:summary -->\n## Summary\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:policy -->\n## Policy\n\nWrite how the policy applies here: who it covers, what to do, and who to ask. Arxtic never changes this section; it tells you when the policy document changes.\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "summary",
+      "title": "Summary",
+      "instruction": "Three to six bullet points on what the policy requires and of whom, in plain words, keeping the dates, amounts and limits it gives. Start with anything the document marks as new or changed.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Weekly", "time": "09:00", "weekday": "Monday" },
+      "inputs": [
+        {
+          "slot": "policyDocument",
+          "label": "Policy document in Google Drive",
+          "name": "Policy document",
+          "connector": "GoogleDrive",
+          "fields": ["file", "name"],
+          "checkInterval": "Daily",
+          "hint": "A Google Doc, or a PDF or text file."
+        }
+      ]
+    },
+    {
+      "ref": "policy",
+      "title": "Policy",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "policyDocument",
+          "label": "Policy document in Google Drive",
+          "name": "Policy document",
+          "connector": "GoogleDrive",
+          "fields": ["file", "name"],
+          "checkInterval": "Daily",
+          "hint": "A Google Doc, or a PDF or text file."
+        }
+      ]
+    }
+  ]
+}

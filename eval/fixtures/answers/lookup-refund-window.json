@@ -1,0 +1,43 @@
+{
+  "id": "lookup-refund-window",
+  "category": "lookup",
+  "description": "One document states the answer among unrelated ones.",
+  "question": "How many days do customers have to request a refund?",
+  "documents": [
+    {
+      "title": "Refund policy",
+      "project": "Support",
+      "edited": "2026-11-02",
+      "blocks": [
+        "# Refund policy",
+        "Customers can request a refund within 30 days of purchase.",
+        "Refunds go back to the original payment method within five business days.",
+        "Annual plans are refunded pro rata after the first 30 days."
+      ]
+    },
+    {
+      "title": "Pricing",
+      "project": "Sales",
+      "blocks": ["# Pricing", "Starter costs $12 per seat per month; Pro costs $30.", "Customers on annual plans get two months free."]
+    },
+    {
+      "title": "Onboarding checklist",
+      "project": "Support",
+      "blocks": ["# Onboarding checklist", "- Create the customer's workspace", "- Invite their admins", "- Book the kickoff call"]
+    },
+    {
+      "title": "Team offsite",
+      "project": "General",
+      "blocks": ["# Team offsite", "The offsite runs for three days in Porto in May."]
+    }
+  ],
+  "expect": {
+    "retrieves": ["Refund policy"],
+    "cites": ["Refund policy"],
+    "answerContains": ["30 days"],
+    "reference": {
+      "answer": "Customers can request a refund within **30 days** of purchase (Refund policy).",
+      "citations": [{ "document": "Refund policy", "quote": "Customers can request a refund within 30 days of purchase." }]
+    }
+  }
+}

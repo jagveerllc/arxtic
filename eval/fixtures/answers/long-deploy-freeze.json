@@ -1,0 +1,49 @@
+{
+  "id": "long-deploy-freeze",
+  "category": "long",
+  "description": "The answer is one paragraph deep in a long handbook; its heading comes with it.",
+  "question": "When are production deploys frozen?",
+  "documents": [
+    {
+      "title": "Engineering handbook",
+      "project": "Engineering",
+      "blocks": [
+        "# Engineering handbook",
+        "## Code review",
+        "Every change needs one approving review from someone who didn't write it.",
+        "Reviews should be answered within one working day.",
+        "## Testing",
+        "Unit tests run on every push; the end-to-end suite runs before each merge to main.",
+        "Flaky tests are quarantined only with an issue that names an owner.",
+        "## Releases",
+        "Releases are cut from main every Tuesday and Thursday.",
+        "Hotfixes go out as soon as they are reviewed.",
+        "## Deploy freeze",
+        "Production deploys are frozen from 20 December to 2 January.",
+        "During the freeze only security fixes ship, with a director's approval.",
+        "## Incidents",
+        "The on-call engineer opens an incident channel and posts updates every 30 minutes.",
+        "A written review follows every incident within five working days.",
+        "## Documentation",
+        "Every service has a README with how to run it locally and who owns it."
+      ]
+    },
+    {
+      "title": "Holiday calendar",
+      "project": "People",
+      "blocks": ["# Holiday calendar", "The office is closed from 24 December to 1 January."]
+    }
+  ],
+  "expect": {
+    "retrieves": ["Engineering handbook"],
+    "cites": ["Engineering handbook"],
+    "answerContains": ["20 December", "2 January"],
+    "reference": {
+      "answer": "Production deploys are frozen from 20 December to 2 January; only security fixes ship then, with a director's approval (Engineering handbook).",
+      "citations": [
+        { "document": "Engineering handbook", "quote": "Production deploys are frozen from 20 December to 2 January." },
+        { "document": "Engineering handbook", "quote": "During the freeze only security fixes ship, with a director's approval." }
+      ]
+    }
+  }
+}

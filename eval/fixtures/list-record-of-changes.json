@@ -1,0 +1,99 @@
+{
+  "id": "list-record-of-changes",
+  "category": "list",
+  "description": "The vendor register's sample: a page has something new, so the record gets one dated line, and the lines that are there stay as they are.",
+  "document": {
+    "title": "Sample: vendor register entry",
+    "outline": [
+      "Our decision",
+      "Terms",
+      "Subprocessors",
+      "Personal data",
+      "Record of changes"
+    ]
+  },
+  "section": {
+    "title": "Record of changes",
+    "instruction": "A bulleted list, newest first, with one line for each change of a page: the date the page gives as its last update, the page, and what it says now that it didn't say before. Add a line only for a change in what the page means, and never edit or remove a line that is there. Leave the date out when the page gives none. While nothing has changed yet, one line per page with its date.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Record of changes"
+      },
+      {
+        "id": "b2",
+        "type": "bulletList",
+        "markdown": [
+          "- **October 1:** Terms: the notice before renewal is now 60 days.",
+          "- **October 1:** Privacy policy: log data is now kept for 12 months."
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Acme Mail terms",
+      "connector": "Manual",
+      "after": [
+        "Acme Mail terms of service. Last updated: October 1.",
+        "The contract renews each year unless either side gives notice 60 days before the renewal date. Acme Mail may change prices at renewal and says so 90 days before. Liability is limited to the fees paid in the 12 months before the claim. When the contract ends, customer data can be exported for 30 days and is then deleted. The laws of Ireland apply."
+      ]
+    },
+    {
+      "name": "Acme Mail subprocessors",
+      "connector": "Manual",
+      "after": [
+        "Acme Mail subprocessors. Last updated: December 12.",
+        "Nimbus Cloud: hosting, Ireland.",
+        "Postline: delivery of email, Germany.",
+        "Lumen Insights: usage statistics, United States. Added on December 12."
+      ]
+    },
+    {
+      "name": "Acme Mail privacy policy",
+      "connector": "Manual",
+      "after": [
+        "Acme Mail privacy policy. Last updated: October 1.",
+        "We process names, email addresses and message content to deliver email, and log data to keep the service secure. Message content is kept for 30 days and log data for 12 months. Data is stored in Ireland. Write to privacy@acmemail.example about your rights."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b2": {
+        "after": [
+          "- **December 12:** Subprocessors: Lumen Insights (usage statistics, United States) was added.",
+          "- **October 1:** Terms: the notice before renewal is now 60 days.",
+          "- **October 1:** Privacy policy: log data is now kept for 12 months."
+        ],
+        "contains": [
+          "December 12",
+          "Lumen Insights",
+          "- **October 1:** Terms: the notice before renewal is now 60 days.",
+          "- **October 1:** Privacy policy: log data is now kept for 12 months."
+        ],
+        "absent": []
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Acme Mail added a subprocessor on December 12.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "- **December 12:** Subprocessors: Lumen Insights (usage statistics, United States) was added.\n- **October 1:** Terms: the notice before renewal is now 60 days.\n- **October 1:** Privacy policy: log data is now kept for 12 months.",
+          "citations": [
+            {
+              "source": "s2",
+              "quote": "Lumen Insights: usage statistics, United States. Added on December 12."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

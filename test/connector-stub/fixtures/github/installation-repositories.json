@@ -1,0 +1,22 @@
+{
+  "total_count": 1,
+  "repository_selection": "selected",
+  "repositories": [
+    {
+      "id": 1296269,
+      "node_id": "MDEwOlJlcG9zaXRvcnkxMjk2MjY5",
+      "name": "hello-world",
+      "full_name": "octo-org/hello-world",
+      "private": true,
+      "visibility": "private",
+      "owner": {
+        "login": "octo-org",
+        "id": 9919,
+        "type": "Organization"
+      },
+      "html_url": "https://github.com/octo-org/hello-world",
+      "description": "This your first repo!",
+      "default_branch": "main"
+    }
+  ]
+}

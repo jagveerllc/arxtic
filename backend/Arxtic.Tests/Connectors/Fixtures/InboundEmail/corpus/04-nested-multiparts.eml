@@ -1,0 +1,38 @@
+From: "Ada Lovelace" <ada@example.org>
+To: abcdefghijklmnopqrst@in.example.org
+Subject: Nested multiparts
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <nested-multiparts@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="outer"
+
+--outer
+Content-Type: multipart/related; boundary="related"
+
+--related
+Content-Type: multipart/alternative; boundary="alt"
+
+--alt
+Content-Type: text/plain; charset=utf-8
+
+Deep inside three multiparts.
+--alt
+Content-Type: text/html; charset=utf-8
+
+<p>Deep inside three multiparts.</p>
+--alt--
+--related
+Content-Type: image/png
+Content-ID: <logo@example.org>
+Content-Disposition: inline; filename="logo.png"
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgo=
+--related--
+--outer
+Content-Type: text/plain; charset=utf-8; name="agenda.txt"
+Content-Disposition: attachment; filename="agenda.txt"
+
+1. Budget
+2. Hiring
+--outer--

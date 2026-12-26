@@ -1,0 +1,29 @@
+{
+  "name": "@arxtic/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Arxtic end-to-end tests against a running compose stack (see README.md)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "playwright test --project=app",
+    "test:browsers": "playwright test --project=firefox --project=webkit",
+    "test:lifetime": "playwright test --project=lifetime",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . && cd .. && eslint -c e2e/eslint.config.mjs stub-model connector-stub"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "eslint-plugin-playwright": "2.12.3",
+    "globals": "14.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

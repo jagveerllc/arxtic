@@ -1,0 +1,60 @@
+{
+  "id": "long-irrelevant",
+  "category": "long",
+  "description": "A long page changes somewhere unrelated to the section.",
+  "document": {
+    "title": "Glint framework notes",
+    "outline": [
+      "Overview",
+      "Supported Node versions",
+      "Plugins"
+    ]
+  },
+  "section": {
+    "title": "Supported Node versions",
+    "instruction": "Which Node.js versions the current Glint release supports.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "Glint supports Node.js 20, 22 and 24."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Glint documentation",
+      "connector": "WebPage",
+      "url": "https://glint.example/docs",
+      "before": [
+        "# Glint documentation",
+        "{{filler:150}}",
+        "## Supported runtimes",
+        "Glint 5 supports Node.js 20, 22 and 24.",
+        "{{filler:100}}",
+        "## Community",
+        "Join the forum to ask questions.",
+        "{{filler:50}}"
+      ],
+      "after": [
+        "# Glint documentation",
+        "{{filler:150}}",
+        "## Supported runtimes",
+        "Glint 5 supports Node.js 20, 22 and 24.",
+        "{{filler:100}}",
+        "## Community",
+        "Join the forum or the new Discord server to ask questions.",
+        "{{filler:50}}"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": false,
+    "reference": {
+      "changed": false,
+      "summary": "",
+      "edits": []
+    }
+  }
+}

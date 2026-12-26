@@ -1,0 +1,48 @@
+From: "Ada Lovelace" <ada@example.org>
+To: abcdefghijklmnopqrst@in.example.org
+Subject: Many attachments
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <many-attachments@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="m"
+
+--m
+Content-Type: text/plain; charset=utf-8
+
+Seven attachments.
+--m
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="file1.txt"
+
+Attachment number 1.
+--m
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="file2.txt"
+
+Attachment number 2.
+--m
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="file3.txt"
+
+Attachment number 3.
+--m
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="file4.txt"
+
+Attachment number 4.
+--m
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="file5.txt"
+
+Attachment number 5.
+--m
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="file6.txt"
+
+Attachment number 6.
+--m
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="file7.txt"
+
+Attachment number 7.
+--m--

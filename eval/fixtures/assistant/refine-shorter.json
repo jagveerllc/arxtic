@@ -1,0 +1,50 @@
+{
+  "id": "refine-shorter",
+  "category": "refine",
+  "description": "Shorten the selection: one edit on the selected block, nothing else.",
+  "mode": "refine",
+  "prompt": "Make this shorter.",
+  "selection": [
+    "p2"
+  ],
+  "document": {
+    "title": "Team update",
+    "blocks": [
+      {
+        "id": "p1",
+        "markdown": "Hello everyone."
+      },
+      {
+        "id": "p2",
+        "markdown": "I wanted to take a moment to let all of you know that, after a great deal of careful consideration and discussion, we have decided that the team offsite will take place in Lisbon this year."
+      },
+      {
+        "id": "p3",
+        "markdown": "More details follow next week."
+      }
+    ]
+  },
+  "expect": {
+    "final": "edits",
+    "editBlocks": [
+      "p2"
+    ],
+    "editContains": [
+      "Lisbon"
+    ],
+    "reference": [
+      {
+        "kind": "edits",
+        "summary": "Shortened the offsite announcement.",
+        "edits": [
+          {
+            "op": "replace",
+            "block": "p2",
+            "markdown": "This year's team offsite will be in Lisbon.",
+            "citations": []
+          }
+        ]
+      }
+    ]
+  }
+}

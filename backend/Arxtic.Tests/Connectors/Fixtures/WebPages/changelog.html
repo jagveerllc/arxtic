@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Changelog - Widgetlib</title></head>
+<body>
+<div class="layout">
+  <div class="sidebar"><a href="/docs">Docs</a><a href="/api">API</a><a href="/changelog">Changelog</a></div>
+  <div class="content" id="content">
+    <h1>Changelog</h1>
+    <p>All notable changes to Widgetlib are documented here. The format follows Keep a Changelog, and releases use
+    semantic versioning.</p>
+    <h2 id="v2-4-0">2.4.0 — 2026-10-28</h2>
+    <h3>Added</h3>
+    <ul><li>Streaming parser for large inputs (<a href="https://github.com/example/widgetlib/pull/812">#812</a>).</li>
+        <li>A <code>timeout</code> option on every client call.</li></ul>
+    <h3>Fixed</h3>
+    <ul><li>Retries no longer double-count rate-limit headers.</li><li>Windows paths with spaces are quoted correctly.</li></ul>
+    <h2 id="v2-3-1">2.3.1 — 2026-09-30</h2>
+    <h3>Security</h3>
+    <ul><li>Upgraded the YAML loader to fix CVE-2026-1234, which allowed arbitrary object construction from untrusted
+    input. Everyone on 2.3.0 should upgrade.</li></ul>
+    <h2 id="v2-3-0">2.3.0 — 2026-09-02</h2>
+    <h3>Changed</h3>
+    <ul><li>The default connection pool grows to 20 connections.</li><li>Deprecated <code>Client.legacy()</code>; it will be
+    removed in 3.0.</li></ul>
+  </div>
+</div>
+</body></html>

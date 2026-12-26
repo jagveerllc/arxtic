@@ -1,0 +1,10 @@
+From: "Ada Lovelace" <ada@example.org>
+To: abcdefghijklmnopqrst@in.example.org
+Subject: Plain text
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <plain-text@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Revenue grew 12% this quarter.
+Costs fell 3%.

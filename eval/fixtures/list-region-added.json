@@ -1,0 +1,87 @@
+{
+  "id": "list-region-added",
+  "category": "list",
+  "description": "A new region appears on the status page; the list gains an item.",
+  "document": {
+    "title": "Skyhost platform review",
+    "outline": [
+      "Overview",
+      "Regions",
+      "Compliance"
+    ]
+  },
+  "section": {
+    "title": "Regions",
+    "instruction": "Bullet list of the regions Skyhost runs in, as area (city).",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "Skyhost runs in these regions:"
+      },
+      {
+        "id": "b2",
+        "type": "bulletList",
+        "markdown": [
+          "- US East (Virginia)",
+          "- US West (Oregon)",
+          "- EU Central (Frankfurt)"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Skyhost status page",
+      "connector": "WebPage",
+      "url": "https://status.skyhost.example",
+      "before": [
+        "Regions",
+        "us-east-1 Virginia: operational",
+        "us-west-2 Oregon: operational",
+        "eu-central-1 Frankfurt: operational"
+      ],
+      "after": [
+        "Regions",
+        "us-east-1 Virginia: operational",
+        "us-west-2 Oregon: operational",
+        "eu-central-1 Frankfurt: operational",
+        "ap-southeast-1 Singapore: operational (new)"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b2": {
+        "after": [
+          "- US East (Virginia)",
+          "- US West (Oregon)",
+          "- EU Central (Frankfurt)",
+          "- Asia Pacific Southeast (Singapore)"
+        ],
+        "contains": [
+          "Singapore"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Skyhost added a Singapore region.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "- US East (Virginia)\n- US West (Oregon)\n- EU Central (Frankfurt)\n- Asia Pacific Southeast (Singapore)",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "ap-southeast-1 Singapore: operational (new)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

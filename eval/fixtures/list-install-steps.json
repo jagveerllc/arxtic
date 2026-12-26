@@ -1,0 +1,91 @@
+{
+  "id": "list-install-steps",
+  "category": "list",
+  "description": "A major release changes the runtime requirement and the install command.",
+  "document": {
+    "title": "Getting started with Ferrite",
+    "outline": [
+      "Overview",
+      "Install",
+      "First project"
+    ]
+  },
+  "section": {
+    "title": "Install",
+    "instruction": "Numbered install steps for the current Ferrite release.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "orderedList",
+        "markdown": [
+          "1. Install Node.js 20 or later.",
+          "2. Run `npm install -g ferrite@3`.",
+          "3. Check the install with `ferrite --version`."
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Ferrite install docs",
+      "connector": "WebPage",
+      "url": "https://ferrite.example/docs/install",
+      "before": [
+        "## Install",
+        "Ferrite needs Node.js 20 or later.",
+        "npm install -g ferrite@3",
+        "ferrite --version"
+      ],
+      "after": [
+        "## Install",
+        "Ferrite needs Node.js 22 or later.",
+        "npm install -g ferrite@4",
+        "ferrite --version",
+        "Ferrite 4 drops support for Node.js 20."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "after": [
+          "1. Install Node.js 22 or later.",
+          "2. Run `npm install -g ferrite@4`.",
+          "3. Check the install with `ferrite --version`."
+        ],
+        "contains": [
+          "Node.js 22",
+          "ferrite@4",
+          "ferrite --version"
+        ],
+        "absent": [
+          "ferrite@3",
+          "Node.js 20 or later"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Ferrite 4 needs Node.js 22 and installs as ferrite@4.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "1. Install Node.js 22 or later.\n2. Run `npm install -g ferrite@4`.\n3. Check the install with `ferrite --version`.",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Ferrite needs Node.js 22 or later."
+            },
+            {
+              "source": "s1",
+              "quote": "npm install -g ferrite@4"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "upstream-irrelevant",
+  "category": "upstream",
+  "description": "The upstream table changes a row the summary doesn't mention.",
+  "document": {
+    "title": "Acme competitor brief",
+    "outline": [
+      "Summary",
+      "Pricing"
+    ]
+  },
+  "section": {
+    "title": "Summary",
+    "instruction": "One sentence on Acme's cheapest plan: name, price, seats. Based on the Pricing section.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "Acme's cheapest plan, Starter, costs $15 per month for up to 3 seats."
+      }
+    ]
+  },
+  "sources": [],
+  "upstream": [
+    {
+      "title": "Pricing",
+      "markdown": [
+        "| Plan | Monthly price | Seats |",
+        "|---|---|---|",
+        "| Starter | $15 | 3 |",
+        "| Team | $49 | 20 |",
+        "| Business | $249 | 150 |"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": false,
+    "reference": {
+      "changed": false,
+      "summary": "",
+      "edits": []
+    }
+  }
+}

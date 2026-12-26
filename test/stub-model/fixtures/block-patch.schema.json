@@ -1,0 +1,36 @@
+{
+  "$comment": "A copy of the C8 block patch schema (backend/Arxtic.Application/Ai/Sections/BlockPatchSchema.cs, the single source), with its limits filled in. Keep in step.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["changed", "summary", "edits"],
+  "properties": {
+    "changed": { "type": "boolean" },
+    "summary": { "type": "string", "maxLength": 300 },
+    "edits": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "block", "citations"],
+        "properties": {
+          "op": { "type": "string", "enum": ["replace", "insert_after", "insert_before", "delete"] },
+          "block": { "type": "string" },
+          "markdown": { "type": "string" },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source", "quote"],
+              "properties": {
+                "source": { "type": "string" },
+                "quote": { "type": "string", "maxLength": 500 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

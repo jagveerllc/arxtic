@@ -1,0 +1,52 @@
+{
+  "object": "page",
+  "id": "59833787-2cf9-4fdf-8782-e53db20768a5",
+  "created_time": "2025-11-02T09:00:00.000Z",
+  "last_edited_time": "2025-11-20T14:31:00.000Z",
+  "created_by": {
+    "object": "user",
+    "id": "8a2f6c1e-4b7d-4e2a-9c3f-1d5e7a9b0c21"
+  },
+  "last_edited_by": {
+    "object": "user",
+    "id": "8a2f6c1e-4b7d-4e2a-9c3f-1d5e7a9b0c21"
+  },
+  "cover": null,
+  "icon": {
+    "type": "emoji",
+    "emoji": "📘"
+  },
+  "parent": {
+    "type": "workspace",
+    "workspace": true
+  },
+  "in_trash": false,
+  "is_locked": false,
+  "properties": {
+    "title": {
+      "id": "title",
+      "type": "title",
+      "title": [
+        {
+          "type": "text",
+          "text": {
+            "content": "Release plan",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "Release plan",
+          "href": null
+        }
+      ]
+    }
+  },
+  "url": "https://www.notion.so/Release-plan-598337872cf94fdf8782e53db20768a5",
+  "public_url": null
+}

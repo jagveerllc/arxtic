@@ -1,0 +1,47 @@
+{
+  "id": "multi-document-api-regions",
+  "category": "multi-document",
+  "description": "The answer needs two documents: where the API runs and its uptime target.",
+  "question": "Which regions does the API run in, and what is its uptime target?",
+  "documents": [
+    {
+      "title": "Infrastructure overview",
+      "project": "Engineering",
+      "edited": "2026-10-14",
+      "blocks": [
+        "# Infrastructure overview",
+        "## Regions",
+        "The API runs in us-east-1 and eu-west-1, with the database primary in us-east-1.",
+        "## Storage",
+        "Uploads are kept in object storage with versioning on."
+      ]
+    },
+    {
+      "title": "Service level objectives",
+      "project": "Engineering",
+      "edited": "2026-11-20",
+      "blocks": [
+        "# Service level objectives",
+        "The API's uptime target is 99.9% per calendar month.",
+        "The web app's uptime target is 99.5% per calendar month."
+      ]
+    },
+    {
+      "title": "Hiring plan",
+      "project": "People",
+      "blocks": ["# Hiring plan", "Two backend engineers in the first quarter, one designer in the second."]
+    }
+  ],
+  "expect": {
+    "retrieves": ["Infrastructure overview", "Service level objectives"],
+    "cites": ["Infrastructure overview", "Service level objectives"],
+    "answerContains": ["eu-west-1", "99.9%"],
+    "reference": {
+      "answer": "The API runs in us-east-1 and eu-west-1 (Infrastructure overview), and its uptime target is 99.9% per calendar month (Service level objectives).",
+      "citations": [
+        { "document": "Infrastructure overview", "quote": "The API runs in us-east-1 and eu-west-1" },
+        { "document": "Service level objectives", "quote": "The API's uptime target is 99.9% per calendar month." }
+      ]
+    }
+  }
+}

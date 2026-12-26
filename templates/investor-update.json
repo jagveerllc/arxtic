@@ -1,0 +1,38 @@
+{
+  "key": "investor-update",
+  "name": "Investor update",
+  "description": "The month's figures straight from your spreadsheet, what they say, and your own highlights and asks.",
+  "brief": "The monthly update for our investors and board: the numbers, what they say and what we need. Honest, brief and specific; bad news is said as plainly as good news.",
+  "markdown": "The figures below keep themselves current. When the update goes out, name a version in History, so that this month stays as you sent it.\n\n<!-- live:highlights -->\n## Highlights\n\nWrite the two or three things that mattered this month, the bad ones too. Arxtic never changes this section; it tells you when the figures change.\n<!-- /live -->\n\n<!-- live:figures -->\n## Figures\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:reading -->\n## What they say\n\n_Arxtic fills this in._\n<!-- /live -->\n\n## Asks\n\nWrite what you need from investors: introductions, hires, advice.\n",
+  "sections": [
+    {
+      "ref": "highlights",
+      "title": "Highlights",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "figures" }]
+    },
+    {
+      "ref": "figures",
+      "title": "Figures",
+      "instruction": "A table with the column Metric and a column for each of the two latest months, named after the month, the latest one first: one row per metric, in the source's order. Take every figure exactly as the source gives it and compute none.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "figures", "label": "Your figures", "name": "Figures", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily", "hint": "A Google Sheet that anyone with the link can open, or a published CSV file. To keep the figures private, first add an API with a token or upload a file in the project's sources, then choose it here." }
+      ]
+    },
+    {
+      "ref": "reading",
+      "title": "What they say",
+      "instruction": "Two to four sentences on what moved since the month before and what stayed flat, the most important first. Use only figures that the section above gives, and give no reasons it doesn't.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "figures" }]
+    }
+  ]
+}

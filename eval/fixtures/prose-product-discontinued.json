@@ -1,0 +1,76 @@
+{
+  "id": "prose-product-discontinued",
+  "category": "prose",
+  "description": "One of three products is discontinued, so its paragraph goes.",
+  "document": {
+    "title": "Orbit monitoring suite",
+    "outline": [
+      "Company",
+      "Products",
+      "Pricing"
+    ]
+  },
+  "section": {
+    "title": "Products",
+    "instruction": "One paragraph per product Orbit currently sells.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "**Beacon** monitors uptime from 20 locations and alerts on-call engineers."
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "**Signal** sends branded status-page emails to customers during incidents."
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "markdown": "**Trace** records and replays failed API requests."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Orbit products page",
+      "connector": "WebPage",
+      "url": "https://orbit.example/products",
+      "before": [
+        "# Products",
+        "Beacon: uptime monitoring from 20 locations",
+        "Signal: status-page emails for your customers",
+        "Trace: record and replay failed API requests"
+      ],
+      "after": [
+        "# Products",
+        "Beacon: uptime monitoring from 20 locations",
+        "Trace: record and replay failed API requests",
+        "Signal was discontinued on October 31, 2026."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "deleted": [
+      "b2"
+    ],
+    "reference": {
+      "changed": true,
+      "summary": "Signal was discontinued.",
+      "edits": [
+        {
+          "op": "delete",
+          "block": "b2",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Signal was discontinued on October 31, 2026."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

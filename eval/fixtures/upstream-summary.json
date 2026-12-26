@@ -1,0 +1,68 @@
+{
+  "id": "upstream-summary",
+  "category": "upstream",
+  "description": "A summary section follows its upstream pricing table.",
+  "document": {
+    "title": "Acme competitor brief",
+    "outline": [
+      "Summary",
+      "Pricing"
+    ]
+  },
+  "section": {
+    "title": "Summary",
+    "instruction": "One sentence on Acme's cheapest plan: name, price, seats. Based on the Pricing section.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "Acme's cheapest plan, Starter, costs $12 per month for up to 3 seats."
+      }
+    ]
+  },
+  "sources": [],
+  "upstream": [
+    {
+      "title": "Pricing",
+      "markdown": [
+        "| Plan | Monthly price | Seats |",
+        "|---|---|---|",
+        "| Starter | $15 | 3 |",
+        "| Team | $49 | 20 |",
+        "| Business | $199 | 100 |"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "after": "Acme's cheapest plan, Starter, costs $15 per month for up to 3 seats.",
+        "contains": [
+          "$15"
+        ],
+        "absent": [
+          "$12"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Starter now costs $15 per month.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "Acme's cheapest plan, Starter, costs $15 per month for up to 3 seats.",
+          "citations": [
+            {
+              "source": "u1",
+              "quote": "| Starter | $15 | 3 |"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

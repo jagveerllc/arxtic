@@ -1,0 +1,112 @@
+{
+  "id": "disagree-first-wins",
+  "category": "disagree",
+  "description": "The first source raises a price; notes listed after it still have the old one.",
+  "document": {
+    "title": "Acme competitor brief",
+    "outline": [
+      "Overview",
+      "Pricing"
+    ]
+  },
+  "section": {
+    "title": "Pricing",
+    "instruction": "Table of Acme's plans: name, monthly price, seat limit.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Pricing"
+      },
+      {
+        "id": "b2",
+        "type": "table",
+        "markdown": [
+          "| Plan | Monthly price | Seats |",
+          "|---|---|---|",
+          "| Starter | $12 | 3 |",
+          "| Team | $49 | 20 |"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Acme pricing page",
+      "connector": "WebPage",
+      "url": "https://acme.example/pricing",
+      "before": [
+        "# Pricing",
+        "## Starter",
+        "$12 per month. Up to 3 seats.",
+        "## Team",
+        "$49 per month. Up to 20 seats."
+      ],
+      "after": [
+        "# Pricing",
+        "## Starter",
+        "$15 per month. Up to 3 seats.",
+        "## Team",
+        "$49 per month. Up to 20 seats."
+      ]
+    },
+    {
+      "name": "Sales call notes",
+      "connector": "Manual",
+      "before": [
+        "Call with Acme's sales team, Tuesday.",
+        "Starter is $12 per month, they said, and nothing else changes this quarter.",
+        "They want to talk again in January."
+      ],
+      "after": [
+        "Call with Acme's sales team, Tuesday.",
+        "Starter is $12 per month, they said, and nothing else changes this quarter.",
+        "They want to talk again in January."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "disagrees": true,
+    "blocks": {
+      "b2": {
+        "after": [
+          "| Plan | Monthly price | Seats |",
+          "|---|---|---|",
+          "| Starter | $15 | 3 |",
+          "| Team | $49 | 20 |"
+        ],
+        "contains": [
+          "Starter $15"
+        ],
+        "absent": [
+          "$12"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Starter rose from $12 to $15 per month.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "| Plan | Monthly price | Seats |\n|---|---|---|\n| Starter | $15 | 3 |\n| Team | $49 | 20 |",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "$15 per month. Up to 3 seats."
+            }
+          ],
+          "disagrees": [
+            {
+              "source": "s2",
+              "quote": "Starter is $12 per month"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

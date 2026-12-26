@@ -1,0 +1,96 @@
+{
+  "id": "table-sample-pricing",
+  "category": "table",
+  "description": "The battlecard sample: one price in the table differs from the note, and nothing else may change.",
+  "document": {
+    "title": "Sample: sales battlecard",
+    "outline": [
+      "How we win",
+      "Pricing",
+      "What they shipped",
+      "What they say, and our answer",
+      "What to try next"
+    ]
+  },
+  "section": {
+    "title": "Pricing",
+    "instruction": "A table of the competitor's plans with the columns Plan, Price and What's included: one row per plan, in the order the pricing page lists them, each price with its unit. Below the table, one line for each add-on that costs extra.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Pricing"
+      },
+      {
+        "id": "b2",
+        "type": "table",
+        "markdown": [
+          "| Plan | Price | What's included |",
+          "|---|---|---|",
+          "| Starter | Free | Up to 2 agents, email inbox |",
+          "| Team | $25 per agent per month | Chat, shared inbox, reports |",
+          "| Business | $59 per agent per month | Single sign-on, audit log, 99.9% uptime guarantee |"
+        ]
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "markdown": "AI answers cost extra on every plan: $0.90 for each conversation they resolve."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Acme Desk pricing page",
+      "connector": "Manual",
+      "after": [
+        "Acme Desk pricing",
+        "Starter: free, for up to 2 agents. Includes an email inbox.",
+        "Team: $29 per agent per month. Includes chat, a shared inbox and reports.",
+        "Business: $59 per agent per month. Includes single sign-on, an audit log and a 99.9% uptime guarantee.",
+        "AI answers are an add-on for every plan: $0.90 for each conversation they resolve."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b2": {
+        "after": [
+          "| Plan | Price | What's included |",
+          "|---|---|---|",
+          "| Starter | Free | Up to 2 agents, email inbox |",
+          "| Team | $29 per agent per month | Chat, shared inbox, reports |",
+          "| Business | $59 per agent per month | Single sign-on, audit log, 99.9% uptime guarantee |"
+        ],
+        "contains": [
+          "$29",
+          "$59",
+          "Up to 2 agents",
+          "99.9% uptime guarantee"
+        ],
+        "absent": [
+          "$25"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "The Team plan now costs $29 per agent per month.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "| Plan | Price | What's included |\n|---|---|---|\n| Starter | Free | Up to 2 agents, email inbox |\n| Team | $29 per agent per month | Chat, shared inbox, reports |\n| Business | $59 per agent per month | Single sign-on, audit log, 99.9% uptime guarantee |",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Team: $29 per agent per month. Includes chat, a shared inbox and reports."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

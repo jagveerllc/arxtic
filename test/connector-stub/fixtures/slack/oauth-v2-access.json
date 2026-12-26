@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "access_token": "xoxb-stub-oauth-fixture",
+  "token_type": "bot",
+  "scope": "channels:history,channels:read,groups:history,groups:read,users:read",
+  "bot_user_id": "U0BOT00001",
+  "app_id": "A0STUB0001",
+  "team": {
+    "name": "Acme",
+    "id": "T0STUB0001"
+  },
+  "enterprise": null,
+  "authed_user": {
+    "id": "U0ADA00001"
+  },
+  "is_enterprise_install": false,
+  "expires_in": 43200,
+  "refresh_token": "xoxe-1-stub-refresh-fixture"
+}

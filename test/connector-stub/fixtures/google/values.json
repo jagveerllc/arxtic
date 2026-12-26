@@ -1,0 +1,9 @@
+{
+  "range": "Prices!A1:C3",
+  "majorDimension": "ROWS",
+  "values": [
+    ["Plan", "Price", "Notes"],
+    ["Starter", "$10", "Monthly"],
+    ["Pro", "$20", "Billed \"yearly\", or monthly"]
+  ]
+}

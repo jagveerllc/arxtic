@@ -1,0 +1,77 @@
+{
+  "id": "long-runtime-support",
+  "category": "long",
+  "description": "A one-line change buried in a long docs page (summarized source).",
+  "document": {
+    "title": "Glint framework notes",
+    "outline": [
+      "Overview",
+      "Supported Node versions",
+      "Plugins"
+    ]
+  },
+  "section": {
+    "title": "Supported Node versions",
+    "instruction": "Which Node.js versions the current Glint release supports.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "Glint supports Node.js 18, 20 and 22."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Glint documentation",
+      "connector": "WebPage",
+      "url": "https://glint.example/docs",
+      "before": [
+        "# Glint documentation",
+        "{{filler:150}}",
+        "## Supported runtimes",
+        "Glint 5 supports Node.js 18, 20 and 22.",
+        "{{filler:150}}"
+      ],
+      "after": [
+        "# Glint documentation",
+        "{{filler:150}}",
+        "## Supported runtimes",
+        "Glint 5 supports Node.js 20, 22 and 24. Support for Node.js 18 ended on 2026-10-01.",
+        "{{filler:150}}"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "after": "Glint supports Node.js 20, 22 and 24.",
+        "contains": [
+          "24"
+        ],
+        "absent": [
+          "18, 20"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Glint 5 dropped Node.js 18 and added Node.js 24.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "Glint supports Node.js 20, 22 and 24.",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Glint 5 supports Node.js 20, 22 and 24."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

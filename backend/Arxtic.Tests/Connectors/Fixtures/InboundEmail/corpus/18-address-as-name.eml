@@ -1,0 +1,11 @@
+From: "ceo@example.com" <attacker@example.net>
+To: abcdefghijklmnopqrst@in.example.org
+Subject: =?UTF-8?Q?Line=0D=0Aone=09two?=
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <line
+-one
+	two@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+A display name that looks like an address.

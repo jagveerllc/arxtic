@@ -1,0 +1,90 @@
+{
+  "id": "prose-headcount",
+  "category": "prose",
+  "description": "Headcount and office count change on the careers page; other facts stay.",
+  "document": {
+    "title": "Orbital Freight overview",
+    "outline": [
+      "Company",
+      "Customers",
+      "Pricing"
+    ]
+  },
+  "section": {
+    "title": "Company",
+    "instruction": "A short company overview: what they do, headcount, offices, founding.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "Orbital Freight builds route-planning software for regional trucking fleets."
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "The company has about 250 employees across 4 offices: Denver, Austin, Toronto and Lisbon."
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "markdown": "It was founded in 2017 by two former dispatchers."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Orbital Freight careers page",
+      "connector": "WebPage",
+      "url": "https://orbitalfreight.example/careers",
+      "before": [
+        "# Work at Orbital Freight",
+        "Join 250 people building better freight software.",
+        "Offices (4): Denver, Austin, Toronto, Lisbon.",
+        "Open roles: 12"
+      ],
+      "after": [
+        "# Work at Orbital Freight",
+        "Join 310 people building better freight software.",
+        "Offices (5): Denver, Austin, Toronto, Lisbon, Manila.",
+        "Open roles: 18"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b2": {
+        "after": "The company has about 310 employees across 5 offices: Denver, Austin, Toronto, Lisbon and Manila.",
+        "contains": [
+          "310",
+          "Manila"
+        ],
+        "absent": [
+          "250"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Headcount rose to about 310 and a fifth office opened in Manila.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "The company has about 310 employees across 5 offices: Denver, Austin, Toronto, Lisbon and Manila.",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Join 310 people building better freight software."
+            },
+            {
+              "source": "s1",
+              "quote": "Offices (5): Denver, Austin, Toronto, Lisbon, Manila."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

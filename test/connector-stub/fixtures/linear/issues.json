@@ -1,0 +1,51 @@
+{
+  "data": {
+    "issues": {
+      "nodes": [
+        {
+          "identifier": "ENG-12",
+          "title": "Export the sprint report as CSV",
+          "url": "https://linear.app/acme/issue/ENG-12/export-the-sprint-report-as-csv",
+          "state": {
+            "name": "In Progress"
+          },
+          "assignee": {
+            "name": "Mia Krystof"
+          },
+          "priority": 2,
+          "createdAt": "2025-12-02T09:30:00.000Z",
+          "updatedAt": "2025-12-05T10:00:00.000Z",
+          "description": "Customers want the sprint report in a **spreadsheet**.\n\n- One row per issue\n- Story points as a number"
+        },
+        {
+          "identifier": "ENG-11",
+          "title": "Sprint board loads slowly",
+          "url": "https://linear.app/acme/issue/ENG-11/sprint-board-loads-slowly",
+          "state": {
+            "name": "Todo"
+          },
+          "assignee": null,
+          "priority": 0,
+          "createdAt": "2025-12-01T08:00:00.000Z",
+          "updatedAt": "2025-12-04T16:45:00.000Z",
+          "description": null
+        },
+        {
+          "identifier": "ENG-10",
+          "title": "Set up the sprint board",
+          "url": "https://linear.app/acme/issue/ENG-10/set-up-the-sprint-board",
+          "state": {
+            "name": "Done"
+          },
+          "assignee": {
+            "name": "Ada Lovelace"
+          },
+          "priority": 4,
+          "createdAt": "2025-12-01T07:00:00.000Z",
+          "updatedAt": "2025-12-03T12:00:00.000Z",
+          "description": "## Columns\n\nTodo, In Progress and Done."
+        }
+      ]
+    }
+  }
+}

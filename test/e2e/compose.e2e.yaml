@@ -1,0 +1,166 @@
+# End-to-end test overlay, never used in production. On top of compose.yaml it adds:
+#   - the shared packages' stand-in for Accounts and its sign-in (test-accounts). It comes with the web app's packages, so
+#     run `npm ci` in spa/arxtic first. The tests change people, Teams, roles and plans through its test API;
+#   - fixed collab and signing secrets, which protect nothing;
+#   - the stub model (test/stub-model, CONTRACTS C15) as the AI provider: openai at http://stub-model:8080/v1,
+#     model e2e-arxtic. Its call log is published at http://localhost:${STUB_MODEL_PORT}/_calls;
+#   - a 1 s worker poll and a 2 s sweep, so jobs start and sections detach or re-attach promptly, and a 2 s debounce
+#     for On change sections;
+#   - source hooks on, at most one hook-requested check per source every 10 s, and embeds polled every 10 s;
+#   - the connector stub (test/connector-stub, CONTRACTS C41) as every source provider, and the GitHub App when the
+#     harness exports GITHUB_APP_PRIVATE_KEY (test/e2e/README.md, step 2);
+#   - image names of its own, so a test stack never overwrites the arxtic-*:local images that another stack on the
+#     same machine runs.
+#
+#   docker compose -p arxtic-e2e -f compose.yaml -f test/e2e/compose.e2e.yaml up -d --build --wait
+#
+# Paths are relative to the repository root (the first file).
+
+x-e2e-collab-secrets: &e2e-collab-secrets
+  Collab__InternalSecret: e2e-collab-internal-secret-0123456789
+  Collab__TokenSecret: e2e-collab-token-secret-0123456789abc
+
+x-e2e-environment: &e2e-environment
+  <<: *e2e-collab-secrets
+  App__SigningSecret: e2e-link-signing-secret-0123456789abc
+  Accounts__Url: http://localhost:${ACCOUNTS_PORT:-17882}
+  Accounts__ApiUrl: http://accounts:8080
+  Accounts__Issuer: http://localhost:${ACCOUNTS_PORT:-17882}
+  Accounts__MetadataAddress: http://accounts:8080/.well-known/openid-configuration
+  Accounts__ClientSecret: test-only
+  Ai__Provider: openai
+  Ai__BaseUrl: http://stub-model:8080/v1
+  Ai__Model: e2e-arxtic
+  Ai__ApiKey: ""
+  Retrieval__Enabled: "true"
+  Retrieval__Model: e2e-arxtic-embed
+  Worker__PollIntervalMs: "1000"
+  Worker__SweepIntervalMs: "2000"
+  LiveSections__DebounceSeconds: "2"
+  Features__Push: "true"
+  # Source hooks on, with the shortest wait after a source's last check that a hook's check allows (10 s), and embeds
+  # polled every 10 s so a change in the source document reaches its hosts quickly.
+  Sources__Hooks__Enabled: "true"
+  Sources__Hooks__MinSecondsBetweenChecks: "10"
+  Embeds__PollSeconds: "10"
+  # --- Connector stub (CONTRACTS C41.1): every provider at test/connector-stub, nothing real. -----------------------
+  # The backend reaches it as connector-stub on the compose network (the only host the outbound guard lets reach a
+  # private address); browsers open its authorize pages on the published port. Client IDs and secrets are fixed
+  # strings, not secrets. The GitHub App is on only when the harness exports GITHUB_APP_PRIVATE_KEY: all six App
+  # settings, or none.
+  Outbound__AllowedHosts__0: connector-stub
+  GitHub__ApiBaseUrl: http://connector-stub:8080/github/api
+  GitHub__OAuthBaseUrl: http://connector-stub:8080/github/web
+  GitHub__WebBaseUrl: http://localhost:${CONNECTOR_STUB_PORT:-17886}/github/web
+  GitHub__App__AppId: ${GITHUB_APP_PRIVATE_KEY:+1001}
+  GitHub__App__Slug: ${GITHUB_APP_PRIVATE_KEY:+arxtic-e2e}
+  GitHub__App__ClientId: ${GITHUB_APP_PRIVATE_KEY:+stub-github-app-client}
+  GitHub__App__ClientSecret: ${GITHUB_APP_PRIVATE_KEY:+stub-github-app-secret}
+  GitHub__App__WebhookSecret: ${GITHUB_APP_PRIVATE_KEY:+stub-github-webhook-secret}
+  GitHub__App__PrivateKey: ${GITHUB_APP_PRIVATE_KEY:-}
+  Sources__Google__ClientId: stub-google-client
+  Sources__Google__ClientSecret: stub-google-secret
+  Sources__Google__ApiBaseUrl: http://connector-stub:8080/google/api
+  Sources__Google__SheetsApiBaseUrl: http://connector-stub:8080/google/api/sheets
+  Sources__Google__OAuthBaseUrl: http://connector-stub:8080/google/oauth
+  Sources__Google__AuthorizeUrl: http://localhost:${CONNECTOR_STUB_PORT:-17886}/google/accounts/o/oauth2/v2/auth
+  Sources__Notion__ClientId: stub-notion-client
+  Sources__Notion__ClientSecret: stub-notion-secret
+  Sources__Notion__ApiBaseUrl: http://connector-stub:8080/notion
+  Sources__Notion__AuthorizeUrl: http://localhost:${CONNECTOR_STUB_PORT:-17886}/notion/v1/oauth/authorize
+  Sources__Slack__ClientId: stub-slack-client
+  Sources__Slack__ClientSecret: stub-slack-secret
+  Sources__Slack__SigningSecret: stub-slack-signing-secret
+  Sources__Slack__ApiBaseUrl: http://connector-stub:8080/slack/api
+  Sources__Slack__AuthorizeUrl: http://localhost:${CONNECTOR_STUB_PORT:-17886}/slack/oauth/v2/authorize
+  Sources__Linear__ClientId: stub-linear-client
+  Sources__Linear__ClientSecret: stub-linear-secret
+  Sources__Linear__ApiBaseUrl: http://connector-stub:8080/linear
+  Sources__Linear__AuthorizeUrl: http://localhost:${CONNECTOR_STUB_PORT:-17886}/linear/oauth/authorize
+  # Inbound email (C40.6): the stub's mail provider posts in the format set here (mailgun unless
+  # INBOUND_EMAIL_FORMAT says postmark or mime); the secret and key are fixed strings, not secrets.
+  Sources__InboundEmail__Format: ${INBOUND_EMAIL_FORMAT:-mailgun}
+  Sources__InboundEmail__AddressTemplate: "{token}@in.example.org"
+  Sources__InboundEmail__Secret: stub-inbound-email-secret
+  Sources__InboundEmail__MailgunSigningKey: stub-mailgun-signing-key
+  # --- End of the connector stub block. -------------------------------------------------------------------------------
+
+services:
+  accounts:
+    image: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+    command: ["node", "/accounts/server.mjs"]
+    restart: unless-stopped
+    environment:
+      APP: arxtic
+      PUBLIC_URL: http://localhost:${ACCOUNTS_PORT:-17882}
+      FEATURES: ai,agents,public_pages,source_hooks
+      # Every workspace's plan: small limits, which the limit scenarios reach.
+      LIMITS: '{"projects": 2, "live_sections": 12, "members": null, "guests": null, "storage_mb": null}'
+    volumes:
+      - ./spa/arxtic/node_modules/@jagveer/platform/test-accounts:/accounts:ro
+    ports:
+      - "127.0.0.1:${ACCOUNTS_PORT:-17882}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/test/health"]
+      interval: 3s
+      retries: 10
+
+  stub-model:
+    image: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+    command: ["node", "/stub/server.mjs"]
+    restart: unless-stopped
+    # Every interface inside the container (the stub's default is loopback); published on loopback only, below.
+    environment:
+      STUB_HOST: 0.0.0.0
+    volumes:
+      - ./test/stub-model/server.mjs:/stub/server.mjs:ro
+    ports:
+      - "127.0.0.1:${STUB_MODEL_PORT:-17884}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 3s
+      retries: 10
+
+  # The connector stub. Its control API (/_calls, /_state, /_fail, /_oauth) is published on loopback only. Deliveries go
+  # through the frontend's nginx, as a provider's would.
+  connector-stub:
+    image: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+    command: ["node", "/stub/server.mjs"]
+    restart: unless-stopped
+    environment:
+      STUB_HOST: 0.0.0.0
+      ARXTIC_HOOK_BASE: http://frontend:8080
+      GITHUB_APP_PRIVATE_KEY: ${GITHUB_APP_PRIVATE_KEY:-}
+    volumes:
+      - ./test/connector-stub:/stub:ro
+    ports:
+      - "127.0.0.1:${CONNECTOR_STUB_PORT:-17886}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 3s
+      retries: 10
+
+  backend:
+    image: arxtic-e2e-backend:local
+    environment:
+      <<: *e2e-environment
+    depends_on:
+      accounts:
+        condition: service_healthy
+      stub-model:
+        condition: service_healthy
+
+  worker:
+    image: arxtic-e2e-backend:local
+    environment:
+      <<: *e2e-environment
+
+  collab:
+    image: arxtic-e2e-collab:local
+    environment:
+      <<: *e2e-collab-secrets
+
+  frontend:
+    image: arxtic-e2e-frontend:local
+    environment:
+      CSP_CONNECT_SRC: http://localhost:${ACCOUNTS_PORT:-17882}

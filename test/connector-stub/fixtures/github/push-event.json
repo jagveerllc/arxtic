@@ -1,0 +1,38 @@
+{
+  "ref": "refs/heads/main",
+  "before": "6113728f27ae82c7b1a177c8d03f9e96e0adf246",
+  "after": "0d1a26e67d8f5eaf1f6ba5c57fc3c7d91ac0fd1c",
+  "created": false,
+  "deleted": false,
+  "forced": false,
+  "compare": "https://github.com/octo-org/hello-world/compare/6113728f27ae...0d1a26e67d8f",
+  "commits": [
+    {
+      "id": "0d1a26e67d8f5eaf1f6ba5c57fc3c7d91ac0fd1c",
+      "message": "Update README.md",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "added": [],
+      "removed": [],
+      "modified": ["README.md"]
+    }
+  ],
+  "head_commit": {
+    "id": "0d1a26e67d8f5eaf1f6ba5c57fc3c7d91ac0fd1c",
+    "message": "Update README.md",
+    "timestamp": "2026-01-01T00:00:00Z",
+    "added": [],
+    "removed": [],
+    "modified": ["README.md"]
+  },
+  "repository": {
+    "id": 1296269,
+    "name": "hello-world",
+    "full_name": "octo-org/hello-world",
+    "private": true,
+    "default_branch": "main",
+    "owner": { "login": "octo-org", "id": 9919, "type": "Organization" }
+  },
+  "pusher": { "name": "octocat" },
+  "sender": { "login": "octocat", "id": 1, "type": "User" },
+  "installation": { "id": 42, "node_id": "MDIzOkludGVncmF0aW9uSW5zdGFsbGF0aW9uNDI=" }
+}

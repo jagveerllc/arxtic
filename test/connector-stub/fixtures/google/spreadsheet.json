@@ -1,0 +1,22 @@
+{
+  "sheets": [
+    {
+      "properties": {
+        "sheetId": 0,
+        "title": "Prices",
+        "index": 0,
+        "sheetType": "GRID",
+        "gridProperties": { "rowCount": 1000, "columnCount": 26 }
+      }
+    },
+    {
+      "properties": {
+        "sheetId": 1734023452,
+        "title": "Plans, 2027",
+        "index": 1,
+        "sheetType": "GRID",
+        "gridProperties": { "rowCount": 1000, "columnCount": 26 }
+      }
+    }
+  ]
+}

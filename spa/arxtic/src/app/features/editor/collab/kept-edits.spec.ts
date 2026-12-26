@@ -1,0 +1,229 @@
+import { signal } from '@angular/core';
+import type { DeviceDrafts } from '@jagveer/platform/auth';
+import * as Y from 'yjs';
+import { KEEP_AFTER_MS, KeptEdits } from './kept-edits';
+
+/** The device's storage, shared by the tabs. */
+function device(full = false) {
+  const values = new Map<string, unknown>();
+  return {
+    values,
+    drafts: {
+      read: (name: string) =>
+        values.has(name) ? { value: values.get(name), savedAt: new Date() } : null,
+      write: (name: string, value: unknown) => void (full || values.set(name, value)),
+      remove: (name: string) => void values.delete(name),
+    } as unknown as DeviceDrafts,
+  };
+}
+
+/** A tab that starts from the server's copy; `type` edits it there and tells its {@link KeptEdits}. */
+function tab(drafts: DeviceDrafts, server: Y.Doc, signingOut = signal(false)) {
+  const doc = new Y.Doc();
+  Y.applyUpdate(doc, Y.encodeStateAsUpdate(server));
+  const kept = new KeptEdits(drafts, 'd1', signingOut);
+  doc.on('update', (update: Uint8Array) => kept.add(update));
+  const text = doc.getText('t');
+  return { doc, kept, text: () => text.toString(), type: (words: string) => text.insert(0, words) };
+}
+
+function document(text: string): Y.Doc {
+  const doc = new Y.Doc();
+  doc.getText('t').insert(0, text);
+  return doc;
+}
+
+describe('KeptEdits', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('keeps edits the server has not confirmed, and adds them when the document opens again', () => {
+    const { drafts, values } = device();
+    const server = document('base');
+    const first = tab(drafts, server);
+    first.type('one ');
+    expect(values.size, 'the server may still answer').toBe(0);
+    vi.advanceTimersByTime(KEEP_AFTER_MS);
+    expect(first.kept.onDevice()).toBe(true);
+    first.type('two ');
+    first.kept.keep();
+
+    const again = tab(drafts, server);
+    expect(again.kept.restore(again.doc)).toBe(true);
+    expect(again.text()).toBe('two one base');
+    expect(values.size, 'still there until the server has them').toBe(1);
+    again.kept.confirmed();
+    expect(values.size).toBe(0);
+  });
+
+  describe('words that find no place in the document any more', () => {
+    /** A document of one paragraph, and what Bob makes of it while Ada writes without a connection. */
+    function paragraph(text: string) {
+      const server = new Y.Doc();
+      const element = new Y.XmlElement('paragraph');
+      element.insert(0, [new Y.XmlText(text)]);
+      server.getXmlFragment('default').insert(0, [element]);
+      return server;
+    }
+    const body = (doc: Y.Doc) => doc.getXmlFragment('default');
+    const words = (doc: Y.Doc) => (body(doc).get(0) as Y.XmlElement).get(0) as Y.XmlText;
+    /** The way the editor makes a paragraph a heading: a new block with the text it had. */
+    const makeHeading = (doc: Y.Doc) => {
+      const heading = new Y.XmlElement('heading');
+      heading.insert(0, [new Y.XmlText(words(doc).toString())]);
+      doc.transact(() => {
+        body(doc).delete(0, 1);
+        body(doc).insert(0, [heading]);
+      });
+    };
+    const open = (drafts: DeviceDrafts, server: Y.Doc) => {
+      const { doc, kept } = tab(drafts, server);
+      kept.follow(doc);
+      return { doc, kept };
+    };
+
+    it('are kept with their paragraph until the person has seen them', () => {
+      const { drafts, values } = device();
+      const server = paragraph('The price is $12.');
+      const ada = open(drafts, server);
+      words(ada.doc).insert(17, ' Ask Grace.');
+      words(ada.doc).insert(0, 'Note: ');
+      ada.kept.keep();
+      makeHeading(server);
+
+      const again = open(drafts, server);
+      again.kept.restore(again.doc);
+      expect(again.kept.lost()).toEqual(['Note: The price is $12. Ask Grace.']);
+      again.kept.confirmed();
+      expect(open(drafts, server).kept.lost(), 'after a reload too').toHaveLength(1);
+      again.kept.dismissLost();
+      expect(values.size).toBe(0);
+    });
+
+    it('are none when the paragraph is still there, or the person took them out again', () => {
+      const { drafts } = device();
+      const server = paragraph('The price is $12.');
+      const ada = open(drafts, server);
+      words(ada.doc).insert(0, 'Note: ');
+      words(ada.doc).delete(0, 6);
+      ada.kept.keep();
+      words(server).insert(17, ' Per month.');
+      Y.applyUpdate(ada.doc, Y.encodeStateAsUpdate(server));
+      ada.kept.restore(ada.doc);
+      expect(ada.kept.lost()).toEqual([]);
+
+      words(ada.doc).insert(0, 'Mine: ');
+      ada.kept.keep();
+      ada.kept.restore(ada.doc);
+      expect(ada.kept.lost()).toEqual([]);
+      makeHeading(server);
+      Y.applyUpdate(ada.doc, Y.encodeStateAsUpdate(server));
+      ada.kept.restore(ada.doc);
+      expect(ada.kept.lost()).toEqual(['Mine: The price is $12. Per month.']);
+    });
+  });
+
+  describe('edits the server does not take', () => {
+    const written = () => {
+      const { drafts, values } = device();
+      const server = document('base');
+      const ada = tab(drafts, server);
+      ada.kept.follow(ada.doc);
+      ada.type('My ');
+      ada.kept.keep();
+      return { drafts, values, server, ada };
+    };
+
+    it('are shown as text when it refused them, and never sent again', () => {
+      const { drafts, values, server, ada } = written();
+      ada.kept.refused();
+      expect(ada.kept.lost()).toEqual(['My base']);
+      const again = tab(drafts, server);
+      expect(again.kept.restore(again.doc)).toBe(false);
+      expect(again.kept.lost(), 'after a reload too').toEqual(['My base']);
+      again.kept.dismissLost();
+      expect(values.size).toBe(0);
+    });
+
+    it('are shown as text while the person may only read, and stay on the device until they discard them', () => {
+      const { drafts, values, server } = written();
+      const reader = tab(drafts, server);
+      reader.kept.withhold();
+      expect(reader.kept.lost()).toEqual(['My base']);
+
+      const editor = tab(drafts, server);
+      expect(editor.kept.restore(editor.doc), 'they may write again').toBe(true);
+      expect(editor.text()).toBe('My base');
+      expect(editor.kept.lost()).toEqual([]);
+
+      reader.kept.dismissLost();
+      expect(reader.kept.lost()).toEqual([]);
+      expect(values.size).toBe(0);
+    });
+  });
+
+  it('writes nothing for edits the server confirms in time', () => {
+    const { drafts, values } = device();
+    const { kept, type } = tab(drafts, document('base'));
+    type('one ');
+    kept.confirmed();
+    vi.advanceTimersByTime(KEEP_AFTER_MS);
+    kept.keep();
+    expect(values.size).toBe(0);
+  });
+
+  it('says when nothing new came back: the server had it all', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const first = tab(drafts, server);
+    first.type('one ');
+    first.kept.keep();
+    Y.applyUpdate(server, Y.encodeStateAsUpdate(first.doc));
+    const again = tab(drafts, server);
+    expect(again.kept.restore(again.doc)).toBe(false);
+  });
+
+  it('keeps the edits of two tabs, and one tab never removes what only the other holds', () => {
+    const { drafts, values } = device();
+    const server = document('base');
+    const [a, b] = [tab(drafts, server), tab(drafts, server)];
+    a.type('A ');
+    a.kept.keep();
+    b.type('B ');
+    b.kept.keep();
+    a.kept.confirmed();
+    expect(values.size, "B's edits are in it").toBe(1);
+
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toContain('A ');
+    expect(again.text()).toContain('B ');
+  });
+
+  it('forgets edits the server refused, and a draft that is no update', () => {
+    const { drafts, values } = device();
+    const { kept, type, doc } = tab(drafts, document('base'));
+    type('one ');
+    kept.keep();
+    kept.refused();
+    expect(values.size).toBe(0);
+    values.set('document.d1', { update: 'not an update', texts: [] });
+    expect(kept.restore(doc)).toBe(false);
+    expect(values.size).toBe(0);
+  });
+
+  it('does not claim to keep what the storage refused', () => {
+    const { kept, type } = tab(device(true).drafts, document('base'));
+    type('one ');
+    kept.keep();
+    expect(kept.onDevice()).toBe(false);
+  });
+
+  it('writes nothing once the person signs out', () => {
+    const { drafts, values } = device();
+    const { kept, type } = tab(drafts, document('base'), signal(true));
+    type('one ');
+    kept.keep();
+    expect(values.size).toBe(0);
+  });
+});

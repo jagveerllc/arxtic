@@ -1,0 +1,105 @@
+{
+  "section": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+  "suggestion": "a6f0b9a6-1111-4c3a-8d7e-000000000001",
+  "blocksBefore": [
+    "b3",
+    "b4"
+  ],
+  "applied": [
+    0,
+    1,
+    2
+  ],
+  "editBlocks": [
+    [
+      "b3"
+    ],
+    [
+      "47321c82-8d25-4aa6-9473-0d2b5882301a"
+    ],
+    [
+      "bb2956c6-9e50-44e0-bbfb-b8ec53ea3dd7"
+    ]
+  ],
+  "projection": {
+    "v": 1,
+    "stateHash": "5e949417b4b9b0321d039476c8f8b5407c1e2a752edc4ffdeb9791a2a673a367",
+    "outline": [
+      {
+        "block": "b1",
+        "level": 1,
+        "text": "Brief"
+      }
+    ],
+    "sections": [
+      {
+        "sectionId": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+        "block": "b2",
+        "blocks": [
+          "b3",
+          "b4"
+        ]
+      }
+    ],
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "sectionId": null,
+        "text": "Brief",
+        "markdown": "# Brief",
+        "hash": "24d13fa7e0191b467ea26ea02daaf40539b2cf31b1ecf5df916781d7524418ab",
+        "pendingSuggestionIds": []
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "sectionId": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+        "text": "Starter is $12.",
+        "markdown": "Starter is $12.",
+        "hash": "0a9077c392db0c3b46868c1acc7a2f0be6f285858a2e44641d63001a36ecf3e3",
+        "pendingSuggestionIds": [
+          "a6f0b9a6-1111-4c3a-8d7e-000000000001"
+        ]
+      },
+      {
+        "id": "b4",
+        "type": "paragraph",
+        "sectionId": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+        "text": "Pro is $30.",
+        "markdown": "Pro is $30.",
+        "hash": "ac476249210d83b599d545532846e8153ce227baf82ab4423bb341f44eb76d53",
+        "pendingSuggestionIds": []
+      }
+    ],
+    "suggestions": [
+      {
+        "id": "a6f0b9a6-1111-4c3a-8d7e-000000000001",
+        "blocks": [
+          "b3",
+          "47321c82-8d25-4aa6-9473-0d2b5882301a",
+          "bb2956c6-9e50-44e0-bbfb-b8ec53ea3dd7"
+        ]
+      }
+    ],
+    "duplicateSectionIds": [],
+    "duplicateBlockIds": [],
+    "wordCount": 7,
+    "threads": [],
+    "mentions": [],
+    "files": [],
+    "embeds": []
+  },
+  "acceptOne": {
+    "blocks": [
+      "bb2956c6-9e50-44e0-bbfb-b8ec53ea3dd7"
+    ],
+    "resolvedBlocks": [
+      "bb2956c6-9e50-44e0-bbfb-b8ec53ea3dd7"
+    ],
+    "remainingBlocks": [
+      "b3",
+      "47321c82-8d25-4aa6-9473-0d2b5882301a"
+    ]
+  }
+}

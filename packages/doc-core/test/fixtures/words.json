@@ -1,0 +1,94 @@
+{
+  "about": "Words as the deletion checks count them (CONTRACTS C7 large-deletion, C8 LargeDeletion): runs of letters, digits and combining marks of the C2-normalized text, lowercased, final sigma folded. doc-core's deletion.test.ts and the API's SectionWordsTests both read this file.",
+  "cases": [
+    {
+      "text": "The Starter plan costs $15.",
+      "words": [
+        "the",
+        "starter",
+        "plan",
+        "costs",
+        "15"
+      ]
+    },
+    {
+      "text": "don't e-mail",
+      "words": [
+        "don",
+        "t",
+        "e",
+        "mail"
+      ]
+    },
+    {
+      "text": "  spaced out\ttabs\nlines  ",
+      "words": [
+        "spaced",
+        "out",
+        "tabs",
+        "lines"
+      ]
+    },
+    {
+      "text": "हिन्दी भाषा",
+      "words": [
+        "हिन्दी",
+        "भाषा"
+      ]
+    },
+    {
+      "text": "ภาษาไทย ง่าย",
+      "words": [
+        "ภาษาไทย",
+        "ง่าย"
+      ]
+    },
+    {
+      "text": "café café",
+      "words": [
+        "café",
+        "café"
+      ]
+    },
+    {
+      "text": "𠀀𠀁 Ext-B",
+      "words": [
+        "𠀀𠀁",
+        "ext",
+        "b"
+      ]
+    },
+    {
+      "text": "ΟΔΟΣ οδος",
+      "words": [
+        "οδοσ",
+        "οδοσ"
+      ]
+    },
+    {
+      "text": "Ünïcödé ＡＢＣ １２３",
+      "words": [
+        "ünïcödé",
+        "abc",
+        "123"
+      ]
+    },
+    {
+      "text": "snake_case and emoji 🙂 here",
+      "words": [
+        "snake",
+        "case",
+        "and",
+        "emoji",
+        "here"
+      ]
+    },
+    {
+      "text": "𐐀𐐁 DESERET",
+      "words": [
+        "𐐨𐐩",
+        "deseret"
+      ]
+    }
+  ]
+}

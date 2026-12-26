@@ -1,0 +1,13 @@
+From: "Ada Lovelace" <ada@example.org>
+To: abcdefghijklmnopqrst@in.example.org
+Subject: HTML only
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <html-only@example.org>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><head><title>Ignored title</title></head><body>
+<h1>Launch update</h1>
+<p>The <b>beta</b> opens on <a href="https://example.org/beta">Monday</a>.</p>
+<ul><li>First item</li><li>Second item</li></ul>
+</body></html>

@@ -1,0 +1,58 @@
+{
+  "id": "add-items-no-new-item",
+  "category": "add-items",
+  "description": "A release's notes are edited but no new release appears: nothing to add.",
+  "document": {
+    "title": "Helix engine release log",
+    "outline": [
+      "About",
+      "Releases"
+    ]
+  },
+  "section": {
+    "title": "Releases",
+    "instruction": "One line per release, newest first: version linked to its release page, date, short summary.",
+    "mode": "AddItems",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "[v2.3.0](https://github.com/helix/engine/releases/tag/v2.3.0), 2026-10-02: GPU skinning for animated meshes"
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "[v2.2.1](https://github.com/helix/engine/releases/tag/v2.2.1), 2026-09-12: crash fixes on macOS"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "helix/engine releases",
+      "connector": "GitHub",
+      "url": "https://github.com/helix/engine/releases",
+      "before": [
+        "v2.3.0 (2026-10-02) https://github.com/helix/engine/releases/tag/v2.3.0",
+        "GPU skinning for animated meshes.",
+        "",
+        "v2.2.1 (2026-09-12) https://github.com/helix/engine/releases/tag/v2.2.1",
+        "Crash fixes on macOS."
+      ],
+      "after": [
+        "v2.3.0 (2026-10-02) https://github.com/helix/engine/releases/tag/v2.3.0",
+        "GPU skinning for animated meshes (requires Vulkan 1.3).",
+        "",
+        "v2.2.1 (2026-09-12) https://github.com/helix/engine/releases/tag/v2.2.1",
+        "Crash fixes on macOS."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": false,
+    "reference": {
+      "changed": false,
+      "summary": "",
+      "edits": []
+    }
+  }
+}

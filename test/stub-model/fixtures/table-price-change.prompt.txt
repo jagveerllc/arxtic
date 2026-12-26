@@ -1,0 +1,45 @@
+Document: Acme competitor brief
+Outline of the whole document (for orientation; only the section below can change):
+  - Overview
+  - Pricing
+  - Team
+
+Section: Pricing
+Instruction: Table of Acme's plans: name, monthly price, seat limit.
+Mode: Keep current. Update the section so it matches the sources, with the smallest edits that do it.
+
+The section's blocks, in order:
+<section id="5ec7105e-0000-4000-8000-000000000001" mode="KeepCurrent">
+<block id="b1" type="heading"><![CDATA[## Pricing]]></block>
+<block id="b2" type="table"><![CDATA[| Plan | Monthly price | Seats |
+|---|---|---|
+| Starter | $12 | 3 |
+| Team | $49 | 20 |
+| Business | $199 | 100 |]]></block>
+<block id="b3" type="paragraph"><![CDATA[Prices are per workspace, billed monthly.]]></block>
+</section>
+
+Sources:
+- s1: Acme pricing page (WebPage, https://acme.example/pricing)
+<source key="s1" name="Acme pricing page" fetched="2026-10-30T09:00:00Z">
+<text><![CDATA[# Pricing
+Simple plans for every team.
+## Starter
+$15 per month. Up to 3 seats.
+## Team
+$49 per month. Up to 20 seats.
+## Business
+$199 per month. Up to 100 seats.
+All prices are per workspace, billed monthly.]]></text>
+<diff><![CDATA[@@ -1,7 +1,7 @@
+ # Pricing
+ Simple plans for every team.
+ ## Starter
+-$12 per month. Up to 3 seats.
++$15 per month. Up to 3 seats.
+ ## Team
+ $49 per month. Up to 20 seats.
+ ## Business]]></diff>
+</source>
+
+Answer with the JSON patch for this section.

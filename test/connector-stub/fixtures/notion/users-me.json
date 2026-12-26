@@ -1,0 +1,18 @@
+{
+  "object": "user",
+  "id": "16d84278-ab0e-484c-9bdd-b35da3bd8905",
+  "name": "Arxtic",
+  "avatar_url": null,
+  "type": "bot",
+  "bot": {
+    "owner": {
+      "type": "workspace",
+      "workspace": true
+    },
+    "workspace_id": "e1e5a2c4-9f6b-4d3a-8a51-3c7f0b2d9e10",
+    "workspace_name": "Acme",
+    "workspace_limits": {
+      "max_file_upload_size_in_bytes": 5242880
+    }
+  }
+}

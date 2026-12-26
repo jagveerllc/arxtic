@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "user": {
+    "id": "U0ADA00001",
+    "team_id": "T0STUB0001",
+    "name": "ada",
+    "deleted": false,
+    "real_name": "Ada Lovelace",
+    "tz": "Europe/London",
+    "is_bot": false,
+    "profile": {
+      "real_name": "Ada Lovelace",
+      "display_name": "ada",
+      "real_name_normalized": "Ada Lovelace",
+      "display_name_normalized": "ada",
+      "email": "ada@example.org",
+      "image_48": "https://avatars.example.org/U0ADA00001.png"
+    }
+  }
+}

@@ -1,0 +1,273 @@
+# CI on Cloud Build: every push to main (trigger ci-<repo>). A failed check doesn't stop the others; the last step fails
+# the build and names them. Nothing is pushed: publish.yaml publishes. The cb_ functions are lib.sh's.
+#
+#   scripts    shellcheck, yamllint, and no secrets in the repository's history
+#   backend    restore, build, missing-migration check, the AI evals (oracle and stub) and every test, against PostgreSQL
+#   doc-core   its checks and build, which the web app and the collab service install
+#   frontend   lint, format, translations and unit tests of the web app (the frontend image is its production build)
+#   collab     lint, typecheck and tests of the collab service, against PostgreSQL
+#   chart      helm lint, Kubernetes' schemas and template assertions for every ci/*-values.yaml
+#   images     the images of images.txt
+#   stack      the end-to-end stack from those images: scripts/compose-smoke.sh and every browser test (test/e2e), about
+#              half an hour
+#
+# Memory decides the order (7.8 GB, no swap): the image builds take up to 3.5 GB, the backend build and its tests about
+# 2 GB each, the tests of the web app and of the collab service 2 to 3 GB each. So the backend's tests run beside the
+# image builds, and the web app's, the collab service's and the stack's one after the other behind them.
+
+substitutions:
+  _REGISTRY: ""
+  _NPM_REGISTRY: ""
+  _NUGET_REPOSITORY: ""
+  _PACKAGE_READER: ""
+  _CI_REPORTS: ""
+  _CONNECTION: ""
+  _TEST_COMMIT: ""
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  substitutionOption: ALLOW_LOOSE
+  machineType: E2_HIGHCPU_8
+  env:
+    - BUILD_ID=$BUILD_ID
+    - PROJECT_ID=$PROJECT_ID
+    - LOCATION=$LOCATION
+    - COMMIT_SHA=$COMMIT_SHA
+    - REGISTRY=$_REGISTRY
+    - NPM_REGISTRY=$_NPM_REGISTRY
+    - NUGET_REPOSITORY=$_NUGET_REPOSITORY
+    - PACKAGE_READER=$_PACKAGE_READER
+    - CI_REPORTS=$_CI_REPORTS
+    - CONNECTION=$_CONNECTION
+    - REPO_NAME=$REPO_NAME
+    - TEST_COMMIT=$_TEST_COMMIT
+    - DOTNET_NOLOGO=true
+    - DOTNET_CLI_TELEMETRY_OPTOUT=true
+    - NUGET_PACKAGES=/nuget/packages
+    - ARXTIC_TEST_POSTGRES=Host=ci-postgres;Port=5432;Username=postgres;Password=postgres
+  # The NuGet packages the backend steps restore, shared between them.
+  volumes:
+    - name: nuget
+      path: /nuget
+
+timeout: 5400s
+
+steps:
+  # The checks of the source files come before anything writes to the checkout. Then the locked shared packages.
+  - id: scripts
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        cb_begin_ci
+        cb_check lint cb_lint
+        cb_check secrets cb_secrets
+        python3 -I cloudbuild/packages.py
+        cb_postgres
+
+  - id: backend-build
+    waitFor: [scripts]
+    name: mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        build() {
+          cd backend
+          dotnet restore --locked-mode -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror:NU1903,NU1904
+          dotnet build --no-restore --configuration Release
+          dotnet restore --locked-mode ../eval/Arxtic.Eval
+          dotnet build --no-restore ../eval/Arxtic.Eval --configuration Release
+          ./scripts/check-migrations.sh --configuration Release --no-build
+        }
+        cb_check backend-build build
+
+  # eval/README.md: the oracle runs check that every fixture's reference passes its own expectations, and the stub runs
+  # check the prompt markup and the harness end to end. Real models are run by hand.
+  - id: eval
+    waitFor: [backend-build]
+    name: mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        run() { dotnet run --project eval/Arxtic.Eval --configuration Release --no-build -- "$$@" --fail-on-error; }
+        evals() {
+          run --provider oracle --enforce
+          run --provider stub
+          run --suite assistant --provider oracle --enforce
+          run --suite assistant --provider stub
+          run --suite answers --provider oracle --enforce
+          run --suite answers --provider stub --enforce
+        }
+        cb_check eval evals
+
+  - id: backend-test
+    waitFor: [backend-build]
+    name: mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        tests() {
+          cd backend
+          dotnet test --no-build --configuration Release --logger "console;verbosity=normal" \
+            --logger trx --results-directory /workspace/ci-reports/backend
+          cb_no_skips /workspace/ci-reports/backend
+        }
+        cb_check backend-test tests
+
+  # Then the web app's packages: the stack's stand-in for Accounts is one of them.
+  - id: doc-core
+    waitFor: [scripts]
+    name: mirror.gcr.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        doc_core() {
+          cd packages/doc-core
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+          npm run lint
+          npm run typecheck
+          npm test -- --maxWorkers=4
+          npm run build
+          cd ../../spa/arxtic
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+        }
+        cb_check doc-core doc_core
+
+  - id: e2e-tooling
+    waitFor: [scripts]
+    name: mirror.gcr.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        tooling() {
+          cd test
+          (cd stub-model && npm test)
+          (cd connector-stub && npm test)
+          cd e2e
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+          npm run lint
+          npm run typecheck
+        }
+        cb_check e2e-tooling tooling
+
+  - id: chart
+    waitFor: [scripts]
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args: ["-c", ". cloudbuild/lib.sh && cb_check chart cb_charts"]
+
+  - id: images
+    waitFor: [scripts]
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args: ["-c", ". cloudbuild/lib.sh && cb_check images cb_build_images load"]
+
+  # Three workers: Vitest's default is one per vCPU, too many for the memory.
+  - id: frontend
+    waitFor: [doc-core, images]
+    name: mirror.gcr.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        frontend() {
+          cd spa/arxtic
+          npm run lint
+          npm run format:check
+          npm run i18n:check
+          VITEST_MAX_WORKERS=3 npm test -- --watch=false
+        }
+        cb_check frontend frontend
+
+  # By itself: some of these tests time the service's event loop.
+  - id: collab
+    waitFor: [backend-test, frontend]
+    name: mirror.gcr.io/library/node:22-bookworm@sha256:9e8b1147e80ab337b0f2f41bfac690fea276ca07260da6131096cee403152d63
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        collab() {
+          cd collab
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+          npm run lint
+          npm run typecheck
+          npm test
+        }
+        cb_check collab collab
+
+  # On the build VM's 127.0.0.1, where cb_host_run reaches it.
+  - id: stack
+    waitFor: [e2e-tooling, collab]
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    env:
+      - COMPOSE_PROJECT_NAME=arxtic-e2e
+      - COMPOSE_FILE=compose.yaml:test/e2e/compose.e2e.yaml
+      - HTTP_PORT=17880
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        if cb_failed images; then cb_log "an image failed to build: no stack"; exit 0; fi
+        stack() {
+          for part in backend frontend collab; do docker tag "arxtic-$${part}:local" "arxtic-e2e-$${part}:local"; done
+          docker compose up --no-build --wait --wait-timeout 300
+          cb_host_run "$${CB_DOCKER_IMAGE}" scripts/compose-smoke.sh
+        }
+        # Runs a script of test/e2e's package.json as a check: browsers <check> <script>
+        browsers() {
+          cb_check "$$1" cb_host_run "$${CB_PLAYWRIGHT_IMAGE}" "cd test/e2e && npm run $$2 -- --trace off"
+          if cb_failed "$$1"; then diagnose; fi
+        }
+        diagnose() {
+          docker compose ps -a
+          docker compose logs --no-color --tail 300
+          # Screenshots only: a trace has the browser's state.
+          (cd test/e2e && mkdir -p test-results && find test-results -type f ! -name '*.png' -delete && cb_upload_reports test-results)
+        }
+        # The private key of the GitHub App that the connector stub plays.
+        GITHUB_APP_PRIVATE_KEY=$$(openssl genrsa 2048 2>/dev/null)
+        export GITHUB_APP_PRIVATE_KEY
+        cb_compose_override > "$${CB_DIR}/compose.engine.yaml"
+        export COMPOSE_FILE="$${COMPOSE_FILE}:$${CB_DIR}/compose.engine.yaml"
+        cb_check stack stack
+        if cb_failed stack; then
+          diagnose
+        else
+          browsers e2e test
+          browsers e2e-browsers test:browsers
+          # Again with a collab service that closes every connection after 15 seconds.
+          export COMPOSE_FILE="$${COMPOSE_FILE}:test/e2e/compose.lifetime.yaml"
+          docker compose up -d --no-build --wait collab
+          browsers e2e-lifetime test:lifetime
+        fi
+        docker compose down --volumes >/dev/null 2>&1 || true
+
+  - id: ci-verified
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        . cloudbuild/lib.sh
+        cb_verify_ci lint secrets backend-build eval backend-test doc-core e2e-tooling chart images frontend collab stack \
+          e2e e2e-browsers e2e-lifetime

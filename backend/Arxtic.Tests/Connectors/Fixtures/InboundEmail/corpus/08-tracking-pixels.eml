@@ -1,0 +1,17 @@
+From: "Ada Lovelace" <ada@example.org>
+To: abcdefghijklmnopqrst@in.example.org
+Subject: Tracking pixels
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <tracking-pixels@example.org>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body>
+<p>Your weekly digest.</p>
+<img src="https://tracker.example.net/open.gif?u=123" width="1" height="1" alt="">
+<p><a href="https://example.org/story"><img src="https://cdn.example.net/hero.jpg" alt="Hero"></a></p>
+<table background="https://tracker.example.net/table.png"><tr><td>Cell text</td></tr></table>
+<picture><source srcset="https://cdn.example.net/a.webp"><img src="https://cdn.example.net/a.jpg"></picture>
+<video src="https://cdn.example.net/v.mp4" poster="https://cdn.example.net/p.jpg"></video>
+<link rel="stylesheet" href="https://cdn.example.net/style.css">
+</body></html>

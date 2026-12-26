@@ -1,0 +1,98 @@
+{
+  "id": "prose-funding-round",
+  "category": "prose",
+  "description": "A new funding round appears at the top of the newsroom.",
+  "document": {
+    "title": "Northwind Analytics brief",
+    "outline": [
+      "Overview",
+      "Funding",
+      "Product",
+      "Team"
+    ]
+  },
+  "section": {
+    "title": "Funding",
+    "instruction": "One paragraph on Northwind's latest funding round: round, amount, lead investor, date, valuation. Then the existing investors.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Funding"
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "Northwind raised a $20M Series A in March 2025, led by Harbor Ventures. The round valued the company at $120M."
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "markdown": "Existing investors include Gale Capital and Ridge Partners."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Northwind newsroom",
+      "connector": "WebPage",
+      "url": "https://northwind.example/news",
+      "before": [
+        "# Newsroom",
+        "",
+        "## Northwind raises $20M Series A",
+        "March 12, 2025. Northwind raised a $20M Series A led by Harbor Ventures at a $120M valuation.",
+        "",
+        "## Northwind opens a Berlin office",
+        "January 8, 2025. Our first office in Europe."
+      ],
+      "after": [
+        "# Newsroom",
+        "",
+        "## Northwind raises $65M Series B",
+        "October 21, 2026. Northwind raised a $65M Series B led by Summit Growth, valuing the company at $540M. Existing investors Gale Capital and Ridge Partners also took part.",
+        "",
+        "## Northwind raises $20M Series A",
+        "March 12, 2025. Northwind raised a $20M Series A led by Harbor Ventures at a $120M valuation.",
+        "",
+        "## Northwind opens a Berlin office",
+        "January 8, 2025. Our first office in Europe."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b2": {
+        "after": "Northwind raised a $65M Series B in October 2026, led by Summit Growth. The round valued the company at $540M.",
+        "contains": [
+          "$65M",
+          "Series B",
+          "Summit Growth",
+          "$540M"
+        ],
+        "absent": [
+          "valued the company at $120M"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Northwind raised a $65M Series B led by Summit Growth at a $540M valuation.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "Northwind raised a $65M Series B in October 2026, led by Summit Growth. The round valued the company at $540M.",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "October 21, 2026. Northwind raised a $65M Series B led by Summit Growth, valuing the company at $540M."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

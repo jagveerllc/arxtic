@@ -1,0 +1,94 @@
+{
+  "id": "table-web-page-brief",
+  "category": "table",
+  "description": "The web page brief's first fill: a pricing page's plans, without its menu, slogans and cookie notice.",
+  "document": {
+    "title": "pelican.example: pricing",
+    "brief": "A short brief on one web page for people who need its facts and don't want to keep checking it. Plain, exact and complete on numbers, dates and names.",
+    "outline": [
+      "What it says"
+    ]
+  },
+  "section": {
+    "title": "What it says",
+    "instruction": "What the source says that a reader would look up: one or two sentences on what it is about, then its facts, numbers, prices, dates and names as short bullet points. Use a table instead when it lists plans, prices or versions. At most 200 words, and nothing about the page itself: no menus, slogans or cookie notices.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "_Arxtic fills this in._"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "pelican.example: pricing",
+      "connector": "WebPage",
+      "url": "https://pelican.example/pricing",
+      "after": [
+        "Home Product Pricing Docs Sign in",
+        "# Simple pricing for teams that ship",
+        "Loved by 4,000 teams. Start free today!",
+        "Pelican sends in-app messages and push notifications from one editor.",
+        "## Free",
+        "$0 per month. Up to 500 contacts and 1 seat.",
+        "## Growth",
+        "$49 per month. Up to 10,000 contacts and 5 seats. Includes A/B tests.",
+        "## Scale",
+        "$199 per month. Up to 50,000 contacts and 20 seats. Includes A/B tests and single sign-on.",
+        "Yearly billing is 20% cheaper. Prices from January 5, 2027.",
+        "We use cookies to improve your experience. Accept all"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "contains": [
+          "$49",
+          "$199",
+          "10,000",
+          "single sign-on",
+          "20%"
+        ],
+        "absent": [
+          "Arxtic fills this in",
+          "cookies",
+          "Loved by",
+          "Sign in"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Filled in what the pricing page says.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "Pelican sends in-app messages and push notifications from one editor. Yearly billing is 20% cheaper, and these prices apply from January 5, 2027.\n\n| Plan | Price per month | Contacts | Seats | Also includes |\n| --- | --- | --- | --- | --- |\n| Free | $0 | 500 | 1 | |\n| Growth | $49 | 10,000 | 5 | A/B tests |\n| Scale | $199 | 50,000 | 20 | A/B tests, single sign-on |",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Yearly billing is 20% cheaper. Prices from January 5, 2027."
+            },
+            {
+              "source": "s1",
+              "quote": "$0 per month. Up to 500 contacts and 1 seat."
+            },
+            {
+              "source": "s1",
+              "quote": "$49 per month. Up to 10,000 contacts and 5 seats. Includes A/B tests."
+            },
+            {
+              "source": "s1",
+              "quote": "$199 per month. Up to 50,000 contacts and 20 seats. Includes A/B tests and single sign-on."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

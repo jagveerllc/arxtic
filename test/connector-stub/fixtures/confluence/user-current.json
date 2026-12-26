@@ -1,0 +1,18 @@
+{
+  "type": "known",
+  "accountId": "5b10a2844c20165700ede21g",
+  "accountType": "atlassian",
+  "email": "mia@example.org",
+  "publicName": "Mia Krystof",
+  "displayName": "Mia Krystof",
+  "isExternalCollaborator": false,
+  "_expandable": {
+    "operations": "",
+    "personalSpace": ""
+  },
+  "_links": {
+    "self": "https://your-team.atlassian.net/wiki/rest/api/user?accountId=5b10a2844c20165700ede21g",
+    "base": "https://your-team.atlassian.net/wiki",
+    "context": "/wiki"
+  }
+}

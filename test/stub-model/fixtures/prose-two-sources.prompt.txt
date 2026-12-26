@@ -1,0 +1,41 @@
+Document: Brightline competitive notes
+Outline of the whole document (for orientation; only the section below can change):
+  - Brightline
+  - Pricing
+  - Integrations
+
+Section: Integrations
+Instruction: Which tools Brightline integrates with, and anything announced as coming soon.
+Mode: Keep current. Update the section so it matches the sources, with the smallest edits that do it.
+
+The section's blocks, in order:
+<section id="5ec7105e-0000-4000-8000-000000000001" mode="KeepCurrent">
+<block id="b1" type="heading"><![CDATA[## Integrations]]></block>
+<block id="b2" type="paragraph"><![CDATA[Brightline integrates with Slack, Jira and GitHub; a Linear integration is listed as coming soon.]]></block>
+</section>
+
+Sources:
+- s1: Brightline integrations page (WebPage, https://brightline.example/integrations)
+- s2: Brightline blog (WebPage, https://brightline.example/blog)
+<source key="s1" name="Brightline integrations page" fetched="2026-10-30T09:00:00Z">
+<text><![CDATA[# Integrations
+Slack
+Jira
+GitHub
+Coming soon: Linear]]></text>
+</source>
+<source key="s2" name="Brightline blog" fetched="2026-10-30T09:00:00Z">
+<text><![CDATA[# Blog
+## The Linear integration is live
+Brightline now syncs issues with Linear in both directions.
+## Our 2026 roadmap
+What we're building next.]]></text>
+<diff><![CDATA[@@ -1,3 +1,5 @@
+ # Blog
++## The Linear integration is live
++Brightline now syncs issues with Linear in both directions.
+ ## Our 2026 roadmap
+ What we're building next.]]></diff>
+</source>
+
+Answer with the JSON patch for this section.

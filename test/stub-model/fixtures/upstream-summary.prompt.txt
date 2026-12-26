@@ -1,0 +1,22 @@
+Document: Acme competitor brief
+Outline of the whole document (for orientation; only the section below can change):
+  - Summary
+  - Pricing
+
+Section: Summary
+Instruction: One sentence on Acme's cheapest plan: name, price, seats. Based on the Pricing section.
+Mode: Keep current. Update the section so it matches the sources, with the smallest edits that do it.
+
+The section's blocks, in order:
+<section id="5ec7105e-0000-4000-8000-000000000001" mode="KeepCurrent">
+<block id="b1" type="paragraph"><![CDATA[Acme's cheapest plan, Starter, costs $12 per month for up to 3 seats.]]></block>
+</section>
+
+Upstream sections (other live sections this one reads):
+<upstream key="u1" title="Pricing"><![CDATA[| Plan | Monthly price | Seats |
+|---|---|---|
+| Starter | $15 | 3 |
+| Team | $49 | 20 |
+| Business | $199 | 100 |]]></upstream>
+
+Answer with the JSON patch for this section.

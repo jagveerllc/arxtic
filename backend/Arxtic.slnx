@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Arxtic.Api/Arxtic.Api.csproj" />
+  <Project Path="Arxtic.Application/Arxtic.Application.csproj" />
+  <Project Path="Arxtic.Domain/Arxtic.Domain.csproj" />
+  <Project Path="Arxtic.Infrastructure/Arxtic.Infrastructure.csproj" />
+  <Project Path="Arxtic.Tests/Arxtic.Tests.csproj" />
+</Solution>

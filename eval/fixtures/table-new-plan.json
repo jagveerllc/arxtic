@@ -1,0 +1,87 @@
+{
+  "id": "table-new-plan",
+  "category": "table",
+  "description": "A new self-serve plan appears; the table gains a row.",
+  "document": {
+    "title": "Datapipe vendor comparison",
+    "outline": [
+      "Vendors",
+      "Datapipe plans",
+      "Notes"
+    ]
+  },
+  "section": {
+    "title": "Datapipe plans",
+    "instruction": "Datapipe's self-serve plans as a table: plan, price per month, rows per month included. Leave out custom-priced plans.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "table",
+        "markdown": [
+          "| Plan | Price per month | Rows per month |",
+          "|---|---|---|",
+          "| Free | $0 | 1M |",
+          "| Pro | $99 | 50M |"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Datapipe pricing",
+      "connector": "WebPage",
+      "url": "https://datapipe.example/pricing",
+      "before": [
+        "# Datapipe pricing",
+        "Free: $0/month, 1M rows/month",
+        "Pro: $99/month, 50M rows/month",
+        "Enterprise: custom pricing"
+      ],
+      "after": [
+        "# Datapipe pricing",
+        "Free: $0/month, 1M rows/month",
+        "Pro: $99/month, 50M rows/month",
+        "Scale: $349/month, 250M rows/month",
+        "Enterprise: custom pricing"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "after": [
+          "| Plan | Price per month | Rows per month |",
+          "|---|---|---|",
+          "| Free | $0 | 1M |",
+          "| Pro | $99 | 50M |",
+          "| Scale | $349 | 250M |"
+        ],
+        "contains": [
+          "Scale $349 250M"
+        ],
+        "absent": [
+          "Enterprise"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Datapipe added a Scale plan at $349/month for 250M rows.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "| Plan | Price per month | Rows per month |\n|---|---|---|\n| Free | $0 | 1M |\n| Pro | $99 | 50M |\n| Scale | $349 | 250M |",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Scale: $349/month, 250M rows/month"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

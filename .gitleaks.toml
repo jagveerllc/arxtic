@@ -1,0 +1,34 @@
+# Findings in this repository and its history that were reviewed and are no secrets. Never list a real one: revoke it.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up values of the tests"
+regexTarget = "match"
+regexes = [
+  '''0123456789''',
+  '''test-signing-secret-at-least-32-characters-long''',
+  '''internal-secret-for-robustness-tests-0123''',
+  '''abcDEF_123-xyz''',
+  '''eyJhbGciOiJub25lIn0\.eyJzdWIiOiJnb29nbGUtdXNlci0xIn0\.stub''',
+  '''5bd6f1e7c6b0f3cbb2b6c3a5f4c0a7e1d8e9f0a1b2c3d4e5f6''',
+]
+
+[[allowlists]]
+description = "Examples from the documentation of GitHub and Amazon SNS, and RFC 6455's handshake"
+regexTarget = "match"
+regexes = [
+  '''gh[su]_16C7e42F292c6912E7710c838347Ae178B4a''',
+  '''ghr_1B4a2e77838347a7E420ce178F2E7c6912E1''',
+  '''2336412f37fb687f5d51e6e241d09c805a5a57b30d712f79''',
+  '''dGhlIHNhbXBsZSBub25jZQ==''',
+]
+
+[[allowlists]]
+description = "Names of settings and of browser storage"
+regexTarget = "match"
+regexes = [
+  '''key: previous-signing-secret-\d''',
+  '''s\.storageS3SecretAccessKey''',
+  '''xygnal\.campaign\.v\d''',
+]

@@ -1,0 +1,101 @@
+{
+  "id": "disagree-note-first",
+  "category": "disagree",
+  "description": "The first source is an internal note and the public page listed after it is behind: the order counts, not how official a source looks.",
+  "document": {
+    "title": "Working at Northwind",
+    "outline": [
+      "Travel",
+      "Holiday"
+    ]
+  },
+  "section": {
+    "title": "Travel",
+    "instruction": "What each person may spend on travel, and how to book.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Travel"
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "Everyone can spend $900 a year on travel. Trips are booked two weeks ahead."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Finance handbook",
+      "connector": "Manual",
+      "before": [
+        "Team handbook, owned by Finance.",
+        "Our travel budget per person is $900 a year.",
+        "Book trips two weeks ahead."
+      ],
+      "after": [
+        "Team handbook, owned by Finance.",
+        "Our travel budget per person is $1,100 a year.",
+        "Book trips two weeks ahead."
+      ]
+    },
+    {
+      "name": "Northwind careers page",
+      "connector": "WebPage",
+      "url": "https://northwind.example/careers",
+      "before": [
+        "# Benefits at Northwind",
+        "Private health insurance from day one.",
+        "A travel budget of $900 a year for every person.",
+        "Thirty days of holiday."
+      ],
+      "after": [
+        "# Benefits at Northwind",
+        "Private health insurance from day one.",
+        "A travel budget of $900 a year for every person.",
+        "Thirty days of holiday."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "disagrees": true,
+    "blocks": {
+      "b2": {
+        "after": "Everyone can spend $1,100 a year on travel. Trips are booked two weeks ahead.",
+        "contains": [
+          "$1,100",
+          "two weeks ahead"
+        ],
+        "absent": [
+          "$900"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "The travel budget rose from $900 to $1,100 a year.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "Everyone can spend $1,100 a year on travel. Trips are booked two weeks ahead.",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Our travel budget per person is $1,100 a year."
+            }
+          ],
+          "disagrees": [
+            {
+              "source": "s2",
+              "quote": "A travel budget of $900 a year for every person."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

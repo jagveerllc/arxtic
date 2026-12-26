@@ -1,0 +1,18 @@
+From: "Ada Lovelace" <ada@example.org>
+To: abcdefghijklmnopqrst@in.example.org
+Subject: Charset lie
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <charset-lie@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="c"
+
+--c
+Content-Type: text/plain; charset=utf-8
+
+Café crème à 2 EUR.
+--c
+Content-Type: text/plain; charset=x-made-up-charset; name="notes.txt"
+Content-Disposition: attachment; filename="notes.txt"
+
+Plain ASCII notes.
+--c--

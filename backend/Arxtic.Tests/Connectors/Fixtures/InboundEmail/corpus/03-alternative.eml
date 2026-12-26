@@ -1,0 +1,17 @@
+From: "Ada Lovelace" <ada@example.org>
+To: abcdefghijklmnopqrst@in.example.org
+Subject: Alternative
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <alternative@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="b1"
+
+--b1
+Content-Type: text/plain; charset=utf-8
+
+The plain version wins.
+--b1
+Content-Type: text/html; charset=utf-8
+
+<p>The <i>HTML</i> version loses.</p>
+--b1--

@@ -1,0 +1,63 @@
+{
+  "id": "ask-edit-in-section",
+  "category": "ask",
+  "description": "A fix inside a live section is suggested in that section's scope.",
+  "mode": "ask",
+  "prompt": "Fix the typo in the Pro line.",
+  "document": {
+    "title": "Plans",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Plans"
+      },
+      {
+        "id": "b2",
+        "markdown": "Starter is $12 a month.",
+        "section": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b"
+      },
+      {
+        "id": "b3",
+        "markdown": "Pro is $30 a mnoth.",
+        "section": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b"
+      }
+    ],
+    "sections": [
+      {
+        "id": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+        "title": "Plans",
+        "instruction": "Keep the plans current.",
+        "mode": "KeepCurrent"
+      }
+    ]
+  },
+  "expect": {
+    "final": "edits",
+    "editBlocks": [
+      "b3"
+    ],
+    "editContains": [
+      "a month"
+    ],
+    "reference": [
+      {
+        "kind": "tool",
+        "tool": "read_document",
+        "args": {}
+      },
+      {
+        "kind": "edits",
+        "summary": "Fixed a typo.",
+        "edits": [
+          {
+            "op": "replace",
+            "block": "b3",
+            "markdown": "Pro is $30 a month.",
+            "citations": []
+          }
+        ]
+      }
+    ]
+  }
+}

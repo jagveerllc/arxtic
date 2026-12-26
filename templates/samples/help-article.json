@@ -1,0 +1,73 @@
+{
+  "key": "sample:help-article",
+  "name": "Sample: help article",
+  "description": "",
+  "brief": "A help article on exporting conversations, for Harbor's customers: what to do, in order, and what limits apply. Friendly, exact and short; name buttons and settings as the product does.",
+  "markdown": "This is a sample: an article for customers of a help desk called Harbor. Its two sources are notes that stand in for Harbor's documentation and release notes. A release has since raised a limit, so Arxtic suggests an edit in a moment.\n\nAn export gives you every conversation with its messages, tags and people, for a backup or for your own analysis.\n\n<!-- live:steps -->\n## Steps\n\n1. Open **Settings**, then **Data**.\n2. Select **Export conversations**.\n3. Choose the dates and the format, **CSV** or **JSON**.\n4. Select **Start export**. You get an email with a download link when the file is ready.\n<!-- /live -->\n\n<!-- live:limits -->\n## Limits\n\n- One export holds up to 50,000 conversations.\n- The download link works for 7 days.\n- Only Owners and Admins can export.\n- Exports are part of the Team and Business plans.\n<!-- /live -->\n\n<!-- live:trouble -->\n## If it doesn't work\n\n- **I don't see Data in Settings.** You are not an Owner or Admin. Ask one of them to export for you.\n- **The email didn't come.** Large exports take up to an hour. The link is under **Settings**, then **Data**, too.\n- **I have more conversations than one export holds.** Export one year at a time.\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "steps",
+      "title": "Steps",
+      "instruction": "A numbered list of the steps the reader follows to use the feature, each step on its own line with one action, with buttons, menus and settings named exactly as the sources name them, in bold. Change a step only when a source says that it works differently now.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "productPage",
+          "label": "Harbor documentation: exports",
+          "name": "Harbor documentation: exports",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Exports\n\nOpen Settings, then Data, and select Export conversations. Choose the dates and the format, CSV or JSON, and select Start export. We email you a download link when the file is ready.\n\nThe download link works for 7 days. Only Owners and Admins can export. Exports are part of the Team and Business plans."
+        },
+        {
+          "slot": "releaseNotes",
+          "label": "Harbor release notes",
+          "name": "Harbor release notes",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Release notes\n\nDecember 14: One export now holds up to 100,000 conversations.\n\nNovember 30: Tags can have colours.\n\nNovember 12: Exports include the people in each conversation."
+        }
+      ]
+    },
+    {
+      "ref": "limits",
+      "title": "Limits",
+      "instruction": "A bulleted list of what the reader can run into: sizes, counts, time limits and the plans that have the feature, each with its number as the sources give it.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "productPage",
+          "label": "Harbor documentation: exports",
+          "name": "Harbor documentation: exports",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Exports\n\nOpen Settings, then Data, and select Export conversations. Choose the dates and the format, CSV or JSON, and select Start export. We email you a download link when the file is ready.\n\nThe download link works for 7 days. Only Owners and Admins can export. Exports are part of the Team and Business plans."
+        },
+        {
+          "slot": "releaseNotes",
+          "label": "Harbor release notes",
+          "name": "Harbor release notes",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Release notes\n\nDecember 14: One export now holds up to 100,000 conversations.\n\nNovember 30: Tags can have colours.\n\nNovember 12: Exports include the people in each conversation."
+        }
+      ]
+    },
+    {
+      "ref": "trouble",
+      "title": "If it doesn't work",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "section": "steps" },
+        { "section": "limits" }
+      ]
+    }
+  ]
+}

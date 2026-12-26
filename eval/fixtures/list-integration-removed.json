@@ -1,0 +1,88 @@
+{
+  "id": "list-integration-removed",
+  "category": "list",
+  "description": "An integration is removed; its list item goes.",
+  "document": {
+    "title": "Formly vendor review",
+    "outline": [
+      "Overview",
+      "Integrations",
+      "Pricing"
+    ]
+  },
+  "section": {
+    "title": "Integrations",
+    "instruction": "Bullet list of Formly's native integrations.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "bulletList",
+        "markdown": [
+          "- Google Sheets",
+          "- HubSpot",
+          "- Mailchimp",
+          "- Zapier"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Formly integrations directory",
+      "connector": "WebPage",
+      "url": "https://formly.example/integrations",
+      "before": [
+        "Native integrations",
+        "Google Sheets",
+        "HubSpot",
+        "Mailchimp",
+        "Zapier"
+      ],
+      "after": [
+        "Native integrations",
+        "Google Sheets",
+        "HubSpot",
+        "Zapier",
+        "Mailchimp was removed on October 15, 2026. Use Zapier to connect Mailchimp."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "after": [
+          "- Google Sheets",
+          "- HubSpot",
+          "- Zapier"
+        ],
+        "contains": [
+          "Google Sheets",
+          "HubSpot",
+          "Zapier"
+        ],
+        "absent": [
+          "- Mailchimp"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "The Mailchimp integration was removed.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "- Google Sheets\n- HubSpot\n- Zapier",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Mailchimp was removed on October 15, 2026."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

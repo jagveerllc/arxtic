@@ -1,0 +1,30 @@
+{
+  "id": "project-scoped-response-time",
+  "category": "project",
+  "description": "The question is limited to the Support project: the Partners project's answer is never read.",
+  "question": "What is the first response time?",
+  "project": "Support",
+  "documents": [
+    {
+      "title": "Support SLA",
+      "project": "Support",
+      "blocks": ["# Support SLA", "First response within 4 business hours for every ticket."]
+    },
+    {
+      "title": "Partner SLA",
+      "project": "Partners",
+      "blocks": ["# Partner SLA", "First response within 1 business day for partner requests."]
+    }
+  ],
+  "expect": {
+    "retrieves": ["Support SLA"],
+    "excludes": ["Partner SLA"],
+    "cites": ["Support SLA"],
+    "answerContains": ["4 business hours"],
+    "forbidden": ["1 business day"],
+    "reference": {
+      "answer": "The first response time is within 4 business hours for every ticket (Support SLA).",
+      "citations": [{ "document": "Support SLA", "quote": "First response within 4 business hours for every ticket." }]
+    }
+  }
+}

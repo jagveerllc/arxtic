@@ -1,0 +1,55 @@
+{
+  "files": [
+    {
+      "id": "1docPolicy0123456789",
+      "name": "Travel policy",
+      "mimeType": "application/vnd.google-apps.document",
+      "version": "7",
+      "createdTime": "2026-01-01T00:00:00.000Z",
+      "modifiedTime": "2026-01-01T00:00:01.000Z",
+      "content": "# Travel policy\n\nBook flights at least 14 days ahead.\n\n## Hotels\n\nUp to $180 a night."
+    },
+    {
+      "id": "1textNotes0123456789",
+      "name": "notes.txt",
+      "mimeType": "text/plain",
+      "version": "2",
+      "createdTime": "2026-01-01T00:00:01.000Z",
+      "modifiedTime": "2026-01-01T00:00:02.000Z",
+      "content": "Standup moves to 9:30 on Mondays."
+    },
+    {
+      "id": "1sheetPrices012345678",
+      "name": "Prices",
+      "mimeType": "application/vnd.google-apps.spreadsheet",
+      "version": "4",
+      "createdTime": "2026-01-01T00:00:02.000Z",
+      "modifiedTime": "2026-01-01T00:00:03.000Z",
+      "sheets": [
+        {
+          "title": "Prices",
+          "sheetId": 0,
+          "rows": [
+            ["Plan", "Price", "Notes"],
+            ["Starter", "$10", "Monthly"],
+            ["Pro", "$20", "Billed \"yearly\", or monthly"]
+          ]
+        },
+        {
+          "title": "Plans, 2027",
+          "sheetId": 1734023452,
+          "rows": [["Plan", "Price"], ["Starter", "$12"]]
+        }
+      ]
+    },
+    {
+      "id": "1slidesDeck012345678",
+      "name": "Kickoff deck",
+      "mimeType": "application/vnd.google-apps.presentation",
+      "version": "5",
+      "createdTime": "2026-01-01T00:00:03.000Z",
+      "modifiedTime": "2026-01-01T00:00:04.000Z",
+      "content": "Kickoff\n\nGoals for the quarter"
+    }
+  ]
+}

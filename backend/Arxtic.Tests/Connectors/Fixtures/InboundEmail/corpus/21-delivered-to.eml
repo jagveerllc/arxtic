@@ -1,0 +1,11 @@
+From: "Ada Lovelace" <ada@example.org>
+To: team@example.org
+Subject: Bcc'd
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <bcc'd@example.org>
+MIME-Version: 1.0
+Delivered-To: abcdefghijklmnopqrst@in.example.org
+X-Original-To: Abcdefghijklmnopqrst@IN.example.org
+Content-Type: text/plain; charset=utf-8
+
+The address was only in the envelope.

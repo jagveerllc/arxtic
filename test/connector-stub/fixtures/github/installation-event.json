@@ -1,0 +1,16 @@
+{
+  "action": "deleted",
+  "installation": {
+    "id": 42,
+    "account": { "login": "octo-org", "id": 9919, "type": "Organization" },
+    "repository_selection": "selected",
+    "app_id": 1001,
+    "app_slug": "arxtic-e2e",
+    "target_type": "Organization",
+    "suspended_at": null
+  },
+  "repositories": [
+    { "id": 1296269, "name": "hello-world", "full_name": "octo-org/hello-world", "private": true }
+  ],
+  "sender": { "login": "octocat", "id": 1, "type": "User" }
+}

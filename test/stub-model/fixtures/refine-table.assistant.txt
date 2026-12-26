@@ -1,0 +1,20 @@
+<request mode="refine">Rewrite the selected blocks as the person asks (shorter, more formal, a table...). End with an edits step that only changes the blocks in &lt;selection&gt;: replace them, or insert next to them. Keep their facts and numbers.</request>
+<question><![CDATA[Turn this into a table.]]></question>
+<document id="00000000-0000-4000-8000-00000000d0c0" title="Plans">
+<outline>
+<heading block="b1" level="2">Plans</heading>
+</outline>
+</document>
+<selection>
+<block id="b2" type="bulletList"><![CDATA[- Starter: $12 a month, 3 seats
+- Pro: $30 a month, 10 seats]]></block>
+</selection>
+<steps>
+<tool_result name="read_document" document="current" title="Plans">
+<block id="b1" type="heading"><![CDATA[## Plans]]></block>
+<block id="b2" type="bulletList"><![CDATA[- Starter: $12 a month, 3 seats
+- Pro: $30 a month, 10 seats]]></block>
+<block id="b3" type="paragraph"><![CDATA[Prices exclude tax.]]></block>
+</tool_result>
+</steps>
+Tool steps left: 5. Reply with the next step as JSON.

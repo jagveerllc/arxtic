@@ -1,0 +1,13 @@
+[
+  {
+    "type": "file",
+    "size": 625,
+    "name": "guide.md",
+    "path": "docs/guide.md",
+    "sha": "fff6fe3a23bf1c8ea0692b4a883af99bee26fd3b",
+    "url": "https://api.github.com/repos/octo-org/hello-world/contents/docs/guide.md",
+    "git_url": "https://api.github.com/repos/octo-org/hello-world/git/blobs/fff6fe3a23bf1c8ea0692b4a883af99bee26fd3b",
+    "html_url": "https://github.com/octo-org/hello-world/blob/main/docs/guide.md",
+    "download_url": "https://raw.githubusercontent.com/octo-org/hello-world/main/docs/guide.md"
+  }
+]

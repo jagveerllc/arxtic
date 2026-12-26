@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "user": "U0ADA00001",
+      "text": "When do we ship?",
+      "ts": "1767286800.000200",
+      "thread_ts": "1767286800.000200",
+      "reply_count": 2,
+      "reply_users_count": 1,
+      "latest_reply": "1767290400.000250",
+      "reply_users": [
+        "U0LIN00002"
+      ]
+    },
+    {
+      "type": "message",
+      "user": "U0LIN00002",
+      "text": "Friday, if the tests pass.",
+      "ts": "1767288600.000210",
+      "thread_ts": "1767286800.000200",
+      "parent_user_id": "U0ADA00001"
+    },
+    {
+      "type": "message",
+      "subtype": "thread_broadcast",
+      "user": "U0LIN00002",
+      "text": "Also sent to the channel: the date is fixed.",
+      "ts": "1767290400.000250",
+      "thread_ts": "1767286800.000200",
+      "parent_user_id": "U0ADA00001"
+    }
+  ],
+  "has_more": false,
+  "response_metadata": {
+    "next_cursor": ""
+  }
+}

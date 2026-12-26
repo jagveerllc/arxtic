@@ -1,0 +1,156 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildProjection (C5) > matches the snapshot 1`] = `
+{
+  "blocks": [
+    {
+      "hash": "6b92bf87eff495858c60d82e73e5b4e359dd257275519cced737d930a05a6c1f",
+      "id": "b1",
+      "markdown": "# Acme competitor brief",
+      "pendingSuggestionIds": [],
+      "sectionId": null,
+      "text": "Acme competitor brief",
+      "type": "heading",
+    },
+    {
+      "hash": "a5141c046226616de3f4deb473567e38a5979a48c8007a4fc3b6801d07b4b13b",
+      "id": "b2",
+      "markdown": "Intro written by a person.",
+      "pendingSuggestionIds": [],
+      "sectionId": null,
+      "text": "Intro written by a person.",
+      "type": "paragraph",
+    },
+    {
+      "hash": "fef3282d005653b90f785c09a7faca4d1715ec37402ec39ce94f97a5d804c73d",
+      "id": "b4",
+      "markdown": "## Pricing",
+      "pendingSuggestionIds": [],
+      "sectionId": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+      "text": "Pricing",
+      "type": "heading",
+    },
+    {
+      "hash": "38a13c00531f30120d9c418b95914e1442dbed7e9d55280ac93b39d9669c3efb",
+      "id": "b5",
+      "markdown": "The Starter plan costs **$12** per month for 3 seats.",
+      "pendingSuggestionIds": [],
+      "sectionId": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+      "text": "The Starter plan costs $12 per month for 3 seats.",
+      "type": "paragraph",
+    },
+    {
+      "hash": "8724c069abba0f6d9908e2c60a0cb9c2b28cda21c9ac92365c80e44d60076213",
+      "id": "b6",
+      "markdown": "| Plan    | Price | Seats |
+| ------- | ----- | ----- |
+| Starter | $12   | 3     |
+| Team    | $40   | 10    |",
+      "pendingSuggestionIds": [],
+      "sectionId": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+      "text": "Plan Price Seats Starter $12 3 Team $40 10",
+      "type": "table",
+    },
+    {
+      "hash": "f2916c9903a009d444a3b34a934a94fd6c6bc2b3509e9bb61d0ad303f2d5cb67",
+      "id": "b28",
+      "markdown": "- one item
+- two items",
+      "pendingSuggestionIds": [],
+      "sectionId": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+      "text": "one item two items",
+      "type": "bulletList",
+    },
+    {
+      "hash": "66e9cb8052ab93a05cdc42675448509168802595c06a4acb795683880f0e4927",
+      "id": "b33",
+      "markdown": "\`\`\`mermaid
+graph TD; A-->B
+\`\`\`",
+      "pendingSuggestionIds": [],
+      "sectionId": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+      "text": "graph TD; A-->B",
+      "type": "mermaid",
+    },
+    {
+      "hash": "a162c45bc279f0be96a389cdb072a3d682bc7afbe446d2bf81a4b848940836b7",
+      "id": "b34",
+      "markdown": "> [!NOTE]
+> Prices are monthly.",
+      "pendingSuggestionIds": [],
+      "sectionId": null,
+      "text": "Prices are monthly.",
+      "type": "callout",
+    },
+    {
+      "hash": "d35176d56177ab43b216d7cf95f8c4bf1164964471c938376b896b7b787653d3",
+      "id": "b37",
+      "markdown": "### Shipped",
+      "pendingSuggestionIds": [],
+      "sectionId": "2f0e6a4c-1d55-4a0b-8f3e-5b9b2c7d1e22",
+      "text": "Shipped",
+      "type": "heading",
+    },
+    {
+      "hash": "97859b639fa83d27cdd28815b0917e51bcfa4ef4360f40ac2d576abe712d40dd",
+      "id": "b38",
+      "markdown": "Nothing yet.",
+      "pendingSuggestionIds": [],
+      "sectionId": "2f0e6a4c-1d55-4a0b-8f3e-5b9b2c7d1e22",
+      "text": "Nothing yet.",
+      "type": "paragraph",
+    },
+  ],
+  "changes": [],
+  "duplicateBlockIds": [],
+  "duplicateSectionIds": [],
+  "embeds": [],
+  "files": [],
+  "mentions": [],
+  "outline": [
+    {
+      "block": "b1",
+      "level": 1,
+      "text": "Acme competitor brief",
+    },
+    {
+      "block": "b4",
+      "level": 2,
+      "text": "Pricing",
+    },
+    {
+      "block": "b37",
+      "level": 3,
+      "text": "Shipped",
+    },
+  ],
+  "sections": [
+    {
+      "block": "b3",
+      "blocks": [
+        "b4",
+        "b5",
+        "b6",
+        "b28",
+        "b33",
+      ],
+      "sectionId": "7d1c0a52-5b0e-4a51-9a39-0c6f7c0f2a11",
+    },
+    {
+      "block": "b36",
+      "blocks": [
+        "b37",
+        "b38",
+      ],
+      "sectionId": "2f0e6a4c-1d55-4a0b-8f3e-5b9b2c7d1e22",
+      "value": "Nothing yet.",
+    },
+  ],
+  "stateHash": "ba0bd21a74b044715020bf1e31665e8cf2dbd314b36363cabae33d8a84ff8942",
+  "suggestions": [],
+  "threads": [],
+  "v": 1,
+  "values": [],
+  "wordCount": 41,
+}
+`;

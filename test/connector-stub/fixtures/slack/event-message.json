@@ -1,0 +1,30 @@
+{
+  "token": "one-time-verification-token-unused",
+  "team_id": "T0STUB0001",
+  "context_team_id": "T0STUB0001",
+  "api_app_id": "A0STUB0001",
+  "event": {
+    "type": "message",
+    "channel": "C0STUB0001",
+    "user": "U0ADA00001",
+    "text": "Ship it.",
+    "ts": "1767308400.000700",
+    "event_ts": "1767308400.000700",
+    "channel_type": "channel",
+    "team": "T0STUB0001"
+  },
+  "type": "event_callback",
+  "event_id": "Ev0STUB0001",
+  "event_time": 1767308400,
+  "authorizations": [
+    {
+      "enterprise_id": null,
+      "team_id": "T0STUB0001",
+      "user_id": "U0BOT00001",
+      "is_bot": true,
+      "is_enterprise_install": false
+    }
+  ],
+  "is_ext_shared_channel": false,
+  "event_context": "4-eyJldCI6Im1lc3NhZ2UifQ"
+}

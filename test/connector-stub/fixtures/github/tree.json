@@ -1,0 +1,15 @@
+{
+  "sha": "9fb037999f264ba9a7fc6274d15fa3ae2ab98312",
+  "url": "https://api.github.com/repos/octo-org/hello-world/git/trees/9fb037999f264ba9a7fc6274d15fa3ae2ab98312",
+  "tree": [
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "size": 47,
+      "sha": "3d21ec53a331a6f037a91c368710b99387d012c1",
+      "url": "https://api.github.com/repos/octo-org/hello-world/git/blobs/3d21ec53a331a6f037a91c368710b99387d012c1"
+    }
+  ],
+  "truncated": false
+}

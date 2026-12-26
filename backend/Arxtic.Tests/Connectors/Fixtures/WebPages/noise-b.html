@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- rendered by node-3 in 58ms -->
+  <meta charset="utf-8">
+  <title>Why we moved our queue to Postgres | Example Engineering</title>
+  <meta property="og:title" content="Why we moved our queue to Postgres">
+  <link rel="stylesheet" href="/assets/site.css">
+  <style>.hero { color: blue; } .x-91af { margin: 0 } body { font-family: sans-serif; }</style>
+  <script nonce="Zx81kQ">window.__CONFIG__ = {"build":"2026-11-02T08:15:00Z","csrf":"ff09e1"};</script>
+</head>
+<body>
+  <div class="cookie-banner" role="dialog">We use cookies. By continuing you agree. <button>Accept all</button></div>
+  <header class="site-header">
+    <a href="/" class="logo">Example Engineering</a>
+    <nav><ul><li><a href="/blog">Blog</a></li><li><a href="/careers">Careers</a></li><li><a href="/about">About us</a></li></ul></nav>
+  </header>
+  <main>
+    <article class="post post--variant-b" data-experiment="b" style="margin:0">
+      <h1>Why we moved our queue to Postgres</h1>
+      <p class="byline">By Dana Smith · 8 min read</p>
+      <img src="/images/hero-queue.png?v=9001" alt="A diagram of the queue">
+      <p>For three years our background jobs ran on a dedicated message broker. It worked, but every incident in the
+      last year started with the broker: a full disk, a partition that would not heal, or a client library that
+      silently dropped acknowledgements. We wanted fewer moving parts.</p>
+      <p>Postgres already held every row the jobs touched. With <code>SELECT ... FOR UPDATE SKIP LOCKED</code> a
+      table becomes a queue that many workers can poll safely, and the job and its effects commit in one
+      transaction. That removed a whole class of "job ran twice" bugs.</p>
+      <h2>The table</h2>
+      <pre><code class="language-sql">CREATE TABLE jobs (
+  id uuid PRIMARY KEY,
+  status text NOT NULL,
+  run_at timestamptz NOT NULL
+);</code></pre>
+      <p>Workers claim the oldest due job, run it and mark it done. A partial index on queued jobs keeps the claim
+      query fast even with millions of finished rows, and a nightly task deletes rows older than ninety days.</p>
+      <h2>What we gave up</h2>
+      <p>Throughput is lower than the broker's, but our peak is a few hundred jobs a second, far below what a single
+      Postgres instance handles. Fan-out to many consumers is the one feature we had to build ourselves, with a
+      small notification table and <code>LISTEN</code>.</p>
+      <p>Six months in, we have had no queue incidents, and the on-call runbook lost four pages.</p>
+    </article>
+    <section class="comments"><h3>14 comments</h3><form><textarea>Write a comment</textarea><button>Post</button></form></section>
+  <div class="ad" data-slot="mid"><iframe src="https://ads.example.net/x?r=77"></iframe></div></main>
+  <aside class="related"><h3>Related posts</h3><ul><li><a href="/blog/caching">Caching at the edge</a></li></ul></aside>
+  <footer class="site-footer"><p>© 2026 Example Inc. All rights reserved.</p><a href="/privacy">Privacy</a></footer>
+  <img src="https://tracker.example.net/pixel.gif?session=12345" width="1" height="1" alt="">
+  <script src="/assets/app.js?v=9001"></script>
+</body>
+</html>

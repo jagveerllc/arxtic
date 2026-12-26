@@ -1,0 +1,230 @@
+# Arxtic frontend server.
+#
+# The nginx image entrypoint renders this template into /etc/nginx/conf.d/ at
+# startup. Only API_UPSTREAM, COLLAB_UPSTREAM, CSP_*, NGINX_API_MAX_BODY_SIZE,
+# NGINX_HOOKS_MAX_BODY_SIZE, NGINX_ARCHIVE_MAX_BODY_SIZE,
+# NGINX_COLLAB_MAX_CONNECTIONS_PER_IP and NGINX_LOCAL_RESOLVERS are substituted
+# (see NGINX_ENVSUBST_FILTER in the Dockerfile); every other $name below is an
+# nginx variable.
+
+# API_UPSTREAM reduced to scheme://host[:port]. Any path is dropped, because a
+# proxy_pass URL built from a variable replaces the request URI. Empty means
+# the /api/ proxy is disabled and those paths return 404.
+map "${API_UPSTREAM}" $arxtic_api_upstream {
+    "~^(?<api_base>https?://[^/]+)" $api_base;
+    default                      "";
+}
+
+# COLLAB_UPSTREAM reduced to scheme://host[:port], as for API_UPSTREAM. Empty
+# means /collab returns 404 (an Ingress or HTTPRoute sends /collab to the collab
+# service itself).
+map "${COLLAB_UPSTREAM}" $arxtic_collab_upstream {
+    "~^(?<collab_base>https?://[^/]+)" $collab_base;
+    default                         "";
+}
+
+# Open /collab WebSockets per client address (NGINX_COLLAB_MAX_CONNECTIONS_PER_IP),
+# so one host can't hold an unbounded number of connections, authenticated or
+# not. Behind another proxy every client has that proxy's address: see
+# docs/self-hosting.md.
+limit_conn_zone $binary_remote_addr zone=arxtic_collab_per_ip:10m;
+
+# Requests per client address to the anonymous public-page API (/api/public/,
+# CONTRACTS C21): a page polls every 30 s and loads its images at once, so the
+# burst covers a page full of images. The API applies its own limit per address
+# too (Public:RequestsPerMinutePerIp). Behind another proxy every client has
+# that proxy's address: see docs/self-hosting.md.
+limit_req_zone $binary_remote_addr zone=arxtic_public_per_ip:10m rate=5r/s;
+
+# Requests per client address to the anonymous source hooks (/api/hooks/,
+# CONTRACTS C34): senders post when something changes, so the burst covers a
+# busy repository. The API applies its own limits too, per address
+# (Sources:Hooks:RequestsPerMinutePerIp) and per hook. Behind another proxy
+# every client has that proxy's address: see docs/self-hosting.md.
+limit_req_zone $binary_remote_addr zone=arxtic_hooks_per_ip:10m rate=5r/s;
+
+# The Connection header for the /collab WebSocket upgrade.
+map $http_upgrade $arxtic_connection_upgrade {
+    default upgrade;
+    ""      close;
+}
+
+# The edge preserves Host (including its port) and overwrites X-Forwarded-Proto.
+# Ignore forwarded host headers and reject ambiguous scheme lists.
+map $http_x_forwarded_proto $arxtic_forwarded_proto {
+    https   https;
+    http    http;
+    default $scheme;
+}
+map $arxtic_forwarded_proto $arxtic_hsts {
+    https   "max-age=31536000; includeSubDomains";
+    default "";
+}
+
+# Strict default policy plus the extra sources from CSP_*_SRC. The SPA has no
+# inline scripts. style-src needs 'unsafe-inline' because Angular injects
+# component styles at runtime. Fonts load locally.
+map "" $arxtic_csp {
+    default "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' ${CSP_SCRIPT_SRC}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: ${CSP_IMG_SRC}; connect-src 'self' ${CSP_CONNECT_SRC}; frame-src 'self' ${CSP_FRAME_SRC}; worker-src 'self' blob:; manifest-src 'self'";
+}
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    server_tokens off;
+    absolute_redirect off;
+
+    # Access tokens carry the workspaces claim (one product's entitlements for
+    # up to 50 workspaces), which can make the Authorization header about
+    # 12 KB, past nginx's default 8k per header line (the request would get a
+    # 400). 32k leaves room; Kestrel behind this accepts 64 KB of headers.
+    large_client_header_buffers 4 32k;
+
+    # Used when proxy_pass resolves API_UPSTREAM at request time, so a
+    # restarted backend container with a new IP is picked up.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+    resolver_timeout 5s;
+
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml;
+
+    # Probe endpoint for this container.
+    location = /health {
+        include /etc/nginx/snippets/security-headers.conf;
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Backend routes when API_UPSTREAM is set (compose, or Kubernetes without
+    # an Ingress/HTTPRoute). /health/ is proxied too so the stack can be
+    # checked through this port; the backend only reports statuses there. The
+    # chart's Ingress and HTTPRoute route /api only.
+    location ^~ /api/ {
+        # Uploads (files, imports); the backend enforces its own limits.
+        client_max_body_size ${NGINX_API_MAX_BODY_SIZE};
+        include /etc/nginx/snippets/api-proxy.conf;
+
+        # Zip imports (C48.2): up to Archives:MaxImportBytes, so their own body
+        # limit (NGINX_ARCHIVE_MAX_BODY_SIZE), streamed to the backend as it
+        # arrives rather than buffered to disk here.
+        location ~ ^/api/workspaces/[^/]+/projects/[^/]+/import$ {
+            client_max_body_size ${NGINX_ARCHIVE_MAX_BODY_SIZE};
+            proxy_request_buffering off;
+            include /etc/nginx/snippets/api-proxy.conf;
+        }
+    }
+    # The public pages' API (C21): anonymous, so limited per client address.
+    # Only reads; nothing there takes a body. Not logged: the path holds the
+    # page's token, which is all it takes to open the page.
+    location ^~ /api/public/ {
+        limit_req zone=arxtic_public_per_ip burst=60 nodelay;
+        limit_req_status 429;
+        client_max_body_size 1k;
+        access_log off;
+        error_log /var/log/nginx/error.log crit;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    # Opening a document link (C16): not logged, since the path is the link.
+    location ^~ /api/links/ {
+        client_max_body_size 1k;
+        access_log off;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    # Source hooks (C34): anonymous, so limited per client address, with their
+    # own body limit (NGINX_HOOKS_MAX_BODY_SIZE; the API caps them at
+    # Sources:Hooks:MaxBodyBytes). Not logged: a hook's URL may carry its
+    # secret (/api/hooks/s/<id>/<token>, for senders that can only set a URL),
+    # and nginx's error lines (a body too large, one buffered to disk, a
+    # refused request) quote the request line, so only critical ones are kept.
+    location ^~ /api/hooks/ {
+        limit_req zone=arxtic_hooks_per_ip burst=60 nodelay;
+        limit_req_status 429;
+        client_max_body_size ${NGINX_HOOKS_MAX_BODY_SIZE};
+        access_log off;
+        error_log /var/log/nginx/error.log crit;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    # The MCP server (C27) and its OAuth protected-resource metadata (RFC 9728),
+    # both in the backend. Streamed answers pass through unbuffered
+    # (api-proxy.conf); MCP requests are at most 1 MiB.
+    location = /mcp {
+        client_max_body_size 1m;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    location ^~ /.well-known/oauth-protected-resource {
+        client_max_body_size 1k;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    location ^~ /health/ {
+        access_log off;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+
+    # Collaboration WebSockets (the collab service) when COLLAB_UPSTREAM is set.
+    # Only this exact path is proxied: the collab service's /internal/* API is
+    # never reachable through here (such paths fall through to the app shell).
+    location = /collab {
+        limit_conn arxtic_collab_per_ip ${NGINX_COLLAB_MAX_CONNECTIONS_PER_IP};
+        limit_conn_status 429;
+        include /etc/nginx/snippets/collab-proxy.conf;
+    }
+
+    # The build's files, by the hash in their names.
+    include /etc/nginx/snippets/app-files.conf;
+
+    # Public pages (C21): the app shell at /p/<token>, never indexed, never
+    # cached (every visit asks again, so nothing outlives an unpublish), and
+    # sending no referrer, so the token never leaves in a Referer header. Not
+    # logged, for the same reason.
+    location ^~ /p/ {
+        access_log off;
+        root /tmp/instance-shell;
+        try_files /index.html =404;
+        add_header Cache-Control "no-cache" always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header Referrer-Policy "no-referrer" always;
+        include /etc/nginx/snippets/security-headers-common.conf;
+    }
+
+    # Document links (C16): the app shell at /l/<token>. Not logged, since the
+    # path is the link.
+    location ^~ /l/ {
+        access_log off;
+        root /tmp/instance-shell;
+        try_files /index.html =404;
+        add_header Cache-Control "no-cache" always;
+        add_header Referrer-Policy "no-referrer" always;
+        include /etc/nginx/snippets/security-headers-common.conf;
+    }
+
+    # The app shell is never cached, so a new release is picked up at once.
+    location = /index.html {
+        root /tmp/instance-shell;
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/snippets/security-headers.conf;
+    }
+
+    location = /favicon.ico {
+        include /etc/nginx/snippets/security-headers.conf;
+        access_log off;
+        log_not_found off;
+        try_files $uri =404;
+    }
+
+    # Other static files are revalidated; unknown paths are client-side
+    # routes (/projects/..., /auth/callback, /signin) and fall back to the
+    # app shell.
+    location / {
+        try_files $uri /index.html;
+        add_header Cache-Control "no-cache" always;
+        include /etc/nginx/snippets/security-headers.conf;
+    }
+}

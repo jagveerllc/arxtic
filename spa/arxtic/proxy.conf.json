@@ -1,0 +1,12 @@
+{
+  "/api": {
+    "target": "http://localhost:5080"
+  },
+  "/mcp": {
+    "target": "http://localhost:5080"
+  },
+  "/collab": {
+    "target": "http://localhost:8080",
+    "ws": true
+  }
+}

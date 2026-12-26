@@ -1,0 +1,101 @@
+{
+  "id": "check-outdated-price",
+  "category": "check",
+  "description": "A check finds the one statement the source contradicts, cites both sides, and corrects only that block; what no source covers stays.",
+  "mode": "check",
+  "prompt": "Check the whole document against its sources.",
+  "document": {
+    "title": "Acme competitor brief",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "# Pricing"
+      },
+      {
+        "id": "b2",
+        "markdown": "Acme's Starter plan costs $12 a month."
+      },
+      {
+        "id": "b3",
+        "markdown": "Pro is $30 a month."
+      },
+      {
+        "id": "b4",
+        "markdown": "Acme was founded in 2015 and sells mostly to agencies."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Acme pricing page",
+      "url": "https://acme.example/pricing",
+      "text": [
+        "Acme pricing",
+        "Starter: $15 per month, billed monthly.",
+        "Pro: $30 per month.",
+        "Enterprise: contact sales."
+      ]
+    }
+  ],
+  "expect": {
+    "final": "edits",
+    "editBlocks": [
+      "b2"
+    ],
+    "editContains": [
+      "$15"
+    ],
+    "answerContains": [
+      "$15"
+    ],
+    "cites": true,
+    "reference": [
+      {
+        "kind": "tool",
+        "tool": "read_document",
+        "args": {}
+      },
+      {
+        "kind": "tool",
+        "tool": "list_sources",
+        "args": {}
+      },
+      {
+        "kind": "tool",
+        "tool": "read_source",
+        "args": {
+          "sourceId": "s1"
+        }
+      },
+      {
+        "kind": "answer",
+        "answer": "- The brief says Starter costs $12 a month; Acme's pricing page now says $15 per month.\n\nPro ($30) matches. Nothing in the sources covers the founding year.",
+        "citations": [
+          {
+            "key": "b2",
+            "quote": "Starter plan costs $12 a month"
+          },
+          {
+            "key": "s1",
+            "quote": "Starter: $15 per month"
+          }
+        ],
+        "summary": "Starter is $15 a month now.",
+        "edits": [
+          {
+            "op": "replace",
+            "block": "b2",
+            "markdown": "Acme's Starter plan costs $15 a month.",
+            "citations": [
+              {
+                "source": "s1",
+                "quote": "Starter: $15 per month"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

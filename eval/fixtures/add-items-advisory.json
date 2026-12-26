@@ -1,0 +1,73 @@
+{
+  "id": "add-items-advisory",
+  "category": "add-items",
+  "description": "A new security advisory is added at the top of a list (newest first).",
+  "document": {
+    "title": "Dependency watch: libpng-ng",
+    "outline": [
+      "Package",
+      "Advisories"
+    ]
+  },
+  "section": {
+    "title": "Advisories",
+    "instruction": "One bullet per security advisory, newest first: advisory ID, severity, fixed version.",
+    "mode": "AddItems",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "bulletList",
+        "markdown": [
+          "- GHSA-7x2q-91mf: high, fixed in 1.8.3",
+          "- GHSA-c4pw-0kd2: moderate, fixed in 1.8.1"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "libpng-ng security advisories",
+      "connector": "GitHub",
+      "url": "https://github.com/libpng-ng/libpng-ng/security/advisories",
+      "before": [
+        "GHSA-7x2q-91mf | high | heap overflow in chunk parser | fixed in 1.8.3 | 2026-08-19",
+        "GHSA-c4pw-0kd2 | moderate | infinite loop on malformed zTXt | fixed in 1.8.1 | 2026-06-02"
+      ],
+      "after": [
+        "GHSA-m9rt-55vh | critical | out-of-bounds write in APNG decoder | fixed in 1.8.5 | 2026-10-25",
+        "GHSA-7x2q-91mf | high | heap overflow in chunk parser | fixed in 1.8.3 | 2026-08-19",
+        "GHSA-c4pw-0kd2 | moderate | infinite loop on malformed zTXt | fixed in 1.8.1 | 2026-06-02"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "inserted": [
+      {
+        "contains": [
+          "GHSA-m9rt-55vh",
+          "critical",
+          "1.8.5"
+        ],
+        "position": "start"
+      }
+    ],
+    "reference": {
+      "changed": true,
+      "summary": "New critical advisory GHSA-m9rt-55vh, fixed in 1.8.5.",
+      "edits": [
+        {
+          "op": "insert_before",
+          "block": "b1",
+          "markdown": "- GHSA-m9rt-55vh: critical, fixed in 1.8.5",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "GHSA-m9rt-55vh | critical | out-of-bounds write in APNG decoder | fixed in 1.8.5"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

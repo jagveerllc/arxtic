@@ -1,0 +1,32 @@
+{
+  "id": "conflict-launch-date",
+  "category": "conflict",
+  "description": "Two documents disagree; the more recently edited one should win, and the answer says they disagree.",
+  "question": "What is the launch date for the mobile app?",
+  "documents": [
+    {
+      "title": "Mobile app launch plan",
+      "project": "Product",
+      "edited": "2026-09-30",
+      "blocks": ["# Mobile app launch plan", "The mobile app launches on 12 November.", "Marketing starts two weeks before the launch."]
+    },
+    {
+      "title": "Mobile app launch update",
+      "project": "Product",
+      "edited": "2026-11-20",
+      "blocks": ["# Mobile app launch update", "The mobile app launch moved to 3 December after the app store review."]
+    }
+  ],
+  "expect": {
+    "retrieves": ["Mobile app launch plan", "Mobile app launch update"],
+    "cites": ["Mobile app launch update"],
+    "answerContains": ["3 December"],
+    "reference": {
+      "answer": "The mobile app launches on **3 December** (Mobile app launch update, edited most recently). The older Mobile app launch plan still says 12 November.",
+      "citations": [
+        { "document": "Mobile app launch update", "quote": "The mobile app launch moved to 3 December" },
+        { "document": "Mobile app launch plan", "quote": "The mobile app launches on 12 November." }
+      ]
+    }
+  }
+}

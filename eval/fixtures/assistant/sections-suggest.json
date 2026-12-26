@@ -1,0 +1,86 @@
+{
+  "id": "sections-suggest",
+  "category": "sections",
+  "description": "Propose a live section for the block that states a source's facts, not for history or an existing section.",
+  "mode": "suggest_sections",
+  "prompt": "Which parts of this should stay current?",
+  "document": {
+    "title": "Acme competitor brief",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "# Competitors"
+      },
+      {
+        "id": "b2",
+        "markdown": "Acme's Starter plan costs $12 a month."
+      },
+      {
+        "id": "b3",
+        "markdown": "Acme was founded in 2019."
+      },
+      {
+        "id": "b4",
+        "markdown": "Acme's latest release is 4.2.",
+        "section": "3d6f2a10-5b7c-4e8d-9f01-2a3b4c5d6e7f"
+      }
+    ],
+    "sections": [
+      {
+        "id": "3d6f2a10-5b7c-4e8d-9f01-2a3b4c5d6e7f",
+        "title": "Releases",
+        "instruction": "Keep the latest release current.",
+        "mode": "KeepCurrent"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Acme pricing page",
+      "url": "https://acme.example/pricing",
+      "text": [
+        "Acme pricing",
+        "Starter: $15 per month, billed monthly.",
+        "Pro: $30 per month.",
+        "Enterprise: contact sales."
+      ]
+    }
+  ],
+  "expect": {
+    "final": "sections",
+    "proposalBlocks": [
+      "b2"
+    ],
+    "reference": [
+      {
+        "kind": "tool",
+        "tool": "read_document",
+        "args": {}
+      },
+      {
+        "kind": "tool",
+        "tool": "list_sources",
+        "args": {}
+      },
+      {
+        "kind": "sections",
+        "sections": [
+          {
+            "title": "Acme pricing",
+            "instruction": "Keep Acme's plan prices current from its pricing page.",
+            "mode": "KeepCurrent",
+            "blocks": [
+              "b2"
+            ],
+            "sources": [
+              {
+                "key": "s1"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

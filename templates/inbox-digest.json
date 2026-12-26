@@ -1,0 +1,38 @@
+{
+  "key": "inbox-digest",
+  "name": "Inbox digest",
+  "description": "Forward emails to a document and get a daily summary of what needs attention.",
+  "brief": "A digest of the mail sent to this document for the people who share the inbox: what needs a reply or a decision first, then what is for information. Neutral and brief.",
+  "markdown": "Mail forwarded to this document's address, kept in one place.\n\n<!-- live:summary -->\n## Summary\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:latest -->\n## Latest messages\n\n_Arxtic fills this in._\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "latest",
+      "title": "Latest messages",
+      "instruction": "",
+      "mode": "AddItems",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "addPosition": "Top",
+      "inputs": [
+        {
+          "slot": "inbox",
+          "label": "Email inbox",
+          "name": "Inbox",
+          "connector": "InboundEmail",
+          "fields": [],
+          "checkInterval": "Daily",
+          "hint": "Arxtic gives the new source its own email address: forward mail to it, or copy it in. You'll find the address, and who may send to it, in the project's sources."
+        }
+      ]
+    },
+    {
+      "ref": "summary",
+      "title": "Summary",
+      "instruction": "A short summary of the latest messages: first what needs a reply or a decision, then what is for information, one bullet each, naming the messages it draws on as they appear in the upstream section.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Daily", "time": "09:00" },
+      "inputs": [{ "section": "latest" }]
+    }
+  ]
+}

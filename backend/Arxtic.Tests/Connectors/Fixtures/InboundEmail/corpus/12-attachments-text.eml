@@ -1,0 +1,31 @@
+From: "Ada Lovelace" <ada@example.org>
+To: abcdefghijklmnopqrst@in.example.org
+Subject: Text attachments
+Date: Tue, 01 Dec 2026 09:30:00 +0000
+Message-ID: <text-attachments@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="t"
+
+--t
+Content-Type: text/plain; charset=utf-8
+
+Three text attachments.
+--t
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="notes.txt"
+
+Plain notes.
+--t
+Content-Type: text/markdown; charset=utf-8
+Content-Disposition: attachment; filename="plan.md"
+
+# Plan
+
+- Ship it
+--t
+Content-Type: text/csv; charset=iso-8859-1
+Content-Disposition: attachment; filename="people.csv"
+Content-Transfer-Encoding: base64
+
+bmFtZSxjaXR5Ckpvc+ksTeFsYWdhCg==
+--t--

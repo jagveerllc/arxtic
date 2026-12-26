@@ -1,0 +1,79 @@
+{
+  "key": "repository-guide",
+  "name": "Repository guide",
+  "description": "Show new contributors how to run the project, where to find the code and what changed recently.",
+  "brief": "A guide for someone joining this project: what it does, how to get it running, where things live and what is moving. Concrete, accurate and short; name files and folders as the repository does.",
+  "markdown": "A guide to the repository, kept current from its code.\n\n<!-- live:overview -->\n## Overview\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:layout -->\n## Layout\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:recent -->\n## Recent changes\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:notes -->\n## Team notes\n\nWrite what the code doesn't say here: conventions, who to ask, what to avoid. Arxtic never changes this section; it tells you when the overview or the layout changes.\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "overview",
+      "title": "Overview",
+      "instruction": "What the project is and who it is for in two or three sentences, then how to install, configure and run it locally as short numbered steps with the exact commands the README gives. Use only what the README says; leave out badges and links lists.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "readme",
+          "label": "GitHub repository (owner and name)",
+          "name": "README",
+          "connector": "GitHub",
+          "fields": ["owner", "repo"],
+          "checkInterval": "Daily",
+          "hint": "Reads the README on the default branch."
+        }
+      ]
+    },
+    {
+      "ref": "layout",
+      "title": "Layout",
+      "instruction": "A table with the columns Path and What it holds, one row per top-level folder and per notable top-level file (build files, configuration, entry points), described from their names and contents. Keep to paths the repository has; leave out generated and vendored folders.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Weekly", "time": "09:00", "weekday": "Monday" },
+      "inputs": [
+        {
+          "slot": "tree",
+          "label": "GitHub repository for the layout (owner and name)",
+          "name": "Repository layout",
+          "connector": "GitHub",
+          "fields": ["owner", "repo"],
+          "config": { "mode": "tree" },
+          "checkInterval": "Daily",
+          "hint": "Reads the list of folders and files.",
+          "sameAs": "readme"
+        }
+      ]
+    },
+    {
+      "ref": "recent",
+      "title": "Recent changes",
+      "instruction": "The notable changes of the latest commits as a bulleted list grouped by area of the code (a bold area name, then its changes), one line each in plain words for someone working on the project. Leave out merges, version bumps and formatting-only changes.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Daily", "time": "09:00" },
+      "inputs": [
+        {
+          "slot": "commits",
+          "label": "GitHub repository for commits (owner and name)",
+          "name": "Commits",
+          "connector": "GitHub",
+          "fields": ["owner", "repo"],
+          "config": { "mode": "commits" },
+          "checkInterval": "Every6Hours",
+          "hint": "Reads the latest commits on the default branch.",
+          "sameAs": "readme"
+        }
+      ]
+    },
+    {
+      "ref": "notes",
+      "title": "Team notes",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "overview" }, { "section": "layout" }]
+    }
+  ]
+}

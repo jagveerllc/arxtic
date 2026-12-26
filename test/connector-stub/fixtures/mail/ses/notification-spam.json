@@ -1,0 +1,11 @@
+{
+  "Type": "Notification",
+  "MessageId": "22b80b92-fdea-4c2c-8f9d-bdfb0c7bf327",
+  "TopicArn": "arn:aws:sns:us-east-1:123456789012:arxtic-inbound",
+  "Message": "{\"notificationType\":\"Received\",\"receipt\":{\"timestamp\":\"2026-12-09T07:31:48.000Z\",\"processingTimeMillis\":222,\"recipients\":[\"abcdefghijklmnopqrst@in.example.org\"],\"spamVerdict\":{\"status\":\"FAIL\"},\"virusVerdict\":{\"status\":\"PASS\"},\"spfVerdict\":{\"status\":\"PASS\"},\"dkimVerdict\":{\"status\":\"PASS\"},\"dmarcVerdict\":{\"status\":\"GRAY\"},\"action\":{\"type\":\"SNS\",\"topicArn\":\"arn:aws:sns:us-east-1:123456789012:arxtic-inbound\"}},\"mail\":{\"timestamp\":\"2026-12-09T07:31:48.000Z\",\"source\":\"ada@example.org\",\"messageId\":\"d6iitobk75ur44p8kdnnp7g2n800\",\"destination\":[\"abcdefghijklmnopqrst@in.example.org\"],\"headersTruncated\":false,\"headers\":[],\"commonHeaders\":{\"from\":[\"ada@example.org\"],\"to\":[\"abcdefghijklmnopqrst@in.example.org\"],\"subject\":\"Quarterly numbers\"}},\"content\":\"From: \\\"Ada Lovelace\\\" <ada@example.org>\\r\\nTo: abcdefghijklmnopqrst@in.example.org\\r\\nSubject: Quarterly numbers\\r\\nDate: Wed, 09 Dec 2026 07:31:48 +0000\\r\\nMessage-ID: <ses-fixture-1@example.org>\\r\\nMIME-Version: 1.0\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\n\\r\\nRevenue grew 12% this quarter.\\r\\n\"}",
+  "Timestamp": "2026-12-09T07:31:48.000Z",
+  "SignatureVersion": "2",
+  "Signature": "p/Ksnd02TkTQqX4xgoGRd+kCJC0r1JrvSSRQrrrDLR3HXuYnGjRYBepj/ulAJPk5YULyNVCCPORJ1Ig6B4Lw+E+N0v2+dz4Xr5+krgk72q7Y1EezGo9TZL61GJXeR0e11EoVgZPwgTXOHTn+E7HryJiBm/fLFuiIQbLneu8crzvFbrsI60+y5xSdwfrWvHxYd1p0UaOEjyssFAdDHiAk/DFIG4YbBu2LWynsfqL+P0FSb0AhxTlQN04rV3Kq9sHY0C77/1jXFffOmdj5q2IzH6PSYIjtzBal8PUPycXty8ZCr9NOTYevpdZLhCwqjNqjUg1foPtsD5U4ztZT3tYKOA==",
+  "SigningCertURL": "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-0000000000000000000000000000000a.pem",
+  "UnsubscribeURL": "https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe&SubscriptionArn=arn:aws:sns:us-east-1:123456789012:arxtic-inbound:0000"
+}

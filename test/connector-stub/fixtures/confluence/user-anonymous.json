@@ -1,0 +1,18 @@
+{
+  "type": "anonymous",
+  "profilePicture": {
+    "path": "/wiki/images/icons/profilepics/anonymous.svg",
+    "width": 48,
+    "height": 48,
+    "isDefault": true
+  },
+  "displayName": "Anonymous",
+  "_expandable": {
+    "operations": ""
+  },
+  "_links": {
+    "base": "https://your-team.atlassian.net/wiki",
+    "context": "/wiki",
+    "self": "https://your-team.atlassian.net/wiki/rest/api/user/current"
+  }
+}

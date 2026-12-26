@@ -1,0 +1,29 @@
+apiVersion: v2
+name: arxtic
+description: Arxtic, collaborative documents with live sections that AI keeps true to their sources, through tracked suggestions with citations.
+type: application
+# version and appVersion are set from the git tag when a release is packaged
+# (helm package --version X.Y.Z --app-version X.Y.Z).
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.27.0-0"
+home: https://github.com/jzingh98/arxtic
+icon: https://raw.githubusercontent.com/jzingh98/arxtic/main/spa/arxtic/public/favicon.svg
+sources:
+  - https://github.com/jzingh98/arxtic
+keywords:
+  - arxtic
+  - documents
+  - collaboration
+  - documentation
+  - ai
+maintainers:
+  - name: jzingh98
+    url: https://github.com/jzingh98
+annotations:
+  artifacthub.io/license: AGPL-3.0-only
+  artifacthub.io/links: |
+    - name: Documentation
+      url: https://github.com/jzingh98/arxtic/blob/main/docs/self-hosting.md
+    - name: Configuration reference
+      url: https://github.com/jzingh98/arxtic/blob/main/docs/configuration.md

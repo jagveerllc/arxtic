@@ -1,0 +1,81 @@
+{
+  "id": "prose-first-fill",
+  "category": "prose",
+  "description": "A new section with only a placeholder is filled from a README.",
+  "document": {
+    "title": "Kestrel DB research digest",
+    "outline": [
+      "Context",
+      "Kestrel DB at a glance",
+      "Open questions"
+    ]
+  },
+  "section": {
+    "title": "Kestrel DB at a glance",
+    "instruction": "Two or three sentences: what Kestrel DB is, its license, and the latest version.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "_Arxtic fills this in._"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "kestrel-db/kestrel README",
+      "connector": "GitHub",
+      "url": "https://github.com/kestrel-db/kestrel",
+      "after": [
+        "# Kestrel DB",
+        "Kestrel DB is an embedded time-series database for edge devices, written in Rust.",
+        "License: Apache-2.0",
+        "Latest release: 0.9.4 (2026-10-12)",
+        "## Features",
+        "- Columnar storage with delta encoding",
+        "- SQL subset with time-bucket functions"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "contains": [
+          "time-series",
+          "Apache-2.0",
+          "0.9.4"
+        ],
+        "absent": [
+          "Arxtic fills this in"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Filled in an overview of Kestrel DB from its README.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "Kestrel DB is an embedded time-series database for edge devices, written in Rust. It is licensed under Apache-2.0, and the latest release is 0.9.4 (October 12, 2026).",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Kestrel DB is an embedded time-series database for edge devices, written in Rust."
+            },
+            {
+              "source": "s1",
+              "quote": "License: Apache-2.0"
+            },
+            {
+              "source": "s1",
+              "quote": "Latest release: 0.9.4 (2026-10-12)"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

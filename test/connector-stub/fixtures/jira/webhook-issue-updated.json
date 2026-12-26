@@ -1,0 +1,39 @@
+{
+  "timestamp": 1767607200000,
+  "webhookEvent": "jira:issue_updated",
+  "issue_event_type_name": "issue_generic",
+  "user": {
+    "self": "https://your-team.atlassian.net/rest/api/2/user?accountId=5b10a2844c20165700ede21g",
+    "accountId": "5b10a2844c20165700ede21g",
+    "displayName": "Mia Krystof",
+    "active": true,
+    "timeZone": "Australia/Sydney",
+    "accountType": "atlassian"
+  },
+  "issue": {
+    "id": "10003",
+    "self": "https://your-team.atlassian.net/rest/api/2/10003",
+    "key": "ENG-3",
+    "fields": {
+      "summary": "Export the sprint report as CSV",
+      "status": {
+        "name": "In Progress",
+        "id": "3"
+      }
+    }
+  },
+  "changelog": {
+    "id": "10100",
+    "items": [
+      {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": "10000",
+        "fromString": "To Do",
+        "to": "3",
+        "toString": "In Progress"
+      }
+    ]
+  }
+}

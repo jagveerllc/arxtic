@@ -1,0 +1,165 @@
+{
+  "results": [
+    {
+      "id": "98316",
+      "type": "page",
+      "status": "current",
+      "title": "Release runbook",
+      "body": {
+        "view": {
+          "value": "<p>Releases go out on <strong>Tuesday</strong> at 10:00.</p><h2>Who to tell</h2><ul><li>Support</li><li>Sales</li></ul>",
+          "representation": "view",
+          "embeddedContent": [],
+          "_expandable": {
+            "content": "/rest/api/content/98316"
+          }
+        },
+        "_expandable": {
+          "editor": "",
+          "atlas_doc_format": "",
+          "storage": "",
+          "export_view": ""
+        }
+      },
+      "history": {
+        "latest": true,
+        "createdBy": {
+          "type": "known",
+          "accountId": "5b10a2844c20165700ede21g",
+          "accountType": "atlassian",
+          "displayName": "Mia Krystof",
+          "publicName": "Mia Krystof"
+        },
+        "createdDate": "2025-11-03T09:00:00.000Z",
+        "_expandable": {
+          "lastUpdated": "",
+          "previousVersion": "",
+          "contributors": "",
+          "nextVersion": ""
+        }
+      },
+      "_expandable": {
+        "container": "/rest/api/space/ENG",
+        "ancestors": "",
+        "version": "",
+        "space": "/rest/api/space/ENG"
+      },
+      "_links": {
+        "self": "https://your-team.atlassian.net/wiki/rest/api/content/98316",
+        "tinyui": "/x/DIAB",
+        "editui": "/pages/resumedraft.action?draftId=98316",
+        "webui": "/spaces/ENG/pages/98316/Release+runbook"
+      }
+    },
+    {
+      "id": "98324",
+      "type": "page",
+      "status": "current",
+      "title": "Roll back a release",
+      "body": {
+        "view": {
+          "value": "<p>Run <code>release undo</code>, then tell <a href=\"/wiki/spaces/ENG/pages/98316/Release+runbook\">the people in the runbook</a>.</p>",
+          "representation": "view",
+          "embeddedContent": [],
+          "_expandable": {
+            "content": "/rest/api/content/98324"
+          }
+        },
+        "_expandable": {
+          "editor": "",
+          "atlas_doc_format": "",
+          "storage": "",
+          "export_view": ""
+        }
+      },
+      "history": {
+        "latest": true,
+        "createdBy": {
+          "type": "known",
+          "accountId": "5b10a2844c20165700ede21g",
+          "accountType": "atlassian",
+          "displayName": "Mia Krystof",
+          "publicName": "Mia Krystof"
+        },
+        "createdDate": "2025-11-20T15:30:00.000Z",
+        "_expandable": {
+          "lastUpdated": "",
+          "previousVersion": "",
+          "contributors": "",
+          "nextVersion": ""
+        }
+      },
+      "_expandable": {
+        "container": "/rest/api/space/ENG",
+        "ancestors": "",
+        "version": "",
+        "space": "/rest/api/space/ENG"
+      },
+      "_links": {
+        "self": "https://your-team.atlassian.net/wiki/rest/api/content/98324",
+        "tinyui": "/x/DIAB",
+        "editui": "/pages/resumedraft.action?draftId=98324",
+        "webui": "/spaces/ENG/pages/98324/Roll+back+a+release"
+      }
+    },
+    {
+      "id": "98320",
+      "type": "page",
+      "status": "current",
+      "title": "Announce a release",
+      "body": {
+        "view": {
+          "value": "<table><tbody><tr><th>Where</th><th>When</th></tr><tr><td>Changelog</td><td>The same day</td></tr></tbody></table>",
+          "representation": "view",
+          "embeddedContent": [],
+          "_expandable": {
+            "content": "/rest/api/content/98320"
+          }
+        },
+        "_expandable": {
+          "editor": "",
+          "atlas_doc_format": "",
+          "storage": "",
+          "export_view": ""
+        }
+      },
+      "history": {
+        "latest": true,
+        "createdBy": {
+          "type": "known",
+          "accountId": "5b10a2844c20165700ede21g",
+          "accountType": "atlassian",
+          "displayName": "Mia Krystof",
+          "publicName": "Mia Krystof"
+        },
+        "createdDate": "2025-11-10T12:00:00.000Z",
+        "_expandable": {
+          "lastUpdated": "",
+          "previousVersion": "",
+          "contributors": "",
+          "nextVersion": ""
+        }
+      },
+      "_expandable": {
+        "container": "/rest/api/space/ENG",
+        "ancestors": "",
+        "version": "",
+        "space": "/rest/api/space/ENG"
+      },
+      "_links": {
+        "self": "https://your-team.atlassian.net/wiki/rest/api/content/98320",
+        "tinyui": "/x/DIAB",
+        "editui": "/pages/resumedraft.action?draftId=98320",
+        "webui": "/spaces/ENG/pages/98320/Announce+a+release"
+      }
+    }
+  ],
+  "start": 0,
+  "limit": 50,
+  "size": 3,
+  "_links": {
+    "base": "https://your-team.atlassian.net/wiki",
+    "context": "/wiki",
+    "self": "https://your-team.atlassian.net/wiki/rest/api/content/search?cql=space=ENG&expand=body.view,history"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "id": "list-renamed-product",
+  "category": "list",
+  "description": "A product is renamed and gains a feature; the other items stay.",
+  "document": {
+    "title": "Orchard suite overview",
+    "outline": [
+      "Products",
+      "Pricing"
+    ]
+  },
+  "section": {
+    "title": "Products",
+    "instruction": "Bullet list of Orchard's products, one line each: name, then what it does.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "bulletList",
+        "markdown": [
+          "- **Orchard Notes**: shared team notes",
+          "- **Orchard Tasks**: lightweight task boards",
+          "- **Orchard Forms**: surveys and intake forms"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Orchard products page",
+      "connector": "WebPage",
+      "url": "https://orchard.example/products",
+      "before": [
+        "Orchard Notes - shared team notes",
+        "Orchard Tasks - lightweight task boards",
+        "Orchard Forms - surveys and intake forms"
+      ],
+      "after": [
+        "Orchard Notes - shared team notes",
+        "Orchard Projects (formerly Orchard Tasks) - task boards with timelines",
+        "Orchard Forms - surveys and intake forms"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "after": [
+          "- **Orchard Notes**: shared team notes",
+          "- **Orchard Projects**: task boards with timelines",
+          "- **Orchard Forms**: surveys and intake forms"
+        ],
+        "contains": [
+          "Orchard Projects",
+          "timelines",
+          "Orchard Notes",
+          "Orchard Forms"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Orchard Tasks is now Orchard Projects, with timelines.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "- **Orchard Notes**: shared team notes\n- **Orchard Projects**: task boards with timelines\n- **Orchard Forms**: surveys and intake forms",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Orchard Projects (formerly Orchard Tasks) - task boards with timelines"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

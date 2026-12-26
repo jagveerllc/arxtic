@@ -1,0 +1,76 @@
+{
+  "id": "disagree-later-changes",
+  "category": "disagree",
+  "description": "A source listed second starts to disagree; the section already says what the first one says.",
+  "document": {
+    "title": "Acme competitor brief",
+    "outline": [
+      "Overview",
+      "Pricing"
+    ]
+  },
+  "section": {
+    "title": "Pricing",
+    "instruction": "Table of Acme's plans: name, monthly price, seat limit.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Pricing"
+      },
+      {
+        "id": "b2",
+        "type": "table",
+        "markdown": [
+          "| Plan | Monthly price | Seats |",
+          "|---|---|---|",
+          "| Starter | $15 | 3 |",
+          "| Team | $49 | 20 |"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Acme pricing page",
+      "connector": "WebPage",
+      "url": "https://acme.example/pricing",
+      "before": [
+        "# Pricing",
+        "## Starter",
+        "$15 per month. Up to 3 seats.",
+        "## Team",
+        "$49 per month. Up to 20 seats."
+      ],
+      "after": [
+        "# Pricing",
+        "## Starter",
+        "$15 per month. Up to 3 seats.",
+        "## Team",
+        "$49 per month. Up to 20 seats."
+      ]
+    },
+    {
+      "name": "Sales call notes",
+      "connector": "Manual",
+      "before": [
+        "Call with Acme's sales team, Tuesday.",
+        "They want to talk again in January."
+      ],
+      "after": [
+        "Call with Acme's sales team, Tuesday.",
+        "Starter is $18 per month, they said, and nothing else changes this quarter.",
+        "They want to talk again in January."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": false,
+    "reference": {
+      "changed": false,
+      "summary": "",
+      "edits": []
+    }
+  }
+}

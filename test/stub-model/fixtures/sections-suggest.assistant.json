@@ -1,0 +1,14 @@
+{
+  "kind": "sections",
+  "sections": [
+    {
+      "title": "Stub section",
+      "instruction": "Keep this current from its sources.",
+      "mode": "KeepCurrent",
+      "blocks": [
+        "b1"
+      ],
+      "sources": []
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# The images this repository publishes: name, Dockerfile, build context.
+arxtic-backend docker/backend.Dockerfile .
+arxtic-frontend docker/frontend.Dockerfile .
+arxtic-collab docker/collab.Dockerfile .

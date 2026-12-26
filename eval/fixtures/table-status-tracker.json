@@ -1,0 +1,95 @@
+{
+  "id": "table-status-tracker",
+  "category": "table",
+  "description": "A project tracker API reports a finished milestone and a moved date.",
+  "document": {
+    "title": "Atlas migration status",
+    "outline": [
+      "Goal",
+      "Milestones",
+      "Risks"
+    ]
+  },
+  "section": {
+    "title": "Milestones",
+    "instruction": "Milestone table: milestone, owner, status, target date. Status and dates come from the project tracker.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "table",
+        "markdown": [
+          "| Milestone | Owner | Status | Target |",
+          "|---|---|---|---|",
+          "| Schema freeze | Ana | Done | 2026-09-15 |",
+          "| Data backfill | Ravi | In progress | 2026-10-31 |",
+          "| Cutover | Mei | Not started | 2026-11-20 |"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Atlas tracker",
+      "connector": "Api",
+      "url": "https://tracker.example/api/projects/atlas",
+      "before": [
+        "{\"milestones\": [",
+        "  {\"name\": \"Schema freeze\", \"owner\": \"Ana\", \"status\": \"done\", \"target\": \"2026-09-15\"},",
+        "  {\"name\": \"Data backfill\", \"owner\": \"Ravi\", \"status\": \"in_progress\", \"target\": \"2026-10-31\"},",
+        "  {\"name\": \"Cutover\", \"owner\": \"Mei\", \"status\": \"not_started\", \"target\": \"2026-11-20\"}",
+        "]}"
+      ],
+      "after": [
+        "{\"milestones\": [",
+        "  {\"name\": \"Schema freeze\", \"owner\": \"Ana\", \"status\": \"done\", \"target\": \"2026-09-15\"},",
+        "  {\"name\": \"Data backfill\", \"owner\": \"Ravi\", \"status\": \"done\", \"target\": \"2026-10-31\"},",
+        "  {\"name\": \"Cutover\", \"owner\": \"Mei\", \"status\": \"not_started\", \"target\": \"2026-11-27\"}",
+        "]}"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b1": {
+        "after": [
+          "| Milestone | Owner | Status | Target |",
+          "|---|---|---|---|",
+          "| Schema freeze | Ana | Done | 2026-09-15 |",
+          "| Data backfill | Ravi | Done | 2026-10-31 |",
+          "| Cutover | Mei | Not started | 2026-11-27 |"
+        ],
+        "contains": [
+          "Data backfill Ravi Done",
+          "2026-11-27"
+        ],
+        "absent": [
+          "In progress",
+          "2026-11-20"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Data backfill is done; cutover moved to November 27.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b1",
+          "markdown": "| Milestone | Owner | Status | Target |\n|---|---|---|---|\n| Schema freeze | Ana | Done | 2026-09-15 |\n| Data backfill | Ravi | Done | 2026-10-31 |\n| Cutover | Mei | Not started | 2026-11-27 |",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "{\"name\": \"Data backfill\", \"owner\": \"Ravi\", \"status\": \"done\", \"target\": \"2026-10-31\"}"
+            },
+            {
+              "source": "s1",
+              "quote": "{\"name\": \"Cutover\", \"owner\": \"Mei\", \"status\": \"not_started\", \"target\": \"2026-11-27\"}"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "table-price-change",
+  "category": "table",
+  "description": "One plan's price changes; the table row is updated, other rows untouched.",
+  "document": {
+    "title": "Acme competitor brief",
+    "outline": [
+      "Overview",
+      "Pricing",
+      "Team"
+    ]
+  },
+  "section": {
+    "title": "Pricing",
+    "instruction": "Table of Acme's plans: name, monthly price, seat limit.",
+    "mode": "KeepCurrent",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Pricing"
+      },
+      {
+        "id": "b2",
+        "type": "table",
+        "markdown": [
+          "| Plan | Monthly price | Seats |",
+          "|---|---|---|",
+          "| Starter | $12 | 3 |",
+          "| Team | $49 | 20 |",
+          "| Business | $199 | 100 |"
+        ]
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "markdown": "Prices are per workspace, billed monthly."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Acme pricing page",
+      "connector": "WebPage",
+      "url": "https://acme.example/pricing",
+      "before": [
+        "# Pricing",
+        "Simple plans for every team.",
+        "## Starter",
+        "$12 per month. Up to 3 seats.",
+        "## Team",
+        "$49 per month. Up to 20 seats.",
+        "## Business",
+        "$199 per month. Up to 100 seats.",
+        "All prices are per workspace, billed monthly."
+      ],
+      "after": [
+        "# Pricing",
+        "Simple plans for every team.",
+        "## Starter",
+        "$15 per month. Up to 3 seats.",
+        "## Team",
+        "$49 per month. Up to 20 seats.",
+        "## Business",
+        "$199 per month. Up to 100 seats.",
+        "All prices are per workspace, billed monthly."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "blocks": {
+      "b2": {
+        "after": [
+          "| Plan | Monthly price | Seats |",
+          "|---|---|---|",
+          "| Starter | $15 | 3 |",
+          "| Team | $49 | 20 |",
+          "| Business | $199 | 100 |"
+        ],
+        "contains": [
+          "Starter $15"
+        ],
+        "absent": [
+          "$12"
+        ]
+      }
+    },
+    "reference": {
+      "changed": true,
+      "summary": "Starter rose from $12 to $15 per month.",
+      "edits": [
+        {
+          "op": "replace",
+          "block": "b2",
+          "markdown": "| Plan | Monthly price | Seats |\n|---|---|---|\n| Starter | $15 | 3 |\n| Team | $49 | 20 |\n| Business | $199 | 100 |",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "$15 per month. Up to 3 seats."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

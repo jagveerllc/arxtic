@@ -1,0 +1,57 @@
+{
+  "key": "sample:runbook",
+  "name": "Sample: runbook",
+  "description": "",
+  "brief": "The runbook for Harbor's web app, for whoever is on call, read under pressure: what to run, in which order, and whom to call. Exact commands, short sentences.",
+  "markdown": "This is a sample: the runbook of a web app called Harbor. Its two sources are notes that stand in for files in the repository. The deploy command has changed since this was written, so Arxtic suggests an edit in a moment.\n\n<!-- live:trouble -->\n## When it breaks\n\n1. Open the status page of the app and read the last ten minutes of logs.\n2. If the errors started with a deploy, roll back first and look for the cause after.\n3. If the database doesn't answer, call the Data team. Don't restart it yourself.\n4. After 15 minutes without progress, wake the Platform team's lead.\n<!-- /live -->\n\n<!-- live:commands -->\n## Commands\n\n| Task | Command |\n|---|---|\n| Deploy to production | `make deploy ENV=production` |\n| Roll production back | `ops rollback --env production` |\n| Restart the workers | `ops restart workers` |\n| Read the logs | `ops logs web --since 10m` |\n<!-- /live -->\n\n<!-- live:owners -->\n## Owners\n\n| Part | Owner |\n|---|---|\n| Web app (`/web`) | Frontend team |\n| API (`/api`) | Platform team |\n| Database and migrations (`/db`) | Data team |\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "trouble",
+      "title": "When it breaks",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "section": "commands" },
+        { "section": "owners" }
+      ]
+    },
+    {
+      "ref": "commands",
+      "title": "Commands",
+      "instruction": "A table with the columns Task and Command: one row per task an operator does (deploy, roll back, restart, read the logs, restore), with the exact command as inline code. Use only commands the source gives, and say in the task when one touches production.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "guide",
+          "label": "docs/operations.md",
+          "name": "docs/operations.md",
+          "connector": "Manual",
+          "fields": [],
+          "config": "# Operations\n\nDeploy to production:\n\n    ops deploy --env production\n\nRoll production back to the version before:\n\n    ops rollback --env production\n\nRestart the workers:\n\n    ops restart workers\n\nRead the logs of the web app:\n\n    ops logs web --since 10m"
+        }
+      ]
+    },
+    {
+      "ref": "owners",
+      "title": "Owners",
+      "instruction": "A table with the columns Part and Owner: one row per part of the code, in plain words with its path, and the teams or people who own it as the file names them.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "codeowners",
+          "label": "CODEOWNERS",
+          "name": "CODEOWNERS",
+          "connector": "Manual",
+          "fields": [],
+          "config": "# Each part of the code and who owns it\n/web  Frontend team\n/api  Platform team\n/db   Data team (database and migrations)"
+        }
+      ]
+    }
+  ]
+}

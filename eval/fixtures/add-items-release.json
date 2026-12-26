@@ -1,0 +1,97 @@
+{
+  "id": "add-items-release",
+  "category": "add-items",
+  "description": "A new release is added at the top, in the section's format.",
+  "document": {
+    "title": "Helix engine release log",
+    "outline": [
+      "About",
+      "Releases"
+    ]
+  },
+  "section": {
+    "title": "Releases",
+    "instruction": "One line per release, newest first: version linked to its release page, date, short summary.",
+    "mode": "AddItems",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "[v2.3.0](https://github.com/helix/engine/releases/tag/v2.3.0), 2026-10-02: GPU skinning for animated meshes"
+      },
+      {
+        "id": "b2",
+        "type": "paragraph",
+        "markdown": "[v2.2.1](https://github.com/helix/engine/releases/tag/v2.2.1), 2026-09-12: crash fixes on macOS"
+      },
+      {
+        "id": "b3",
+        "type": "paragraph",
+        "markdown": "[v2.2.0](https://github.com/helix/engine/releases/tag/v2.2.0), 2026-08-30: new audio mixer"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "helix/engine releases",
+      "connector": "GitHub",
+      "url": "https://github.com/helix/engine/releases",
+      "before": [
+        "v2.3.0 (2026-10-02) https://github.com/helix/engine/releases/tag/v2.3.0",
+        "GPU skinning for animated meshes.",
+        "",
+        "v2.2.1 (2026-09-12) https://github.com/helix/engine/releases/tag/v2.2.1",
+        "Crash fixes on macOS.",
+        "",
+        "v2.2.0 (2026-08-30) https://github.com/helix/engine/releases/tag/v2.2.0",
+        "New audio mixer."
+      ],
+      "after": [
+        "v2.4.0 (2026-10-29) https://github.com/helix/engine/releases/tag/v2.4.0",
+        "Vulkan ray tracing backend.",
+        "",
+        "v2.3.0 (2026-10-02) https://github.com/helix/engine/releases/tag/v2.3.0",
+        "GPU skinning for animated meshes.",
+        "",
+        "v2.2.1 (2026-09-12) https://github.com/helix/engine/releases/tag/v2.2.1",
+        "Crash fixes on macOS.",
+        "",
+        "v2.2.0 (2026-08-30) https://github.com/helix/engine/releases/tag/v2.2.0",
+        "New audio mixer."
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "inserted": [
+      {
+        "contains": [
+          "v2.4.0",
+          "2026-10-29"
+        ],
+        "position": "start"
+      }
+    ],
+    "reference": {
+      "changed": true,
+      "summary": "Added v2.4.0.",
+      "edits": [
+        {
+          "op": "insert_before",
+          "block": "b1",
+          "markdown": "[v2.4.0](https://github.com/helix/engine/releases/tag/v2.4.0), 2026-10-29: Vulkan ray tracing backend",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "v2.4.0 (2026-10-29) https://github.com/helix/engine/releases/tag/v2.4.0"
+            },
+            {
+              "source": "s1",
+              "quote": "Vulkan ray tracing backend."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

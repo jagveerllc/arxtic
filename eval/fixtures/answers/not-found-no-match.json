@@ -1,0 +1,17 @@
+{
+  "id": "not-found-no-match",
+  "category": "not-found",
+  "description": "No document has any of the question's words: the answer says so without calling the model.",
+  "question": "What did the board decide about the Lisbon office lease?",
+  "documents": [
+    {
+      "title": "Release notes",
+      "project": "Engineering",
+      "blocks": ["# Release notes", "Version 2.4 adds dark mode and faster exports."]
+    }
+  ],
+  "expect": {
+    "noAnswer": true,
+    "reference": { "answer": "I couldn't find anything about that in this workspace's documents.", "citations": [] }
+  }
+}

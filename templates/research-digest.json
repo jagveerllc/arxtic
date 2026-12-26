@@ -1,0 +1,30 @@
+{
+  "key": "research-digest",
+  "name": "Research digest",
+  "description": "Collect papers from arXiv or a journal feed each week and summarize common themes.",
+  "brief": "A weekly digest of new research for readers who follow the field but don't read every paper. Neutral, precise and brief.",
+  "markdown": "New research in the field, collected every week.\n\n<!-- live:papers -->\n## New papers\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:themes -->\n## Themes\n\n_Arxtic fills this in._\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "papers",
+      "title": "New papers",
+      "instruction": "",
+      "mode": "AddItems",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "Weekly", "time": "08:00", "weekday": "Monday" },
+      "addPosition": "Top",
+      "inputs": [
+        { "slot": "feed", "label": "arXiv or journal RSS feed URL", "name": "Paper feed", "connector": "Rss", "fields": ["feedUrl"], "checkInterval": "Daily" }
+      ]
+    },
+    {
+      "ref": "themes",
+      "title": "Themes",
+      "instruction": "Three to five bullet points on the themes the new papers share, each naming the papers it draws on as they appear in the upstream section. Don't describe papers one by one.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "papers" }]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "key": "web-page",
+  "name": "Web page brief",
+  "description": "Follow one web page. Arxtic writes down what it says, and suggests an edit when that changes.",
+  "brief": "A short brief on one web page for people who need its facts and don't want to keep checking it. Plain, exact and complete on numbers, dates and names.",
+  "markdown": "What one page says, kept current from the page itself.\n\n<!-- live:facts -->\n## What it says\n\n_Arxtic fills this in._\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "facts",
+      "title": "What it says",
+      "instruction": "What the source says that a reader would look up: one or two sentences on what it is about, then its facts, numbers, prices, dates and names as short bullet points. Use a table instead when it lists plans, prices or versions. At most 200 words, and nothing about the page itself: no menus, slogans or cookie notices.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "page", "label": "Page URL", "name": "Web page", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily" }
+      ]
+    }
+  ]
+}

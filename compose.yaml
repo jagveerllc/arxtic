@@ -1,0 +1,254 @@
+# Arxtic with docker compose: PostgreSQL, the API, the background worker, the collab service (real-time document
+# editing) and the web frontend, built from source.
+#
+#   docker compose up --build          # http://localhost:8080
+#
+# People, Teams, plans and usage live in Accounts, so Arxtic needs a running one: copy .env.example to .env and fill in
+# its "Accounts" and "Secrets" parts. Accounts' own development stack starts everything together, Arxtic included.
+#
+# For local development, start only the database:  docker compose up -d postgres
+
+name: arxtic
+
+x-backend-image: &backend-image
+  image: arxtic-backend:local
+  build:
+    context: .
+    dockerfile: docker/backend.Dockerfile
+    args:
+      VERSION: ${ARXTIC_BUILD_VERSION:-0.0.0-dev}
+  pull_policy: build
+  # Lets AI_BASE_URL point at a model server on the host (for example Ollama)
+  # on Linux too; Docker Desktop provides this name already.
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+# The collab service's two secrets, shared by the API, the worker and the
+# collab service.
+x-collab-secrets: &collab-secrets
+  Collab__InternalSecret: ${COLLAB_INTERNAL_SECRET:-}
+  Collab__TokenSecret: ${COLLAB_TOKEN_SECRET:-}
+
+# Signs links that work without signing in, and encrypts stored credentials.
+x-signing-secret: &signing-secret
+  App__SigningSecret: ${APP_SIGNING_SECRET:-}
+  # The previous signing secret after a rotation, so stored connector credentials can still be read.
+  App__PreviousSigningSecrets__0: ${APP_PREVIOUS_SIGNING_SECRET:-}
+
+# The database, as the API, the worker and the collab service connect to it.
+x-database-environment: &database-environment
+  Database__Host: postgres
+  Database__Port: "5432"
+  Database__Name: ${POSTGRES_DB:-arxtic}
+  Database__Username: ${POSTGRES_USER:-arxtic}
+  Database__Password: ${POSTGRES_PASSWORD:-arxtic}
+  Database__SslMode: Disable
+  Database__MaxPoolSize: ${DATABASE_MAX_POOL_SIZE:-}
+
+# Settings shared by the API and the worker. Every key is documented in docs/shared-settings.md or docs/configuration.md.
+x-backend-environment: &backend-environment
+  ASPNETCORE_ENVIRONMENT: Production
+  App__PublicUrl: ${APP_PUBLIC_URL:-http://localhost:${HTTP_PORT:-8080}}
+  <<: [*database-environment, *collab-secrets, *signing-secret]
+  Accounts__Url: ${ACCOUNTS_URL:-}
+  Accounts__ApiUrl: ${ACCOUNTS_API_URL:-}
+  Accounts__Issuer: ${ACCOUNTS_ISSUER:-}
+  Accounts__MetadataAddress: ${ACCOUNTS_METADATA_ADDRESS:-}
+  Accounts__ClientSecret: ${ACCOUNTS_CLIENT_SECRET:-}
+  Ai__Provider: ${AI_PROVIDER:-none}
+  Ai__Model: ${AI_MODEL:-}
+  Ai__BaseUrl: ${AI_BASE_URL:-}
+  Ai__ApiKey: ${AI_API_KEY:-}
+  # Google Drive and Docs (optional; docs/configuration.md#google-drive): off
+  # until both are set.
+  Sources__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+  Sources__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+  # Source hooks (optional; docs/configuration.md#source-hooks): off unless set.
+  Sources__Hooks__Enabled: ${SOURCES_HOOKS_ENABLED:-false}
+  Sources__Hooks__MaxBodyBytes: ${SOURCES_HOOKS_MAX_BODY_BYTES:-5242880}
+  # Ask your workspace (docs/configuration.md#ask-your-workspace): on with the
+  # assistant; ANSWERS_ENABLED=false turns it off alone.
+  Answers__Enabled: ${ANSWERS_ENABLED:-true}
+  # Zip export and import (docs/configuration.md#zip-export-and-import): the
+  # largest zip imported; nginx's NGINX_ARCHIVE_MAX_BODY_SIZE must allow it.
+  Archives__MaxImportBytes: ${ARCHIVES_MAX_IMPORT_BYTES:-104857600}
+  # Inbound email (optional; docs/configuration.md#inbound-email): off unless
+  # INBOUND_EMAIL_FORMAT is set, which needs the template and the format's secret.
+  Sources__InboundEmail__Format: ${INBOUND_EMAIL_FORMAT:-}
+  Sources__InboundEmail__AddressTemplate: ${INBOUND_EMAIL_ADDRESS_TEMPLATE:-}
+  Sources__InboundEmail__Secret: ${INBOUND_EMAIL_SECRET:-}
+  Sources__InboundEmail__MailgunSigningKey: ${INBOUND_EMAIL_MAILGUN_SIGNING_KEY:-}
+  Sources__InboundEmail__SnsTopicArn: ${INBOUND_EMAIL_SNS_TOPIC_ARN:-}
+  # Retrieval (optional; docs/configuration.md#retrieval): off unless
+  # RETRIEVAL_ENABLED=true, which needs AI and RETRIEVAL_MODEL.
+  Retrieval__Enabled: ${RETRIEVAL_ENABLED:-false}
+  Retrieval__Provider: ${RETRIEVAL_PROVIDER:-}
+  Retrieval__Model: ${RETRIEVAL_MODEL:-}
+  Retrieval__Dimensions: ${RETRIEVAL_DIMENSIONS:-768}
+  Retrieval__SendDimensions: ${RETRIEVAL_SEND_DIMENSIONS:-true}
+  Retrieval__BaseUrl: ${RETRIEVAL_BASE_URL:-}
+  Retrieval__ApiKey: ${RETRIEVAL_API_KEY:-}
+  # The GitHub App (optional; docs/configuration.md#github): all six, or none.
+  GitHub__App__AppId: ${GITHUB_APP_ID:-}
+  GitHub__App__Slug: ${GITHUB_APP_SLUG:-}
+  GitHub__App__ClientId: ${GITHUB_APP_CLIENT_ID:-}
+  GitHub__App__ClientSecret: ${GITHUB_APP_CLIENT_SECRET:-}
+  GitHub__App__PrivateKey: ${GITHUB_APP_PRIVATE_KEY:-}
+  GitHub__App__WebhookSecret: ${GITHUB_APP_WEBHOOK_SECRET:-}
+  # Jira and Linear (optional; docs/configuration.md#jira-confluence-and-linear): Linear's
+  # OAuth client, for Sign in with Linear. API keys need nothing here.
+  Sources__Linear__ClientId: ${LINEAR_CLIENT_ID:-}
+  Sources__Linear__ClientSecret: ${LINEAR_CLIENT_SECRET:-}
+  # Notion (optional; docs/configuration.md#notion): a pasted token needs
+  # nothing; OAuth stays off until both are set.
+  Sources__Notion__ClientId: ${NOTION_CLIENT_ID:-}
+  Sources__Notion__ClientSecret: ${NOTION_CLIENT_SECRET:-}
+  # Slack (optional; docs/configuration.md#slack): a pasted bot token needs
+  # nothing; "Add to Slack" needs both, the app's Events hook the signing
+  # secret (and SOURCES_HOOKS_ENABLED=true).
+  Sources__Slack__ClientId: ${SLACK_CLIENT_ID:-}
+  Sources__Slack__ClientSecret: ${SLACK_CLIENT_SECRET:-}
+  Sources__Slack__SigningSecret: ${SLACK_SIGNING_SECRET:-}
+  # Documents: the collab service's internal API (its secrets are above).
+  Collab__Url: ${COLLAB_URL:-http://collab:8081}
+  # Documents: uploaded files, in PostgreSQL unless STORAGE_PROVIDER is s3 or gcs.
+  Storage__Provider: ${STORAGE_PROVIDER:-database}
+  Storage__MaxFileBytes: ${STORAGE_MAX_FILE_BYTES:-10485760}
+  Documents__MaxDocxImportBytes: ${DOCUMENTS_MAX_DOCX_IMPORT_BYTES:-10485760}
+  Storage__S3__ServiceUrl: ${STORAGE_S3_SERVICE_URL:-}
+  Storage__S3__Bucket: ${STORAGE_S3_BUCKET:-}
+  Storage__S3__Region: ${STORAGE_S3_REGION:-}
+  Storage__S3__AccessKeyId: ${STORAGE_S3_ACCESS_KEY_ID:-}
+  Storage__S3__SecretAccessKey: ${STORAGE_S3_SECRET_ACCESS_KEY:-}
+  Storage__S3__ForcePathStyle: ${STORAGE_S3_FORCE_PATH_STYLE:-false}
+  Storage__Gcs__Bucket: ${STORAGE_GCS_BUCKET:-}
+  # The backend publishes no ports, so only containers on the compose network
+  # (the frontend's nginx) reach it; trust their X-Forwarded-* headers. nginx
+  # appends the client to X-Forwarded-For, and one hop is read.
+  ForwardedHeaders__KnownNetworks__0: 172.16.0.0/12
+  ForwardedHeaders__KnownNetworks__1: 192.168.0.0/16
+  ForwardedHeaders__KnownNetworks__2: 10.0.0.0/8
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-arxtic}
+      POSTGRES_USER: ${POSTGRES_USER:-arxtic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-arxtic}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      # Published for `dotnet run` during development. Localhost only.
+      - "${BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # HTTP API. Applies database migrations on startup.
+  backend:
+    <<: *backend-image
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      App__Role: api
+      Database__Migrate: startup
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "dotnet", "Arxtic.Api.dll", "--healthcheck", "ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+      start_interval: 2s
+
+  # Background jobs and the schedule sweep. Same image as the API; it starts
+  # once the API has migrated the database.
+  worker:
+    <<: *backend-image
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      App__Role: worker
+      Database__Migrate: skip
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Real-time document editing. The frontend proxies the /collab WebSocket to
+  # its port 8080; the API and the worker call its internal API on 8081.
+  # Neither port is published.
+  # It starts once the API has migrated the database.
+  collab:
+    image: arxtic-collab:local
+    build:
+      context: .
+      dockerfile: docker/collab.Dockerfile
+      args:
+        VERSION: ${ARXTIC_BUILD_VERSION:-0.0.0-dev}
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      <<: [*database-environment, *collab-secrets]
+      # Its own pool size, else the backend's (DATABASE_MAX_POOL_SIZE), else 10.
+      Database__MaxPoolSize: ${COLLAB_DATABASE_MAX_POOL_SIZE:-${DATABASE_MAX_POOL_SIZE:-}}
+      Logging__Level: ${COLLAB_LOG_LEVEL:-Information}
+    # Shutdown stores every open document (within 25 s) before it exits.
+    stop_grace_period: 30s
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+      start_interval: 2s
+
+  # Web app. Proxies /api/ and /health/ to the backend, and /collab to the
+  # collab service.
+  frontend:
+    image: arxtic-frontend:local
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      secrets: [npmrc]
+      args:
+        VERSION: ${ARXTIC_BUILD_VERSION:-0.0.0-dev}
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: http://backend:8080
+      COLLAB_UPSTREAM: http://collab:8080
+      NGINX_API_MAX_BODY_SIZE: ${NGINX_API_MAX_BODY_SIZE:-16m}
+      NGINX_HOOKS_MAX_BODY_SIZE: ${NGINX_HOOKS_MAX_BODY_SIZE:-16m}
+      NGINX_ARCHIVE_MAX_BODY_SIZE: ${NGINX_ARCHIVE_MAX_BODY_SIZE:-101m}
+      NGINX_COLLAB_MAX_CONNECTIONS_PER_IP: ${NGINX_COLLAB_MAX_CONNECTIONS_PER_IP:-50}
+      # What the browser may call besides the app: sign-in and the account center.
+      CSP_IMG_SRC: ${CSP_IMG_SRC:-}
+      CSP_CONNECT_SRC: ${ACCOUNTS_ISSUER:-}/
+      CSP_FRAME_SRC: ""
+      CSP_SCRIPT_SRC: ""
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_started
+      collab:
+        condition: service_started
+
+volumes:
+  postgres-data:
+
+# The frontend build's login for the private registry of the shared packages: run
+# python3 -I cloudbuild/packages.py, then build with NPMRC=$HOME/.npmrc.
+secrets:
+  npmrc:
+    file: ${NPMRC:-/dev/null}

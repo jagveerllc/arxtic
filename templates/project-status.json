@@ -1,0 +1,79 @@
+{
+  "key": "project-status",
+  "name": "Project status",
+  "description": "Track GitHub milestones and weekly releases alongside your notes on project risks.",
+  "brief": "A status page for the people who follow this project: where it stands, what shipped this week, and what could go wrong. Short and concrete.",
+  "markdown": "Where the project stands, kept current from its repository.\n\n<!-- live:milestones -->\n## Milestones\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:week -->\n## This week\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:risks -->\n## Risks\n\nWrite the project's risks here. Arxtic never changes this section; it tells you when the milestones or releases change.\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "milestones",
+      "title": "Milestones",
+      "instruction": "A table of the project's milestones with the columns Milestone, Status and Target date, taken from the repository's README. Keep it to the milestones the README names.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": {
+        "kind": "OnChange"
+      },
+      "inputs": [
+        {
+          "slot": "repository",
+          "label": "GitHub repository (owner and name)",
+          "name": "Repository",
+          "connector": "GitHub",
+          "fields": [
+            "owner",
+            "repo"
+          ],
+          "checkInterval": "Daily"
+        }
+      ]
+    },
+    {
+      "ref": "week",
+      "title": "This week",
+      "instruction": "",
+      "mode": "AddItems",
+      "changes": "AskFirst",
+      "rhythm": {
+        "kind": "Weekly",
+        "time": "09:00",
+        "weekday": "Monday"
+      },
+      "addPosition": "Top",
+      "inputs": [
+        {
+          "slot": "releases",
+          "label": "GitHub repository for releases (owner and name)",
+          "name": "Releases",
+          "connector": "GitHub",
+          "fields": [
+            "owner",
+            "repo"
+          ],
+          "config": {
+            "mode": "releases"
+          },
+          "checkInterval": "Daily"
+        }
+      ]
+    },
+    {
+      "ref": "risks",
+      "title": "Risks",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": {
+        "kind": "OnChange"
+      },
+      "inputs": [
+        {
+          "section": "milestones"
+        },
+        {
+          "section": "week"
+        }
+      ]
+    }
+  ]
+}

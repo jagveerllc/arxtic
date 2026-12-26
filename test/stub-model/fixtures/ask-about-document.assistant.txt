@@ -1,0 +1,18 @@
+<request mode="ask">Answer the person's question about the document and its sources. Read what you need first, then give an answer with citations. If they ask for a change to the document, you may end with an edits step instead.</request>
+<question><![CDATA[What are the main risks this plan names?]]></question>
+<document id="00000000-0000-4000-8000-00000000d0c0" title="Launch plan">
+<outline>
+<heading block="h1" level="1">Launch plan</heading>
+<heading block="h2" level="2">Risks</heading>
+</outline>
+</document>
+<steps>
+<tool_result name="read_document" document="current" title="Launch plan">
+<block id="h1" type="heading"><![CDATA[# Launch plan]]></block>
+<block id="p1" type="paragraph"><![CDATA[We launch the mobile app in the spring.]]></block>
+<block id="h2" type="heading"><![CDATA[## Risks]]></block>
+<block id="p2" type="paragraph"><![CDATA[- The payment provider may not approve us in time.
+- Two of five engineers are on leave in March.]]></block>
+</tool_result>
+</steps>
+Tool steps left: 5. Reply with the next step as JSON.

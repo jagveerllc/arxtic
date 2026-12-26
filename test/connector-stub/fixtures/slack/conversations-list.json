@@ -1,0 +1,58 @@
+{
+  "ok": true,
+  "channels": [
+    {
+      "id": "C0STUB0001",
+      "name": "launch",
+      "is_channel": true,
+      "is_group": false,
+      "is_im": false,
+      "is_private": false,
+      "is_archived": false,
+      "is_general": false,
+      "is_member": true,
+      "created": 1767225600,
+      "creator": "U0ADA00001",
+      "name_normalized": "launch",
+      "num_members": 4,
+      "topic": {
+        "value": "Launch week",
+        "creator": "U0ADA00001",
+        "last_set": 1767225600
+      },
+      "purpose": {
+        "value": "Everything about the launch",
+        "creator": "U0ADA00001",
+        "last_set": 1767225600
+      }
+    },
+    {
+      "id": "G0STUB0002",
+      "name": "leads",
+      "is_channel": false,
+      "is_group": true,
+      "is_im": false,
+      "is_private": true,
+      "is_archived": false,
+      "is_general": false,
+      "is_member": true,
+      "created": 1767225600,
+      "creator": "U0LIN00002",
+      "name_normalized": "leads",
+      "num_members": 2,
+      "topic": {
+        "value": "",
+        "creator": "",
+        "last_set": 0
+      },
+      "purpose": {
+        "value": "",
+        "creator": "",
+        "last_set": 0
+      }
+    }
+  ],
+  "response_metadata": {
+    "next_cursor": ""
+  }
+}

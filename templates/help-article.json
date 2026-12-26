@@ -1,0 +1,42 @@
+{
+  "key": "help-article",
+  "name": "Help article",
+  "description": "Explain one feature to customers. The steps and limits are checked against your product's own page and its release notes.",
+  "brief": "A help article on one feature for customers who want to get something done: what to do, in order, and what limits apply. Friendly, exact and short; name buttons and settings as the product does.",
+  "markdown": "Write in one or two sentences what this feature does for the reader and when to use it.\n\n<!-- live:steps -->\n## Steps\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:limits -->\n## Limits\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:trouble -->\n## If it doesn't work\n\nWrite the questions your support team hears most, each with its answer. Arxtic never changes this section; it tells you when the steps or the limits change.\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "steps",
+      "title": "Steps",
+      "instruction": "A numbered list of the steps the reader follows to use the feature, each step on its own line with one action, with buttons, menus and settings named exactly as the sources name them, in bold. Change a step only when a source says that it works differently now.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "productPage", "label": "Page that describes the feature", "name": "Product page", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily", "hint": "Your documentation or feature page." },
+        { "slot": "releaseNotes", "label": "Release notes", "name": "Release notes", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily", "optional": true, "hint": "The page where you announce what changed." }
+      ]
+    },
+    {
+      "ref": "limits",
+      "title": "Limits",
+      "instruction": "A bulleted list of what the reader can run into: sizes, counts, time limits and the plans that have the feature, each with its number as the sources give it.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "productPage", "label": "Page that describes the feature", "name": "Product page", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily", "hint": "Your documentation or feature page." },
+        { "slot": "releaseNotes", "label": "Release notes", "name": "Release notes", "connector": "WebPage", "fields": ["url"], "checkInterval": "Daily", "optional": true, "hint": "The page where you announce what changed." }
+      ]
+    },
+    {
+      "ref": "trouble",
+      "title": "If it doesn't work",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "steps" }, { "section": "limits" }]
+    }
+  ]
+}

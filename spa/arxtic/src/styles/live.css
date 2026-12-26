@@ -1,0 +1,1026 @@
+/*
+ * Live sections (features/editor/live-sections, features/editor/changes): the section header and its banners,
+ * suggestion styling and cards, the settings popover, "Keep this current", the Changes panel and the Sources panel.
+ * Arxtic only; never in the shared @jagveer/design. The section's frame and body spacing come from editor.css.
+ */
+
+@keyframes live-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ─── Tones ──────────────────────────────────────────────────────────────────────────────────────────────── */
+
+[data-tone] {
+  --live-tone: var(--color-fg-3);
+}
+[data-tone='accent'] {
+  --live-tone: var(--color-accent-fg);
+}
+[data-tone='success'] {
+  --live-tone: var(--color-success-fg);
+}
+[data-tone='warning'] {
+  --live-tone: var(--color-warning-fg);
+}
+[data-tone='danger'] {
+  --live-tone: var(--color-danger-fg);
+}
+[data-tone='info'] {
+  --live-tone: var(--color-info-fg);
+}
+
+/* ─── The section ────────────────────────────────────────────────────────────────────────────────────────── */
+
+.editor-node-live {
+  margin: 1.25em 0;
+}
+.editor-node-live .editor-live-section {
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.editor-node-live[data-state='stale'] .editor-live-section {
+  border-color: color-mix(in srgb, var(--color-warning-fg) 40%, transparent);
+}
+.editor-node-live[data-state='failing'] .editor-live-section {
+  border-color: color-mix(in srgb, var(--color-danger-fg) 40%, transparent);
+}
+.editor-node-live[data-state='detached'] .editor-live-section,
+.editor-node-live[data-state='missing'] .editor-live-section {
+  border-style: dashed;
+  border-color: var(--color-line-strong);
+}
+/* The section's first block sits right under its header. */
+.editor-node-live .editor-live-body > [data-node-view-content-angular] > :first-child {
+  margin-top: 0.25rem;
+}
+.editor-node-live.is-highlighted .editor-live-section {
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  border-color: var(--color-accent-fg);
+}
+
+.live-header {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+  min-height: 2.25rem;
+  color: var(--color-fg-3);
+  cursor: grab;
+}
+/* Buttons in the header take their own clicks: ProseMirror only leaves the button element itself alone. */
+.live-header button * {
+  pointer-events: none;
+}
+.live-header button {
+  cursor: pointer;
+}
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent-fg);
+}
+.editor-live-dot[data-tone] {
+  background: var(--live-tone);
+}
+.editor-node-live[data-state='running'] .editor-live-dot {
+  animation: editor-pulse 1.2s ease-in-out infinite;
+}
+.live-title {
+  min-width: 0;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.live-mode,
+.live-meta {
+  white-space: nowrap;
+  color: var(--color-fg-3);
+}
+.live-new {
+  font-weight: 600;
+  color: var(--color-accent-fg);
+}
+.live-mode::before,
+.live-meta::before,
+.live-state::before {
+  content: '·';
+  margin-right: 0.5rem;
+  color: var(--color-fg-4);
+}
+.live-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--live-tone);
+}
+.live-state .spinner {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-width: 1.5px;
+}
+.live-link {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+.live-link:hover {
+  text-decoration-color: currentColor;
+}
+.live-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  margin-left: auto;
+}
+.live-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--color-fg-2);
+  font-size: 12px;
+  font-weight: 500;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.live-action svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.live-action-icon {
+  width: 1.75rem;
+  justify-content: center;
+  padding: 0;
+}
+.live-action:hover:not(:disabled),
+.live-action[aria-expanded='true'] {
+  background: var(--color-surface-2);
+  color: var(--color-fg);
+}
+.live-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* Phones: the header keeps the title, state and buttons; the rest moves out of the way. */
+@media (max-width: 39.99rem) {
+  .live-mode,
+  .live-meta:not(.live-new),
+  .live-action-label {
+    display: none;
+  }
+  .live-title {
+    max-width: 9rem;
+  }
+}
+
+.live-note {
+  margin: 0;
+  padding: 0.375rem 0.875rem;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 12px;
+  color: var(--color-fg-2);
+  user-select: none;
+}
+.live-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.5rem 0.875rem;
+  border-bottom: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--live-tone, var(--color-fg-3)) 8%, transparent);
+  font-size: 13px;
+  color: var(--color-fg-2);
+  user-select: none;
+}
+.live-banner p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+.live-banner strong {
+  color: var(--live-tone, var(--color-fg));
+  font-weight: 600;
+}
+
+/* ─── Suggestions in the text ────────────────────────────────────────────────────────────────────────────── */
+
+/* editor.css colours them; these make them easier to point at and read. */
+.editor-content ins[data-suggestion-id],
+.editor-content del[data-suggestion-id] {
+  border-radius: 2px;
+  padding: 0 1px;
+  cursor: help;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.editor-content del[data-suggestion-id] {
+  text-decoration-thickness: 1.5px;
+}
+.editor-content [data-suggestion-op] {
+  position: relative;
+  border-radius: 0 0.25rem 0.25rem 0;
+}
+.editor-content [data-suggestion-op='insert'] {
+  padding-left: 0.625rem;
+}
+.editor-content [data-suggestion-op='delete'] {
+  padding-left: 0.625rem;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--color-danger-fg) 70%, transparent);
+  background: color-mix(in srgb, var(--color-danger) 6%, transparent);
+}
+.editor-host.is-accepted-view [data-suggestion-op='delete'] {
+  padding-left: 0;
+  text-decoration: none;
+  background: none;
+}
+.editor-host.is-accepted-view :is(ins[data-suggestion-id], del[data-suggestion-id]) {
+  cursor: text;
+  padding: 0;
+}
+
+/* ─── The card over a suggestion ─────────────────────────────────────────────────────────────────────────── */
+
+.live-card {
+  position: fixed;
+  z-index: 45;
+  width: min(22rem, calc(100vw - 1rem));
+  max-height: min(24rem, calc(100vh - 2rem));
+  overflow-y: auto;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: var(--color-surface-3);
+  box-shadow: var(--shadow-pop);
+  font-size: 13px;
+  animation: live-fade 0.12s ease-out backwards;
+}
+.live-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 12px;
+}
+.live-card-head .editor-live-dot {
+  flex-shrink: 0;
+}
+.live-card-summary {
+  margin: 0.5rem 0 0;
+  color: var(--color-fg);
+}
+.live-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.live-flag,
+.live-conflict {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  border-left: 2px solid var(--color-warning-fg);
+  border-radius: 0 0.375rem 0.375rem 0;
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
+  font-size: 12px;
+  color: var(--color-fg-2);
+}
+.live-flag strong,
+.live-conflict strong {
+  color: var(--color-warning-fg);
+  font-weight: 600;
+}
+.live-conflict {
+  border-left-color: var(--color-danger-fg);
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+}
+.live-conflict strong {
+  color: var(--color-danger-fg);
+}
+
+.live-citations {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.625rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.live-citation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.live-citation-source {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.live-citation-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--color-fg);
+}
+a.live-citation-name {
+  color: var(--color-accent-fg);
+}
+a.live-citation-name:hover {
+  text-decoration: underline;
+}
+.live-verified {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--live-tone);
+}
+.live-citation-quote {
+  display: block;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--color-line-strong);
+  color: var(--color-fg-2);
+  overflow-wrap: anywhere;
+}
+.live-citation-time,
+.live-citation-none {
+  font-size: 11px;
+  color: var(--color-fg-3);
+}
+
+/* ─── Settings popover and "Keep this current" ───────────────────────────────────────────────────────────── */
+
+.live-popover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+}
+.live-popover {
+  position: fixed;
+  z-index: 49;
+  display: flex;
+  flex-direction: column;
+  width: min(26rem, calc(100vw - 1rem));
+  max-height: min(40rem, calc(100dvh - 2rem));
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface-3);
+  box-shadow: var(--shadow-pop);
+  animation: live-fade 0.14s ease-out backwards;
+}
+.live-popover.is-sheet {
+  inset: auto 0 0 0;
+  width: 100%;
+  max-height: 85dvh;
+  border-radius: 1rem 1rem 0 0;
+}
+/* Without its button on screen, it sits near the top, centred. */
+.live-popover.is-centered {
+  top: 10vh;
+  left: 50%;
+  translate: -50% 0;
+}
+.live-popover-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem 0;
+}
+.live-popover-head .dialog-title {
+  font-size: 15px;
+}
+.live-popover-body {
+  overflow-y: auto;
+  padding: 0.75rem 1rem 1rem;
+}
+.live-popover-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--color-line);
+}
+.live-brief {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface-2);
+  font-size: 12px;
+  color: var(--color-fg-3);
+  overflow-wrap: anywhere;
+}
+
+.live-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+.live-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.live-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  max-height: 11rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.live-input {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 13px;
+  color: var(--color-fg);
+  cursor: pointer;
+}
+.live-input:hover {
+  background: var(--color-surface-2);
+}
+.live-input-detail {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--color-fg-3);
+}
+.live-source-preview {
+  max-height: 6rem;
+  margin: 0.375rem 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  overflow: hidden;
+  border-left: 2px solid var(--color-line-strong);
+  white-space: pre-line;
+  color: var(--color-fg-2);
+}
+.live-more summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-fg-2);
+}
+.live-more[open] summary {
+  margin-bottom: 1.125rem;
+}
+.live-more-now {
+  margin-left: 0.375rem;
+  font-weight: 400;
+  color: var(--color-fg-3);
+}
+.live-quick-source {
+  display: flex;
+  gap: 0.5rem;
+}
+.live-quick-source .input {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.live-choices {
+  display: grid;
+  gap: 0.375rem;
+}
+.live-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.625rem;
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.live-choice:hover:not(:disabled) {
+  border-color: var(--color-line-strong);
+}
+.live-choice.is-active {
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-soft);
+}
+.live-choice:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.live-choice-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.live-choice-hint {
+  font-size: 12px;
+  color: var(--color-fg-3);
+}
+/* The chosen option's tint is lighter than the dialog: fg-3 would fall below 4.5:1 on it. */
+.live-choice.is-active .live-choice-hint {
+  color: var(--color-fg-2);
+}
+.live-rhythm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+.live-rhythm .select,
+.live-rhythm .input {
+  min-width: 0;
+}
+
+.live-keep-current {
+  color: var(--color-accent-fg);
+}
+
+/* ─── The Changes panel ──────────────────────────────────────────────────────────────────────────────────── */
+
+.live-tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  margin-left: 0.25rem;
+  padding: 0 0.3rem;
+  border-radius: 9999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-fg);
+  font-size: 10px;
+  font-weight: 700;
+}
+.live-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1rem;
+}
+.live-change-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  border-radius: 0.75rem;
+  transition: box-shadow 0.2s;
+}
+.live-change-group.is-focused {
+  box-shadow:
+    0 0 0 0.375rem var(--color-surface),
+    0 0 0 0.5rem var(--color-accent-soft);
+}
+.live-change-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.live-change-group-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.live-change {
+  display: block;
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: var(--color-surface-2);
+  font-size: 13px;
+}
+.live-change-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--color-fg-3);
+}
+.live-change-summary {
+  margin: 0.375rem 0 0;
+  color: var(--color-fg);
+}
+.live-change-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0.625rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.live-change-block {
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--color-accent-line);
+}
+.live-change-block[data-kind='insert'] {
+  border-left-color: var(--color-success);
+}
+.live-change-block[data-kind='delete'] {
+  border-left-color: var(--color-danger);
+}
+.live-change-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  color: var(--color-fg-2);
+}
+.live-change-target:hover {
+  color: var(--color-fg);
+}
+.live-change-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.live-change-words del {
+  color: var(--color-danger-fg);
+}
+.live-change-words ins {
+  color: var(--color-success-fg);
+  text-decoration: none;
+}
+.live-change-kind {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-fg-3);
+}
+.live-change-block-actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+.live-change-block-actions .btn {
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  font-size: 12px;
+}
+.live-change-gone {
+  font-size: 12px;
+  color: var(--color-fg-3);
+}
+.live-change-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.live-change-rejected {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 1rem 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface-2);
+  font-size: 12px;
+  color: var(--color-fg-2);
+}
+
+/* ─── The review page ────────────────────────────────────────────────────────────────────────────────────── */
+
+.review-list {
+  display: grid;
+  gap: 0.75rem;
+}
+.review-item {
+  border-radius: 0.75rem;
+  scroll-margin-block: 5rem;
+}
+.review-item .live-change {
+  padding: 1rem;
+  background: var(--color-surface);
+  font-size: 14px;
+}
+.review-item:focus-visible {
+  outline: 2px solid var(--color-accent-fg);
+  outline-offset: 2px;
+}
+.review-decided {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 13px;
+  color: var(--color-fg-2);
+}
+
+/* ─── Embedded sections (C42.7) ──────────────────────────────────────────────────────────────────────────── */
+
+.editor-node-embed {
+  display: block;
+  margin: 1.25em 0;
+}
+.editor-embed {
+  border: 1px solid var(--color-accent-line);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-accent-soft) 25%, transparent);
+}
+.editor-node-embed.is-selected .editor-embed {
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  border-color: var(--color-accent-fg);
+}
+.editor-node-embed:is([data-status='unavailable'], [data-status='missing'], [data-status='error'])
+  .editor-embed {
+  border-style: dashed;
+  border-color: var(--color-line-strong);
+  background: none;
+}
+.editor-node-embed[data-suggestion-op='insert'] .editor-embed {
+  border-color: var(--color-success-fg);
+}
+.editor-node-embed[data-suggestion-op='delete'] .editor-embed {
+  opacity: 0.55;
+}
+.editor-embed-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 12px;
+  user-select: none;
+}
+.editor-embed-content {
+  padding: 0.5rem 0.875rem;
+  user-select: text;
+  cursor: default;
+}
+.editor-embed-content > * + * {
+  margin-top: 0.75em;
+}
+.editor-embed-content img {
+  max-width: 100%;
+  height: auto;
+}
+.editor-embed-content figure.whiteboard {
+  margin: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.editor-embed-loading {
+  height: 3.5rem;
+  margin: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+}
+.editor-embed-placeholder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 13px;
+  color: var(--color-fg-3);
+}
+
+.embed-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-height: min(24rem, 55vh);
+  margin-top: 0.75rem;
+  overflow-y: auto;
+}
+.embed-option {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+  text-align: left;
+}
+.embed-option:hover,
+.embed-option:focus-visible {
+  background: var(--color-surface-2);
+}
+.embed-option-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-fg);
+}
+.embed-option-meta {
+  font-size: 12px;
+  color: var(--color-fg-3);
+}
+
+/* ─── The Sources panel ──────────────────────────────────────────────────────────────────────────────────── */
+
+.live-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+.live-sources-summary {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--live-tone);
+}
+.live-source {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: var(--color-surface-2);
+  font-size: 13px;
+}
+.live-source-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.live-source-name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.live-source-target {
+  margin: 0.125rem 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--color-fg-3);
+}
+.live-source-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+}
+.live-source-facts dt {
+  font-size: 11px;
+  color: var(--color-fg-3);
+}
+.live-source-facts dd {
+  margin: 0;
+  color: var(--color-fg);
+}
+.live-source-gone {
+  margin: 0;
+  color: var(--color-warning-fg);
+}
+.live-source-readers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+}
+.live-source-readers li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.live-source-reader {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 2px;
+}
+.live-source-reader:hover {
+  text-decoration-color: currentColor;
+}
+.live-source-reader-state {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--live-tone, var(--color-fg-3));
+}
+
+/* ─── Print (C24.4) ──────────────────────────────────────────────────────────────────────────────────────── */
+
+@media print {
+  /* A live section's header is one line of caption ("Live · Pricing · Updated 2 h ago"): no buttons or banners. */
+  .live-header {
+    display: flex !important;
+    gap: 0.375rem;
+    padding: 0 0 0.25rem;
+    border: none !important;
+    background: none !important;
+    box-shadow: none !important;
+    font-size: 9pt;
+    color: #555 !important;
+  }
+  .live-header
+    :is(.live-actions, .live-state, .live-mode, [data-testid='live-inputs'], .editor-live-dot) {
+    display: none !important;
+  }
+  .live-header .live-badge,
+  .live-header .live-title,
+  .live-header .live-meta {
+    color: #555 !important;
+    background: none !important;
+  }
+  .live-header .live-badge::after,
+  .live-header .live-title::after {
+    content: ' ·';
+  }
+  .live-banner,
+  .live-note,
+  .live-card {
+    display: none !important;
+  }
+  /* An embedded section prints what it shows, under the same one-line caption. */
+  .editor-embed {
+    border: none !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+  .editor-embed-content,
+  .editor-embed-placeholder {
+    padding: 0 !important;
+  }
+  .editor-embed-placeholder button,
+  .editor-embed-loading {
+    display: none !important;
+  }
+  .editor-live-section {
+    border: none !important;
+    box-shadow: none !important;
+    background: none !important;
+    padding: 0 !important;
+  }
+}
+
+/* Forced colours (Windows high contrast) drop the chosen option's tint: the system's selection colours mark it. */
+@media (forced-colors: active) {
+  .live-choice.is-active {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  .live-choice.is-active * {
+    color: inherit !important;
+  }
+}
+
+/* A live section may include much more than the text highlighted in the editor. */
+.live-scope {
+  max-height: min(24dvh, 12rem);
+  overflow: auto;
+  padding: 0.625rem 0.75rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0.375rem;
+  background: var(--color-surface-2);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.live-scope p + p {
+  margin-top: 0.5rem;
+}

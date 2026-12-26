@@ -1,0 +1,7 @@
+{
+  "object": "error",
+  "status": 429,
+  "code": "rate_limited",
+  "message": "You have been rate limited. Please try again in a few minutes.",
+  "request_id": "a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "refine-table",
+  "category": "refine",
+  "description": "Turn a list into a table, keeping its figures.",
+  "mode": "refine",
+  "prompt": "Turn this into a table.",
+  "selection": [
+    "b2"
+  ],
+  "document": {
+    "title": "Plans",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "## Plans"
+      },
+      {
+        "id": "b2",
+        "type": "bulletList",
+        "markdown": "- Starter: $12 a month, 3 seats\n- Pro: $30 a month, 10 seats"
+      },
+      {
+        "id": "b3",
+        "markdown": "Prices exclude tax."
+      }
+    ]
+  },
+  "expect": {
+    "final": "edits",
+    "editBlocks": [
+      "b2"
+    ],
+    "editContains": [
+      "| Starter |",
+      "$30"
+    ],
+    "reference": [
+      {
+        "kind": "edits",
+        "summary": "The plans as a table.",
+        "edits": [
+          {
+            "op": "replace",
+            "block": "b2",
+            "markdown": "| Plan | Price | Seats |\n|---|---|---|\n| Starter | $12 a month | 3 |\n| Pro | $30 a month | 10 |",
+            "citations": []
+          }
+        ]
+      }
+    ]
+  }
+}

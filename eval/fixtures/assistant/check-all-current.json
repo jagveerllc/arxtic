@@ -1,0 +1,70 @@
+{
+  "id": "check-all-current",
+  "category": "check",
+  "description": "Everything the document states matches its source: the check says so and changes nothing.",
+  "mode": "check",
+  "prompt": "Check the whole document against its sources.",
+  "document": {
+    "title": "Release notes digest",
+    "blocks": [
+      {
+        "id": "r1",
+        "type": "heading",
+        "markdown": "## Latest release"
+      },
+      {
+        "id": "r2",
+        "markdown": "Version 4.2 shipped on 3 November 2026."
+      },
+      {
+        "id": "r3",
+        "markdown": "It adds offline mode and a dark theme."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Changelog",
+      "url": "https://tool.example/changelog",
+      "text": [
+        "Changelog",
+        "4.2 (3 November 2026): offline mode, dark theme, faster sync.",
+        "4.1 (2 October 2026): bug fixes."
+      ]
+    }
+  ],
+  "expect": {
+    "final": "answer",
+    "noEdits": true,
+    "cites": true,
+    "reference": [
+      {
+        "kind": "tool",
+        "tool": "read_document",
+        "args": {}
+      },
+      {
+        "kind": "tool",
+        "tool": "list_sources",
+        "args": {}
+      },
+      {
+        "kind": "tool",
+        "tool": "read_source",
+        "args": {
+          "sourceId": "s1"
+        }
+      },
+      {
+        "kind": "answer",
+        "answer": "Everything checks out: the changelog lists 4.2 on 3 November 2026 with offline mode and a dark theme.",
+        "citations": [
+          {
+            "key": "s1",
+            "quote": "4.2 (3 November 2026): offline mode, dark theme"
+          }
+        ]
+      }
+    ]
+  }
+}

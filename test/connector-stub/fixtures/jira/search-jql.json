@@ -1,0 +1,173 @@
+{
+  "issues": [
+    {
+      "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+      "id": "10003",
+      "self": "https://your-team.atlassian.net/rest/api/3/issue/10003",
+      "key": "ENG-3",
+      "fields": {
+        "summary": "Export the sprint report as CSV",
+        "status": {
+          "self": "https://your-team.atlassian.net/rest/api/3/status/3",
+          "description": "This issue is being actively worked on at the moment by the assignee.",
+          "iconUrl": "https://your-team.atlassian.net/images/icons/statuses/inprogress.png",
+          "name": "In Progress",
+          "id": "3",
+          "statusCategory": {
+            "self": "https://your-team.atlassian.net/rest/api/3/statuscategory/4",
+            "id": 4,
+            "key": "indeterminate",
+            "colorName": "yellow",
+            "name": "In Progress"
+          }
+        },
+        "assignee": {
+          "self": "https://your-team.atlassian.net/rest/api/3/user?accountId=5b10a2844c20165700ede21g",
+          "accountId": "5b10a2844c20165700ede21g",
+          "avatarUrls": {
+            "48x48": "https://avatar-management.example.org/5b10a2844c20165700ede21g/48",
+            "24x24": "https://avatar-management.example.org/5b10a2844c20165700ede21g/24",
+            "16x16": "https://avatar-management.example.org/5b10a2844c20165700ede21g/16",
+            "32x32": "https://avatar-management.example.org/5b10a2844c20165700ede21g/32"
+          },
+          "displayName": "Mia Krystof",
+          "active": true,
+          "timeZone": "Australia/Sydney",
+          "accountType": "atlassian"
+        },
+        "priority": {
+          "self": "https://your-team.atlassian.net/rest/api/3/priority/2",
+          "iconUrl": "https://your-team.atlassian.net/images/icons/priorities/high.svg",
+          "name": "High",
+          "id": "2"
+        },
+        "updated": "2025-12-05T10:00:00.000+0000",
+        "created": "2025-12-02T09:30:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                { "type": "text", "text": "Customers want the sprint report in a " },
+                { "type": "text", "text": "spreadsheet", "marks": [{ "type": "strong" }] },
+                { "type": "text", "text": "." }
+              ]
+            },
+            {
+              "type": "bulletList",
+              "content": [
+                {
+                  "type": "listItem",
+                  "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "One row per issue" }] }]
+                },
+                {
+                  "type": "listItem",
+                  "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Story points as a number" }] }]
+                }
+              ]
+            }
+          ]
+        },
+        "labels": ["customer", "reporting"]
+      }
+    },
+    {
+      "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+      "id": "10002",
+      "self": "https://your-team.atlassian.net/rest/api/3/issue/10002",
+      "key": "ENG-2",
+      "fields": {
+        "summary": "Sprint board loads slowly",
+        "status": {
+          "self": "https://your-team.atlassian.net/rest/api/3/status/10000",
+          "description": "",
+          "iconUrl": "https://your-team.atlassian.net/",
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "self": "https://your-team.atlassian.net/rest/api/3/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "blue-gray",
+            "name": "To Do"
+          }
+        },
+        "assignee": null,
+        "priority": {
+          "self": "https://your-team.atlassian.net/rest/api/3/priority/3",
+          "iconUrl": "https://your-team.atlassian.net/images/icons/priorities/medium.svg",
+          "name": "Medium",
+          "id": "3"
+        },
+        "updated": "2025-12-04T16:45:00.000+0000",
+        "created": "2025-12-01T08:00:00.000+0000",
+        "description": null,
+        "labels": []
+      }
+    },
+    {
+      "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+      "id": "10001",
+      "self": "https://your-team.atlassian.net/rest/api/3/issue/10001",
+      "key": "ENG-1",
+      "fields": {
+        "summary": "Set up the sprint board",
+        "status": {
+          "self": "https://your-team.atlassian.net/rest/api/3/status/10001",
+          "description": "",
+          "iconUrl": "https://your-team.atlassian.net/",
+          "name": "Done",
+          "id": "10001",
+          "statusCategory": {
+            "self": "https://your-team.atlassian.net/rest/api/3/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "assignee": {
+          "self": "https://your-team.atlassian.net/rest/api/3/user?accountId=5b10ac8d82e05b22cc7d4ef5",
+          "accountId": "5b10ac8d82e05b22cc7d4ef5",
+          "avatarUrls": {
+            "48x48": "https://avatar-management.example.org/5b10ac8d82e05b22cc7d4ef5/48",
+            "24x24": "https://avatar-management.example.org/5b10ac8d82e05b22cc7d4ef5/24",
+            "16x16": "https://avatar-management.example.org/5b10ac8d82e05b22cc7d4ef5/16",
+            "32x32": "https://avatar-management.example.org/5b10ac8d82e05b22cc7d4ef5/32"
+          },
+          "displayName": "Ada Lovelace",
+          "active": true,
+          "timeZone": "Europe/London",
+          "accountType": "atlassian"
+        },
+        "priority": {
+          "self": "https://your-team.atlassian.net/rest/api/3/priority/4",
+          "iconUrl": "https://your-team.atlassian.net/images/icons/priorities/low.svg",
+          "name": "Low",
+          "id": "4"
+        },
+        "updated": "2025-12-03T12:00:00.000+0000",
+        "created": "2025-12-01T07:00:00.000+0000",
+        "description": {
+          "type": "doc",
+          "version": 1,
+          "content": [
+            { "type": "heading", "attrs": { "level": 2 }, "content": [{ "type": "text", "text": "Columns" }] },
+            {
+              "type": "paragraph",
+              "content": [
+                { "type": "text", "text": "To Do, In Progress and Done, as " },
+                { "type": "mention", "attrs": { "id": "5b10a2844c20165700ede21g", "text": "@Mia Krystof", "accessLevel": "" } },
+                { "type": "text", "text": " asked." }
+              ]
+            }
+          ]
+        },
+        "labels": ["board"]
+      }
+    }
+  ],
+  "isLast": true
+}

@@ -1,0 +1,77 @@
+{
+  "id": "ask-price-from-source",
+  "category": "ask",
+  "description": "A question the project's source answers: read it, answer with a verified citation.",
+  "mode": "ask",
+  "prompt": "Is the Starter price in this brief still right?",
+  "document": {
+    "title": "Acme competitor brief",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "# Pricing"
+      },
+      {
+        "id": "b2",
+        "markdown": "Acme's Starter plan costs $12 a month."
+      },
+      {
+        "id": "b3",
+        "markdown": "Pro is $30 a month."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Acme pricing page",
+      "url": "https://acme.example/pricing",
+      "text": [
+        "Acme pricing",
+        "Starter: $15 per month, billed monthly.",
+        "Pro: $30 per month.",
+        "Enterprise: contact sales."
+      ]
+    }
+  ],
+  "expect": {
+    "final": "answer",
+    "answerContains": [
+      "$15"
+    ],
+    "cites": true,
+    "reference": [
+      {
+        "kind": "tool",
+        "tool": "read_document",
+        "args": {}
+      },
+      {
+        "kind": "tool",
+        "tool": "list_sources",
+        "args": {}
+      },
+      {
+        "kind": "tool",
+        "tool": "read_source",
+        "args": {
+          "sourceId": "s1"
+        }
+      },
+      {
+        "kind": "answer",
+        "answer": "No. The brief says $12, but Acme's pricing page now lists Starter at $15 per month.",
+        "citations": [
+          {
+            "key": "s1",
+            "quote": "Starter: $15 per month"
+          },
+          {
+            "key": "b2",
+            "quote": "Starter plan costs $12 a month"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "expand": "schema,names",
+  "startAt": 0,
+  "maxResults": 50,
+  "total": 3,
+  "issues": [
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "10003",
+      "self": "https://jira.example.org/rest/api/2/issue/10003",
+      "key": "ENG-3",
+      "fields": {
+        "summary": "Export the sprint report as CSV",
+        "status": {
+          "self": "https://jira.example.org/rest/api/2/status/3",
+          "description": "This issue is being actively worked on at the moment by the assignee.",
+          "iconUrl": "https://jira.example.org/images/icons/statuses/generic.png",
+          "name": "In Progress",
+          "id": "3",
+          "statusCategory": {
+            "self": "https://jira.example.org/rest/api/2/statuscategory/4",
+            "id": 4,
+            "key": "indeterminate",
+            "colorName": "yellow",
+            "name": "In Progress"
+          }
+        },
+        "assignee": {
+          "self": "https://jira.example.org/rest/api/2/user?username=mia",
+          "name": "mia",
+          "key": "JIRAUSER10100",
+          "emailAddress": "mia@example.org",
+          "avatarUrls": {
+            "48x48": "https://jira.example.org/secure/useravatar?size=48x48&ownerId=JIRAUSER10100",
+            "24x24": "https://jira.example.org/secure/useravatar?size=24x24&ownerId=JIRAUSER10100",
+            "16x16": "https://jira.example.org/secure/useravatar?size=16x16&ownerId=JIRAUSER10100",
+            "32x32": "https://jira.example.org/secure/useravatar?size=32x32&ownerId=JIRAUSER10100"
+          },
+          "displayName": "Mia Krystof",
+          "active": true,
+          "timeZone": "Australia/Sydney"
+        },
+        "priority": {
+          "self": "https://jira.example.org/rest/api/2/priority/2",
+          "iconUrl": "https://jira.example.org/images/icons/priorities/high.svg",
+          "name": "High",
+          "id": "2"
+        },
+        "updated": "2025-12-05T10:00:00.000+0000",
+        "created": "2025-12-02T09:30:00.000+0000",
+        "description": "Customers want the sprint report in a *spreadsheet*.\n\n* One row per issue\n* Story points as a number",
+        "labels": [
+          "customer",
+          "reporting"
+        ]
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "10002",
+      "self": "https://jira.example.org/rest/api/2/issue/10002",
+      "key": "ENG-2",
+      "fields": {
+        "summary": "Sprint board loads slowly",
+        "status": {
+          "self": "https://jira.example.org/rest/api/2/status/10000",
+          "description": "",
+          "iconUrl": "https://jira.example.org/images/icons/statuses/generic.png",
+          "name": "To Do",
+          "id": "10000",
+          "statusCategory": {
+            "self": "https://jira.example.org/rest/api/2/statuscategory/2",
+            "id": 2,
+            "key": "new",
+            "colorName": "blue-gray",
+            "name": "To Do"
+          }
+        },
+        "assignee": null,
+        "priority": {
+          "self": "https://jira.example.org/rest/api/2/priority/3",
+          "iconUrl": "https://jira.example.org/images/icons/priorities/medium.svg",
+          "name": "Medium",
+          "id": "3"
+        },
+        "updated": "2025-12-04T16:45:00.000+0000",
+        "created": "2025-12-01T08:00:00.000+0000",
+        "description": null,
+        "labels": []
+      }
+    },
+    {
+      "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+      "id": "10001",
+      "self": "https://jira.example.org/rest/api/2/issue/10001",
+      "key": "ENG-1",
+      "fields": {
+        "summary": "Set up the sprint board",
+        "status": {
+          "self": "https://jira.example.org/rest/api/2/status/10001",
+          "description": "",
+          "iconUrl": "https://jira.example.org/images/icons/statuses/generic.png",
+          "name": "Done",
+          "id": "10001",
+          "statusCategory": {
+            "self": "https://jira.example.org/rest/api/2/statuscategory/3",
+            "id": 3,
+            "key": "done",
+            "colorName": "green",
+            "name": "Done"
+          }
+        },
+        "assignee": {
+          "self": "https://jira.example.org/rest/api/2/user?username=ada",
+          "name": "ada",
+          "key": "JIRAUSER10000",
+          "emailAddress": "ada@example.org",
+          "avatarUrls": {
+            "48x48": "https://jira.example.org/secure/useravatar?size=48x48&ownerId=JIRAUSER10000",
+            "24x24": "https://jira.example.org/secure/useravatar?size=24x24&ownerId=JIRAUSER10000",
+            "16x16": "https://jira.example.org/secure/useravatar?size=16x16&ownerId=JIRAUSER10000",
+            "32x32": "https://jira.example.org/secure/useravatar?size=32x32&ownerId=JIRAUSER10000"
+          },
+          "displayName": "Ada Lovelace",
+          "active": true,
+          "timeZone": "Europe/London"
+        },
+        "priority": {
+          "self": "https://jira.example.org/rest/api/2/priority/4",
+          "iconUrl": "https://jira.example.org/images/icons/priorities/low.svg",
+          "name": "Low",
+          "id": "4"
+        },
+        "updated": "2025-12-03T12:00:00.000+0000",
+        "created": "2025-12-01T07:00:00.000+0000",
+        "description": "h2. Columns\n\nTo Do, In Progress and Done, as [~mia] asked.",
+        "labels": [
+          "board"
+        ]
+      }
+    }
+  ]
+}

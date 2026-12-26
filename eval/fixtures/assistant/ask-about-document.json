@@ -1,0 +1,58 @@
+{
+  "id": "ask-about-document",
+  "category": "ask",
+  "description": "A question about the document itself: cite its blocks by ID.",
+  "mode": "ask",
+  "prompt": "What are the main risks this plan names?",
+  "document": {
+    "title": "Launch plan",
+    "blocks": [
+      {
+        "id": "h1",
+        "type": "heading",
+        "markdown": "# Launch plan"
+      },
+      {
+        "id": "p1",
+        "markdown": "We launch the mobile app in the spring."
+      },
+      {
+        "id": "h2",
+        "type": "heading",
+        "markdown": "## Risks"
+      },
+      {
+        "id": "p2",
+        "markdown": "- The payment provider may not approve us in time.\n- Two of five engineers are on leave in March."
+      }
+    ]
+  },
+  "expect": {
+    "final": "answer",
+    "answerContains": [
+      "payment provider"
+    ],
+    "cites": true,
+    "reference": [
+      {
+        "kind": "tool",
+        "tool": "read_document",
+        "args": {}
+      },
+      {
+        "kind": "answer",
+        "answer": "Two: approval by the payment provider may come late, and two of five engineers are on leave in March.",
+        "citations": [
+          {
+            "key": "p2",
+            "quote": "The payment provider may not approve us in time"
+          },
+          {
+            "key": "p2",
+            "quote": "Two of five engineers are on leave in March"
+          }
+        ]
+      }
+    ]
+  }
+}

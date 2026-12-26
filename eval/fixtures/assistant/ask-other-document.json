@@ -1,0 +1,73 @@
+{
+  "id": "ask-other-document",
+  "category": "ask",
+  "description": "The answer is in another document: search, read it by its key, cite it as d1.",
+  "mode": "ask",
+  "prompt": "What did the roadmap notes say about the Enterprise launch?",
+  "document": {
+    "title": "Acme competitor brief",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "markdown": "# Pricing"
+      },
+      {
+        "id": "b2",
+        "markdown": "Acme's Starter plan costs $12 a month."
+      },
+      {
+        "id": "b3",
+        "markdown": "Pro is $30 a month."
+      }
+    ]
+  },
+  "otherDocuments": [
+    {
+      "title": "Roadmap notes",
+      "blocks": [
+        {
+          "id": "r1",
+          "markdown": "Enterprise launches on 4 March, after the security review."
+        },
+        {
+          "id": "r2",
+          "markdown": "Mobile follows in the summer."
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "final": "answer",
+    "answerContains": [
+      "4 March"
+    ],
+    "cites": true,
+    "reference": [
+      {
+        "kind": "tool",
+        "tool": "search",
+        "args": {
+          "query": "Enterprise launch"
+        }
+      },
+      {
+        "kind": "tool",
+        "tool": "read_document",
+        "args": {
+          "documentId": "d1"
+        }
+      },
+      {
+        "kind": "answer",
+        "answer": "The roadmap notes say Enterprise launches on 4 March, after the security review.",
+        "citations": [
+          {
+            "key": "d1",
+            "quote": "Enterprise launches on 4 March, after the security review"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "key": "runbook",
+  "name": "Runbook",
+  "description": "The commands to run and whom to call, kept current from the repository, beside your own steps for when it breaks.",
+  "brief": "A runbook for whoever is on call, read under pressure: what to run, in which order, and whom to call. Exact commands, short sentences.",
+  "markdown": "For whoever is on call. The commands and owners keep themselves current from the repository.\n\n<!-- live:trouble -->\n## When it breaks\n\nWrite what to check first, when to roll back and when to wake someone. Arxtic never changes this section; it tells you when the commands or the owners change.\n<!-- /live -->\n\n<!-- live:commands -->\n## Commands\n\n_Arxtic fills this in._\n<!-- /live -->\n\n<!-- live:owners -->\n## Owners\n\n_Arxtic fills this in._\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "trouble",
+      "title": "When it breaks",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [{ "section": "commands" }, { "section": "owners" }]
+    },
+    {
+      "ref": "commands",
+      "title": "Commands",
+      "instruction": "A table with the columns Task and Command: one row per task an operator does (deploy, roll back, restart, read the logs, restore), with the exact command as inline code. Use only commands the source gives, and say in the task when one touches production.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "guide", "label": "Operations guide in the repository", "name": "Operations guide", "connector": "GitHub", "fields": ["owner", "repo", "path"], "checkInterval": "Daily", "hint": "The file or folder that says how to run and deploy it, such as docs/deploy.md." }
+      ]
+    },
+    {
+      "ref": "owners",
+      "title": "Owners",
+      "instruction": "A table with the columns Part and Owner: one row per part of the code, in plain words with its path, and the teams or people who own it as the file names them.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "slot": "codeowners", "label": "Code owners in the repository", "name": "Code owners", "connector": "GitHub", "fields": ["owner", "repo"], "config": { "mode": "repo", "paths": ["CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS"] }, "checkInterval": "Daily", "optional": true, "sameAs": "guide", "hint": "Reads the CODEOWNERS file, wherever the repository keeps it." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "key": "sample:vendor-register",
+  "name": "Sample: vendor register entry",
+  "description": "",
+  "brief": "The register's entry for Acme Mail, for legal and security reviewers: what its terms and policies say today, what changed and when, and what we decided. Exact and neutral; keep the vendor's own words for obligations, dates and amounts.",
+  "markdown": "This is a sample: the entry for Acme Mail, which sends a company's email. Its three sources are notes that stand in for the vendor's own pages. The vendor has since added a subprocessor in another country, so Arxtic suggests edits in a moment.\n\n<!-- live:decision -->\n## Our decision\n\n- **Approved** for customer email. Not for health or payment data.\n- **Owner:** Operations.\n- **Why:** all data stays in the European Union, and we can leave with 60 days' notice.\n- **Next review:** in October, before the contract renews.\n<!-- /live -->\n\n<!-- live:terms -->\n## Terms\n\n| Topic | What the terms say |\n|---|---|\n| Renewal and notice | Renews each year unless either side gives notice 60 days before |\n| Price changes | At renewal, announced 90 days before |\n| Liability | Limited to the fees paid in the 12 months before the claim |\n| Our data at the end | Can be exported for 30 days, then it is deleted |\n| Governing law | Ireland |\n<!-- /live -->\n\n<!-- live:subprocessors -->\n## Subprocessors\n\n| Name | What it does | Where |\n|---|---|---|\n| Nimbus Cloud | Hosting | Ireland |\n| Postline | Delivery of email | Germany |\n<!-- /live -->\n\n<!-- live:privacy -->\n## Personal data\n\n- **What:** names, email addresses and message content to deliver email, and log data to keep the service secure.\n- **How long:** message content for 30 days, log data for 12 months.\n- **Where:** Ireland.\n- **Contact:** privacy@acmemail.example\n<!-- /live -->\n\n<!-- live:record -->\n## Record of changes\n\n- **October 1:** Terms: the notice before renewal is now 60 days.\n- **October 1:** Privacy policy: log data is now kept for 12 months.\n<!-- /live -->\n",
+  "sections": [
+    {
+      "ref": "decision",
+      "title": "Our decision",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "section": "terms" },
+        { "section": "subprocessors" },
+        { "section": "privacy" }
+      ]
+    },
+    {
+      "ref": "terms",
+      "title": "Terms",
+      "instruction": "A table with the columns Topic and What the terms say. One row each for renewal and notice, price changes, liability, what happens to our data when the contract ends, and governing law. Leave out a topic the terms don't cover.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "termsPage",
+          "label": "Acme Mail terms",
+          "name": "Acme Mail terms",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Acme Mail terms of service. Last updated: October 1.\n\nThe contract renews each year unless either side gives notice 60 days before the renewal date. Acme Mail may change prices at renewal and says so 90 days before. Liability is limited to the fees paid in the 12 months before the claim. When the contract ends, customer data can be exported for 30 days and is then deleted. The laws of Ireland apply."
+        }
+      ]
+    },
+    {
+      "ref": "subprocessors",
+      "title": "Subprocessors",
+      "instruction": "A table with the columns Name, What it does and Where, one row per subprocessor, in the order the page lists them.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "subprocessorsPage",
+          "label": "Acme Mail subprocessors",
+          "name": "Acme Mail subprocessors",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Acme Mail subprocessors. Last updated: December 12.\n\nNimbus Cloud: hosting, Ireland.\n\nPostline: delivery of email, Germany.\n\nLumen Insights: usage statistics, United States. Added on December 12."
+        }
+      ]
+    },
+    {
+      "ref": "privacy",
+      "title": "Personal data",
+      "instruction": "Bullet points on what personal data the vendor collects, what for, how long it keeps it, where it goes and whom to contact, with the periods and places the policy gives.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "privacyPage",
+          "label": "Acme Mail privacy policy",
+          "name": "Acme Mail privacy policy",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Acme Mail privacy policy. Last updated: October 1.\n\nWe process names, email addresses and message content to deliver email, and log data to keep the service secure. Message content is kept for 30 days and log data for 12 months. Data is stored in Ireland. Write to privacy@acmemail.example about your rights."
+        }
+      ]
+    },
+    {
+      "ref": "record",
+      "title": "Record of changes",
+      "instruction": "A bulleted list, newest first, with one line for each change of a page: the date the page gives as its last update, the page, and what it says now that it didn't say before. Add a line only for a change in what the page means, and never edit or remove a line that is there. Leave the date out when the page gives none. While nothing has changed yet, one line per page with its date.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "termsPage",
+          "label": "Acme Mail terms",
+          "name": "Acme Mail terms",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Acme Mail terms of service. Last updated: October 1.\n\nThe contract renews each year unless either side gives notice 60 days before the renewal date. Acme Mail may change prices at renewal and says so 90 days before. Liability is limited to the fees paid in the 12 months before the claim. When the contract ends, customer data can be exported for 30 days and is then deleted. The laws of Ireland apply."
+        },
+        {
+          "slot": "subprocessorsPage",
+          "label": "Acme Mail subprocessors",
+          "name": "Acme Mail subprocessors",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Acme Mail subprocessors. Last updated: December 12.\n\nNimbus Cloud: hosting, Ireland.\n\nPostline: delivery of email, Germany.\n\nLumen Insights: usage statistics, United States. Added on December 12."
+        },
+        {
+          "slot": "privacyPage",
+          "label": "Acme Mail privacy policy",
+          "name": "Acme Mail privacy policy",
+          "connector": "Manual",
+          "fields": [],
+          "config": "Acme Mail privacy policy. Last updated: October 1.\n\nWe process names, email addresses and message content to deliver email, and log data to keep the service secure. Message content is kept for 30 days and log data for 12 months. Data is stored in Ireland. Write to privacy@acmemail.example about your rights."
+        }
+      ]
+    }
+  ]
+}

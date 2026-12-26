@@ -1,0 +1,49 @@
+{
+  "key": "sample:investor-update",
+  "name": "Sample: investor update",
+  "description": "",
+  "brief": "Harbor's monthly update for its investors and board: the numbers, what they say and what we need. Honest, brief and specific; bad news is said as plainly as good news.",
+  "markdown": "This is a sample: the monthly update of a help desk company called Harbor. Its source is a note that stands in for the company's spreadsheet. November's figures have come in since this was written, so Arxtic suggests edits in a moment.\n\n<!-- live:highlights -->\n## Highlights\n\n- Two customers with more than 50 agents signed, our largest so far.\n- The phone channel slipped by a month. It now ships in December.\n<!-- /live -->\n\n<!-- live:figures -->\n## Figures\n\n| Metric | October | September |\n|---|---|---|\n| Monthly recurring revenue | $84,200 | $79,600 |\n| Paying customers | 412 | 396 |\n| Customers lost | 9 | 7 |\n| Cash in the bank | $1.92M | $2.01M |\n| Months of runway | 20 | 21 |\n<!-- /live -->\n\n<!-- live:reading -->\n## What they say\n\nMonthly recurring revenue grew from $79,600 to $84,200, and paying customers from 396 to 412. We lost 9 customers, after 7 in September. Cash went from $2.01M to $1.92M, which leaves 20 months of runway.\n<!-- /live -->\n\n## Asks\n\n- Introductions to heads of support at online shops with 20 to 100 agents.\n- A reference call for a senior sales hire.\n",
+  "sections": [
+    {
+      "ref": "highlights",
+      "title": "Highlights",
+      "instruction": "",
+      "mode": "Watch",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "section": "figures" }
+      ]
+    },
+    {
+      "ref": "figures",
+      "title": "Figures",
+      "instruction": "A table with the column Metric and a column for each of the two latest months, named after the month, the latest one first: one row per metric, in the source's order. Take every figure exactly as the source gives it and compute none.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        {
+          "slot": "figures",
+          "label": "Harbor's figures",
+          "name": "Harbor's figures",
+          "connector": "Manual",
+          "fields": [],
+          "config": "| Metric | September | October | November |\n| --- | --- | --- | --- |\n| Monthly recurring revenue | $79,600 | $84,200 | $91,300 |\n| Paying customers | 396 | 412 | 437 |\n| Customers lost | 7 | 9 | 5 |\n| Cash in the bank | $2.01M | $1.92M | $1.85M |\n| Months of runway | 21 | 20 | 20 |"
+        }
+      ]
+    },
+    {
+      "ref": "reading",
+      "title": "What they say",
+      "instruction": "Two to four sentences on what moved since the month before and what stayed flat, the most important first. Use only figures that the section above gives, and give no reasons it doesn't.",
+      "mode": "KeepCurrent",
+      "changes": "AskFirst",
+      "rhythm": { "kind": "OnChange" },
+      "inputs": [
+        { "section": "figures" }
+      ]
+    }
+  ]
+}

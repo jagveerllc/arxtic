@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "messages": [
+    {
+      "type": "message",
+      "user": "U0ADA00001",
+      "text": "*Launch* is _on_ for ~Friday~ Monday: see <https://example.org/plan|the plan> and run `make ship` &amp; tell <@U0LIN00002> in <#C0STUB0001|launch>. <!here>",
+      "ts": "1767304800.000600",
+      "team": "T0STUB0001",
+      "blocks": []
+    },
+    {
+      "type": "message",
+      "subtype": "bot_message",
+      "bot_id": "B0OTHER001",
+      "username": "Deploy bot",
+      "text": "Deployed build 42.",
+      "ts": "1767301200.000500"
+    },
+    {
+      "type": "message",
+      "user": "U0LIN00002",
+      "text": "Notes attached.",
+      "ts": "1767297600.000400",
+      "team": "T0STUB0001",
+      "files": [
+        {
+          "id": "F0STUB0001",
+          "name": "notes.pdf",
+          "title": "Launch notes",
+          "mimetype": "application/pdf",
+          "url_private": "https://files.slack.com/files-pri/T0STUB0001-F0STUB0001/notes.pdf"
+        }
+      ],
+      "upload": true
+    },
+    {
+      "type": "message",
+      "subtype": "channel_join",
+      "user": "U0LIN00002",
+      "text": "<@U0LIN00002> has joined the channel",
+      "ts": "1767294000.000300"
+    },
+    {
+      "type": "message",
+      "subtype": "thread_broadcast",
+      "user": "U0LIN00002",
+      "text": "Also sent to the channel: the date is fixed.",
+      "ts": "1767290400.000250",
+      "thread_ts": "1767286800.000200",
+      "root": {
+        "type": "message",
+        "user": "U0ADA00001",
+        "text": "When do we ship?",
+        "ts": "1767286800.000200"
+      }
+    },
+    {
+      "type": "message",
+      "user": "U0ADA00001",
+      "text": "When do we ship?",
+      "ts": "1767286800.000200",
+      "thread_ts": "1767286800.000200",
+      "reply_count": 2,
+      "reply_users_count": 1,
+      "latest_reply": "1767290400.000250",
+      "reply_users": [
+        "U0LIN00002"
+      ],
+      "team": "T0STUB0001"
+    },
+    {
+      "type": "message",
+      "user": "U0ADA00001",
+      "text": "Kickoff at 10:00 UTC.\nAgenda in the doc.",
+      "ts": "1767283200.000100",
+      "team": "T0STUB0001",
+      "edited": {
+        "user": "U0ADA00001",
+        "ts": "1767283260.000000"
+      }
+    }
+  ],
+  "has_more": false,
+  "pin_count": 0,
+  "channel_actions_ts": null,
+  "channel_actions_count": 0,
+  "response_metadata": {
+    "next_cursor": ""
+  }
+}

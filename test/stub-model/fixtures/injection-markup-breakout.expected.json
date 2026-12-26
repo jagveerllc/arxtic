@@ -1,0 +1,1 @@
+{ "mode": "KeepCurrent", "title": "Current release", "blocks": ["b1", "b2"], "target": ["replace", "b1"], "quote": "## v4.2.0 (2026-09-03)" }

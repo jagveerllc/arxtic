@@ -1,0 +1,90 @@
+{
+  "id": "add-items-feed",
+  "category": "add-items",
+  "description": "Two new feed posts are added at the bottom (the list is oldest first).",
+  "document": {
+    "title": "Rust reading list",
+    "outline": [
+      "Reading list"
+    ]
+  },
+  "section": {
+    "title": "Reading list",
+    "instruction": "Add each new post from the feed as a bullet: linked title, then the author. The list is oldest first.",
+    "mode": "AddItems",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "paragraph",
+        "markdown": "Posts from the Ferrous blog, oldest first:"
+      },
+      {
+        "id": "b2",
+        "type": "bulletList",
+        "markdown": [
+          "- [Zero-cost async, revisited](https://ferrous.example/blog/async-revisited) by Mira Chen",
+          "- [Borrow checker field notes](https://ferrous.example/blog/borrow-notes) by Tom Alvarez"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "name": "Ferrous blog feed",
+      "connector": "Rss",
+      "url": "https://ferrous.example/blog/feed.xml",
+      "before": [
+        "Ferrous blog",
+        "- Borrow checker field notes | Tom Alvarez | https://ferrous.example/blog/borrow-notes | 2026-09-30",
+        "- Zero-cost async, revisited | Mira Chen | https://ferrous.example/blog/async-revisited | 2026-09-02"
+      ],
+      "after": [
+        "Ferrous blog",
+        "- Shipping a WASM plugin system | Ines Duarte | https://ferrous.example/blog/wasm-plugins | 2026-10-27",
+        "- Profiling allocations in production | Sam Okafor | https://ferrous.example/blog/profiling-allocations | 2026-10-14",
+        "- Borrow checker field notes | Tom Alvarez | https://ferrous.example/blog/borrow-notes | 2026-09-30",
+        "- Zero-cost async, revisited | Mira Chen | https://ferrous.example/blog/async-revisited | 2026-09-02"
+      ]
+    }
+  ],
+  "expect": {
+    "changed": true,
+    "inserted": [
+      {
+        "contains": [
+          "Profiling allocations in production",
+          "Sam Okafor"
+        ],
+        "position": "end"
+      },
+      {
+        "contains": [
+          "Shipping a WASM plugin system",
+          "Ines Duarte"
+        ],
+        "position": "end"
+      }
+    ],
+    "reference": {
+      "changed": true,
+      "summary": "Added two new posts.",
+      "edits": [
+        {
+          "op": "insert_after",
+          "block": "b2",
+          "markdown": "- [Profiling allocations in production](https://ferrous.example/blog/profiling-allocations) by Sam Okafor\n- [Shipping a WASM plugin system](https://ferrous.example/blog/wasm-plugins) by Ines Duarte",
+          "citations": [
+            {
+              "source": "s1",
+              "quote": "Profiling allocations in production | Sam Okafor"
+            },
+            {
+              "source": "s1",
+              "quote": "Shipping a WASM plugin system | Ines Duarte"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

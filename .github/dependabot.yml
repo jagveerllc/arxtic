@@ -1,0 +1,17 @@
+# Images and NuGet libraries come with the shared packages' updates (CONTRIBUTING.md, "CI and releases").
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directories: [/spa/arxtic, /collab, /packages/doc-core, /test/e2e]
+    schedule:
+      interval: weekly
+    ignore:
+      # Major upgrades are done by hand (they need code changes and review).
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      angular:
+        patterns: ["@angular/*", "@angular-devkit/*", "angular-eslint"]
+      npm-minor:
+        update-types: [minor, patch]
