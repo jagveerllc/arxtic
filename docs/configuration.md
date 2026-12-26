@@ -320,7 +320,7 @@ URL; the URL is visible to every workspace member, Viewers included.
 | `Sources:MinCheckInterval` | `Every15Minutes` | Shortest interval sources may use: `Every15Minutes`, `Hourly`, `Every6Hours`, `Daily` or `Weekly`. A workspace's `min_check_interval` limit ([workspaces.md](workspaces.md#arxtics-keys)) can raise it. Setting a shorter interval is refused (422 `check-interval-too-short`); sources that already have one are checked at the floor |
 | `Sources:SnapshotRetentionDays` | `90` | Snapshots older than this are pruned, always keeping each source's latest 20 and its latest successful one. Citations copy what they quote, so pruning never breaks them. 1 or more |
 | `Sources:SnapshotMaxPerSource` | `200` | Most snapshots kept per source, however recent, with the same exceptions. 20 to 100,000 |
-| `Sources:WebPage:UserAgent` | `Mozilla/5.0 (compatible; Arxtic; +https://github.com/jzingh98/arxtic)` | The `User-Agent` web page requests send. One line |
+| `Sources:WebPage:UserAgent` | `Mozilla/5.0 (compatible; Arxtic; +https://github.com/jagveerllc/arxtic)` | The `User-Agent` web page requests send. One line |
 | `Sources:WebPage:MaxBytes` | `2097152` (2 MiB) | Largest page body read (after decompression); a larger page fails its check. 64 KiB to 32 MiB |
 | `Sources:WebPage:MaxDepth` | `512` | Deepest element nesting read; a deeper page fails its check. 32 to 2048 |
 | `Sources:WebPage:MaxElements` | `100000` | Most elements read; a page with more fails its check. 1,000 to 1,000,000 |

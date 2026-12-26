@@ -7,10 +7,10 @@ type: application
 version: 0.1.0
 appVersion: "0.1.0"
 kubeVersion: ">=1.27.0-0"
-home: https://github.com/jzingh98/arxtic
-icon: https://raw.githubusercontent.com/jzingh98/arxtic/main/spa/arxtic/public/favicon.svg
+home: https://github.com/jagveerllc/arxtic
+icon: https://raw.githubusercontent.com/jagveerllc/arxtic/main/spa/arxtic/public/favicon.svg
 sources:
-  - https://github.com/jzingh98/arxtic
+  - https://github.com/jagveerllc/arxtic
 keywords:
   - arxtic
   - documents
@@ -18,12 +18,12 @@ keywords:
   - documentation
   - ai
 maintainers:
-  - name: jzingh98
-    url: https://github.com/jzingh98
+  - name: jagveerllc
+    url: https://github.com/jagveerllc
 annotations:
   artifacthub.io/license: AGPL-3.0-only
   artifacthub.io/links: |
     - name: Documentation
-      url: https://github.com/jzingh98/arxtic/blob/main/docs/self-hosting.md
+      url: https://github.com/jagveerllc/arxtic/blob/main/docs/self-hosting.md
     - name: Configuration reference
-      url: https://github.com/jzingh98/arxtic/blob/main/docs/configuration.md
+      url: https://github.com/jagveerllc/arxtic/blob/main/docs/configuration.md

@@ -8,7 +8,7 @@ public sealed class SourcesOptions
 {
     public const string SectionName = "Sources";
 
-    public const string DefaultUserAgent = "Mozilla/5.0 (compatible; Arxtic; +https://github.com/jzingh98/arxtic)";
+    public const string DefaultUserAgent = "Mozilla/5.0 (compatible; Arxtic; +https://github.com/jagveerllc/arxtic)";
 
     /// <summary>The shortest check interval sources may use. A plan's <c>min_check_interval</c> may raise it.</summary>
     public CheckInterval MinCheckInterval { get; set; } = CheckInterval.Every15Minutes;
