@@ -21,6 +21,7 @@ public static class OidcTestTokens
         var claims = new Dictionary<string, object>
         {
             ["sub"] = sub,
+            ["typ"] = "Bearer",
             ["azp"] = "arxtic",
             ["name"] = name ?? sub,
             ["email"] = email ?? $"{sub.Replace('|', '.')}@example.com"

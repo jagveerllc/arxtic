@@ -16,6 +16,13 @@ upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting
 - Documents uploaded as sources count towards the workspace's storage.
 - An archive or a Word file with anything after its end is refused.
 - `deploy/product.json` lists only what a plan catalog may use: features, limits and meters.
+- For self-hosters:
+  - The web server's log has no queries and no referrers any more, and nothing at all of shared links, public pages and signed
+    downloads. `/health/` isn't public: probes and monitors ask the API's own port.
+  - Compose publishes PostgreSQL on this computer only, also when `BIND_ADDRESS` opens the app to others.
+  - The chart's network policies keep pods away from the metadata servers of more clouds, also over IPv6. Without an Ingress or
+    HTTPRoute, only the web app and the release itself reach the API: name anything else in `networkPolicy.ingressFrom`.
+  - `frontend.csp.imgSrc` in the chart lists other sites whose pictures the app may show.
 
 ## 0.37.0 (2026-12-26)
 
