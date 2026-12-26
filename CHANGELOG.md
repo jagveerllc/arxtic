@@ -4,7 +4,7 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
-## 0.38.0 (2026-12-26)
+## 0.38.0 (2026-12-27)
 
 - **Secrets in a source's settings are stored encrypted**: a GitHub source's own token and the headers of an API source. **Enter them
   again after the upgrade**: until then, those sources say that the saved token or headers can't be read. Older versions can't read
