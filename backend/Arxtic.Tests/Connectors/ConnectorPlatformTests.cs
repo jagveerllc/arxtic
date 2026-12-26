@@ -108,7 +108,7 @@ public class ConnectorPlatformTests
         using var provider = SourcesServices().BuildServiceProvider();
         using var scope = provider.CreateScope();
         var handler = new CreateSourceCommandHandler(sources, scope.ServiceProvider.GetRequiredService<IConnectorFactory>(),
-            new InMemoryUserRepository(new User(sub, "Caller", "caller@example.com")), FakeAccessControl.Allow(), TimeProvider.System,
+            new InMemoryUserRepository(new User(sub, "Caller", "caller@example.com")), FakeAccessControl.Allow(), TestCredentials.App(), TestStorage.Of(sources), TimeProvider.System,
             Options.Create(new SourcesOptions()), NullLogger<CreateSourceCommandHandler>.Instance);
 
         var act = () => handler.Handle(new CreateSourceCommand(Guid.NewGuid(), (ConnectorType)99, "Team", """{"channel":"C1"}""", sub), default);

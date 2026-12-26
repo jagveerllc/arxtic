@@ -9,7 +9,7 @@ namespace Arxtic.Application.Sources;
 
 /// <summary>
 /// Removes credential material from connection config before it is returned to clients, and puts it back when a
-/// client sends the settings it was given. Tokens remain in the database; redaction only affects API responses.
+/// client sends the settings it was given. They are stored encrypted (<see cref="SourceSecrets"/>).
 /// Secret values are those under a known secret name (<c>token</c>, <c>apiKey</c>, ...) at any level, and every
 /// value under the top-level <c>headers</c> (API sources), since any header can carry a credential.
 /// </summary>
@@ -144,6 +144,38 @@ public static class ConnectionConfigRedactor
         foreach (var (target, key, value) in missing)
             target[key] = value.DeepClone();
         return next.ToJsonString(StoredJson);
+    }
+
+    /// <summary>
+    /// The settings with <paramref name="change"/> made to each secret that isn't empty, given its name; null leaves it out. Settings
+    /// without any stay the same text.
+    /// </summary>
+    public static string? ChangeSecrets(string? raw, Func<string, JsonNode, JsonNode?> change)
+    {
+        if (ParseObject(raw) is not { } settings)
+            return raw;
+        return Change(settings, allSecret: false, topLevel: true) ? settings.ToJsonString(StoredJson) : raw;
+
+        bool Change(JsonObject obj, bool allSecret, bool topLevel)
+        {
+            var changed = false;
+            foreach (var (key, value) in obj.ToList())
+            {
+                if (!IsSecret(key, allSecret))
+                {
+                    changed |= value is JsonObject child && Change(child, allSecret: IsHeaders(key, topLevel), topLevel: false);
+                    continue;
+                }
+                if (value is null || value.ToString() == "")
+                    continue;
+                if (change(key, value) is { } next)
+                    obj[key] = next;
+                else
+                    obj.Remove(key);
+                changed = true;
+            }
+            return changed;
+        }
     }
 
     /// <summary>Whether two settings mean the same: equal JSON (ignoring property order and formatting), or equal text.</summary>

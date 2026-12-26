@@ -19,6 +19,7 @@ using Arxtic.Domain.Projects;
 using Arxtic.Domain.Sources;
 using FluentValidation;
 using FluentValidation.Results;
+using Jagveer.Platform.Runtime;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -56,6 +57,7 @@ public sealed class TemplateInstantiator(
     IConnectorFactory connectors,
     IProjectAccountRepository accounts,
     InboundAddresses inboundAddresses,
+    AppSecret app,
     TimeProvider time,
     ILogger<TemplateInstantiator> logger)
 {
@@ -189,7 +191,7 @@ public sealed class TemplateInstantiator(
             var connector = ConnectorOf(slot, value);
             var config = MergeConfig(slot, connector, value);
             existing ??= (await sources.ListByProjectAsync(project.Id, cancellationToken)).ToList();
-            if (SameSource.Find(existing, connector, config) is { } same)
+            if (SameSource.Find(app, existing, connector, config) is { } same)
             {
                 await UseAsync(slot.Slot!, same.Id);
                 continue;

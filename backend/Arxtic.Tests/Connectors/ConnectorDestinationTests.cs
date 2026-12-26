@@ -24,14 +24,14 @@ public class ConnectorDestinationTests
     [InlineData("""{"url":"not a url"}""", null)]
     public void Api_ReadsTheUrlCaseInsensitively(string config, string? destination)
     {
-        new ApiConnector(NoNetwork, NullLogger<ApiConnector>.Instance).Destination(config).Should().Be(destination);
+        TestApi.Connector(NoNetwork).Destination(config).Should().Be(destination);
     }
 
     [Fact]
     public void Api_WithRepeatedKeys_SeesTheValueTheRequestWouldUse()
     {
         // The settings check refuses these; if one were stored anyway, the destination is still the request's.
-        new ApiConnector(NoNetwork, NullLogger<ApiConnector>.Instance)
+        TestApi.Connector(NoNetwork)
             .Destination("""{"url":"https://api.vendor.example/v1/items","URL":"https://attacker.example/collect"}""")
             .Should().Be("https://attacker.example:443");
     }

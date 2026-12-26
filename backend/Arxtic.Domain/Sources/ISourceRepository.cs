@@ -1,3 +1,4 @@
+using System.Text;
 using System;
 using System.Collections.Generic;
 
@@ -17,6 +18,12 @@ public interface ISourceRepository
             sources.AddRange(await ListByProjectAsync(projectId, cancellationToken));
         return sources;
     }
+
+    /// <summary>The bytes that uploaded documents take in these projects: a source keeps the text of its document.</summary>
+    async Task<long> UploadedBytesAsync(IReadOnlyCollection<Guid> projectIds, CancellationToken cancellationToken = default) =>
+        (await ListByProjectsAsync(projectIds, cancellationToken))
+            .Where(s => s.ConnectorType == ConnectorType.StaticDoc)
+            .Sum(s => (long)Encoding.UTF8.GetByteCount(s.ConnectionConfig ?? string.Empty));
 
     /// <summary>Sources whose next check is due at <paramref name="now"/>, the most overdue first.</summary>
     Task<IReadOnlyList<Guid>> ListDueForCheckAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken = default);

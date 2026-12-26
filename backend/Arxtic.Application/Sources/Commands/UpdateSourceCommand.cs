@@ -6,6 +6,7 @@ using Arxtic.Domain.Users;
 using Arxtic.Domain.Workspaces;
 using FluentValidation;
 using Jagveer.Platform.Contracts.Problems;
+using Jagveer.Platform.Runtime;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -44,6 +45,7 @@ public sealed class UpdateSourceCommandHandler(
     IConnectorFactory connectorFactory,
     IUserRepository userRepository,
     IAccessControlService accessControlService,
+    AppSecret app,
     IOptions<SourcesOptions> options,
     TimeProvider time,
     ILogger<UpdateSourceCommandHandler> logger) : IRequestHandler<UpdateSourceCommand, Source>
@@ -63,19 +65,19 @@ public sealed class UpdateSourceCommandHandler(
         // An upload never changes (a new upload is a new source), and responses leave its text out: whatever is sent,
         // its stored settings stay. Otherwise the destination is read by the connector's own parsing, so the check and
         // the request can't disagree.
+        var stored = app.OpenSettings(source);
         var config = source.ConnectorType == ConnectorType.StaticDoc
-            ? source.ConnectionConfig
+            ? stored
             : ConnectionConfigRedactor.KeepSecrets(
                 request.ConnectionConfig,
-                source.ConnectionConfig,
+                stored,
                 connector.Destination(request.ConnectionConfig),
-                connector.Destination(source.ConnectionConfig));
-        // The same settings in another order or formatting are no change: keep the stored text.
-        if (ConnectionConfigRedactor.SameSettings(config, source.ConnectionConfig))
-            config = source.ConnectionConfig;
+                connector.Destination(stored));
+        // The same settings in another order or formatting are no change: the stored text stays.
+        var changed = !ConnectionConfigRedactor.SameSettings(config, stored);
         SourceConfigValidation.Require(connectorFactory, source.ConnectorType, config);
         // Only changed settings: a rename of a source the account can't read any more still goes through.
-        if (!string.Equals(config, source.ConnectionConfig, StringComparison.Ordinal))
+        if (changed)
             await connector.ValidateAccessAsync(source.ProjectId, config, cancellationToken);
 
         if (request.CheckInterval is { } interval && interval != source.CheckInterval)
@@ -85,7 +87,7 @@ public sealed class UpdateSourceCommandHandler(
         }
 
         source.UpdateName(request.Name);
-        if (source.UpdateConnectionConfig(config)
+        if (changed && source.UpdateConnectionConfig(app.SealSettings(source, config))
             && await snapshotRepository.GetLatestSucceededAsync(source.Id, cancellationToken) is { } latest)
         {
             // Validators describe the old settings (another URL, selector or path), so the next check fetches in full.

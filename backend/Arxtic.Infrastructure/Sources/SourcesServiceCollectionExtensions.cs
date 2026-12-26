@@ -42,6 +42,7 @@ public static class SourcesServiceCollectionExtensions
         services.AddOutsideAccounts<SourcesDbContext>();
         services.AddScoped<IProjectAccountRepository, ProjectAccountRepository>();
         services.AddScoped<ProjectAccounts>();
+        services.AddScoped<PublicSourceLinks>();
         services.AddScoped<ICredentialAccess, CredentialAccess>();
 
         services.AddHttpClient();

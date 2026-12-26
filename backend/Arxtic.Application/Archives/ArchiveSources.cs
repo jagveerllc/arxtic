@@ -8,12 +8,14 @@ using Arxtic.Domain.Projects;
 using Arxtic.Domain.Sources;
 using FluentValidation;
 using Jagveer.Platform.Contracts.Problems;
+using Jagveer.Platform.Runtime;
 using MediatR;
 
 namespace Arxtic.Application.Archives;
 
 /// <summary>Brings back the sources an archive's live sections read (CONTRACTS C48.3), where that is safe.</summary>
-public sealed class ArchiveSources(ISourceRepository sources, IMediator mediator, IConnectorFactory connectors, IProjectAccountRepository accounts)
+public sealed class ArchiveSources(
+    ISourceRepository sources, IMediator mediator, IConnectorFactory connectors, IProjectAccountRepository accounts, AppSecret app)
 {
     /// <summary>
     /// Recreates the manifest's sources the import's live sections read (and, from a one-project archive, that project's
@@ -63,7 +65,7 @@ public sealed class ArchiveSources(ISourceRepository sources, IMediator mediator
             }
             var config = source.Config is { ValueKind: JsonValueKind.Object } settings ? settings.GetRawText()
                 : source.Config is { ValueKind: JsonValueKind.String } raw ? raw.GetString() : null;
-            if (SameSource.Find(existing, connector, config) is { } reads)
+            if (SameSource.Find(app, existing, connector, config) is { } reads)
             {
                 map.Map[source.Id] = reads.Id;
                 continue;

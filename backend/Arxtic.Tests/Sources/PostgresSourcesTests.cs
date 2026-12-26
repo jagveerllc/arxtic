@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Arxtic.Application.Sources;
 using Arxtic.Domain.Sources;
@@ -227,7 +228,7 @@ public class PostgresSourcesTests
         // Below the plan's floor: 422 with the minimum and the upgrade link.
         var tooShort = await client.PostAsJsonAsync(sourcesUrl, new
         {
-            connectorType = "Rss", name = "Feed", connectionConfig = "https://example.com/feed", checkInterval = "Every15Minutes"
+            connectorType = "Rss", name = "Feed", connectionConfig = """{"feedUrl":"https://example.com/feed"}""", checkInterval = "Every15Minutes"
         });
         tooShort.StatusCode.Should().Be((HttpStatusCode)422);
         var problem = await tooShort.Content.ReadFromJsonAsync<JsonElement>();
@@ -307,7 +308,7 @@ public class PostgresSourcesTests
         })).Content.ReadFromJsonAsync<JsonElement>();
 
         updated.GetProperty("hasToken").GetBoolean().Should().BeTrue();
-        (await database.TextAsync("""SELECT "ConnectionConfig" FROM "Sources" """)).Should().Contain("ghp_secret").And.Contain("docs");
+        (await database.TextAsync("""SELECT "ConnectionConfig" FROM "Sources" """)).Should().NotContain("ghp_secret", "it is stored encrypted").And.Contain("\"token\"").And.Contain("docs");
 
         var invalid = await client.PutAsJsonAsync($"{sourcesUrl}/{source.GetProperty("id").GetString()}", new
         {
@@ -358,7 +359,26 @@ public class PostgresSourcesTests
         });
         samePlace.StatusCode.Should().Be(HttpStatusCode.OK);
         (await database.TextAsync($"""SELECT "ConnectionConfig" FROM "Sources" WHERE "Id" = '{api.GetProperty("id").GetString()}'"""))
-            .Should().Contain("Bearer s3cret").And.Contain("/v2/rates");
+            .Should().NotContain("s3cret").And.Contain("\"Authorization\"").And.Contain("/v2/rates");
+    }
+
+    [PostgresFact]
+    public async Task UploadedBytes_CountsTheUploadedDocumentsOfTheseProjects()
+    {
+        await using var database = TemporaryDatabase.Create();
+        await database.MigrateAsync();
+        await using var services = BuildServices(database.ConnectionString);
+        await using var scope = services.CreateAsyncScope();
+        var sources = new SourceRepository(Context(scope));
+        var (mine, other) = (Guid.NewGuid(), Guid.NewGuid());
+        const string document = """{"fileName":"menu.txt","parsedContent":"Café crème"}""";
+        await sources.AddAsync(new Source(mine, ConnectorType.StaticDoc, "Menu", document));
+        await sources.AddAsync(new Source(mine, ConnectorType.Manual, "Notes", """{"text":"Pro is $20"}"""));
+        await sources.AddAsync(new Source(other, ConnectorType.StaticDoc, "Menu", document));
+        await sources.SaveChangesAsync();
+
+        (await sources.UploadedBytesAsync([mine, Guid.NewGuid()])).Should().Be(Encoding.UTF8.GetByteCount(document));
+        (await sources.UploadedBytesAsync([])).Should().Be(0);
     }
 
     [PostgresFact]

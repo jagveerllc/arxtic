@@ -19,6 +19,9 @@ public static class StoredSecrets
     /// <summary>A document link's token, by link (C16.2).</summary>
     public const string DocumentLink = "document-link";
 
+    /// <summary>A secret in a source's settings, by source (<see cref="Sources.SourceSecrets"/>).</summary>
+    public const string SourceSetting = "source-setting";
+
     public static string Seal(this AppSecret app, string purpose, Guid id, string value) =>
         app.CreateProtector(purpose, id.ToString()).Protect(value);
 

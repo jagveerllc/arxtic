@@ -1,5 +1,4 @@
 using Arxtic.Application.Authorization;
-using Arxtic.Domain.Documents;
 using Arxtic.Domain.Users;
 using Arxtic.Domain.Workspaces;
 using FluentValidation;
@@ -9,7 +8,7 @@ using MediatR;
 namespace Arxtic.Application.Documents.Files;
 
 /// <summary>
-/// What the workspace's files take of its plan (CONTRACTS C22 <c>GET /api/workspaces/{slug}/files/usage</c>), for any
+/// What the workspace's files and uploaded documents take of its plan (CONTRACTS C22 <c>GET /api/workspaces/{slug}/files/usage</c>), for any
 /// member: next to the plan's <c>storage_mb</c> and <c>monthly_delivery_mb</c>.
 /// </summary>
 public sealed record GetFilesUsageQuery(string Sub, string WorkspaceSlug) : IRequest<FilesUsage>;
@@ -24,7 +23,7 @@ public sealed class GetFilesUsageQueryValidator : AbstractValidator<GetFilesUsag
 }
 
 public sealed class GetFilesUsageQueryHandler(
-    IUserRepository users, IAccessControlService access, IDocumentFileRepository files, DownloadMeter downloads)
+    IUserRepository users, IAccessControlService access, WorkspaceStorage storage, DownloadMeter downloads)
     : IRequestHandler<GetFilesUsageQuery, FilesUsage>
 {
     public async Task<FilesUsage> Handle(GetFilesUsageQuery request, CancellationToken cancellationToken)
@@ -32,6 +31,6 @@ public sealed class GetFilesUsageQueryHandler(
         var (_, workspace, _) = await WorkspaceAccess.RequireAsync(
             users, access, request.Sub, request.WorkspaceSlug, WorkspacePermission.Read, cancellationToken);
         return await downloads.UsageAsync(
-            workspace.ExternalId, await files.TotalBytesAsync(workspace.Id, cancellationToken), cancellationToken);
+            workspace.ExternalId, await storage.UsedAsync(workspace.Id, cancellationToken), cancellationToken);
     }
 }

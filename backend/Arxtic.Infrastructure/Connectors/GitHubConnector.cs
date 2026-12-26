@@ -11,6 +11,7 @@ using Arxtic.Application.Sources;
 using Arxtic.Application.Sources.Credentials;
 using Arxtic.Domain.Sources;
 using Arxtic.Infrastructure.Connectors.Platform;
+using Jagveer.Platform.Runtime;
 using Jagveer.Platform.Runtime.Outbound;
 using Jagveer.Platform.Runtime.OutsideAccounts;
 using Microsoft.Extensions.Logging;
@@ -51,6 +52,7 @@ public class GitHubConnector : ISourceConnector
     private readonly OutboundHttp _http;
     private readonly ICredentialAccess _credentials;
     private readonly IGitHubAppTokens _appTokens;
+    private readonly AppSecret _app;
     private readonly GitHubOptions _options;
     private readonly ILogger<GitHubConnector> _logger;
 
@@ -63,12 +65,14 @@ public class GitHubConnector : ISourceConnector
         OutboundHttp http,
         ICredentialAccess credentials,
         IGitHubAppTokens appTokens,
+        AppSecret app,
         IOptions<GitHubOptions> options,
         ILogger<GitHubConnector> logger)
     {
         _http = http;
         _credentials = credentials;
         _appTokens = appTokens;
+        _app = app;
         _options = options.Value;
         _logger = logger;
     }
@@ -77,14 +81,10 @@ public class GitHubConnector : ISourceConnector
     {
         _logger.LogDebug("Fetching GitHub content for source {SourceId}", source.Id);
 
-        if (string.IsNullOrWhiteSpace(source.ConnectionConfig))
-            throw new SourceReadException($"Source {source.Id} has no connection configuration.");
-
-        var config = ParseConfig(source.ConnectionConfig);
-        if (config is null || string.IsNullOrWhiteSpace(config.Owner) || string.IsNullOrWhiteSpace(config.Repo))
-            throw new SourceReadException($"Source {source.Id} has invalid GitHub connection config. Required: owner, repo.");
-        if (ValidateConfig(config) is { } invalid)
-            throw new SourceReadException(invalid!);
+        var settings = _app.OpenSettingsToRead(source);
+        if (ValidateConfig(settings) is { } wrong)
+            throw new SourceReadException(wrong);
+        var config = ParseConfig(settings)!;
 
         var client = await CreateClientAsync(source, config, cancellationToken);
         var mode = config.Mode?.ToLowerInvariant() ?? "file";

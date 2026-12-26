@@ -1,10 +1,28 @@
 using Arxtic.Application.Connectors;
+using Arxtic.Application.Documents.Files;
 using Arxtic.Application.Sources;
+using Arxtic.Domain.Projects;
 using Arxtic.Domain.Sources;
 using Arxtic.Domain.Workspaces;
 using Arxtic.Infrastructure.Connectors;
+using Arxtic.Tests.TestSupport;
+using Jagveer.Platform.Runtime.Outbound;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Arxtic.Tests.Fakes;
+
+/// <summary>A workspace's storage without files, only the documents uploaded as sources of its projects.</summary>
+public static class TestStorage
+{
+    public static WorkspaceStorage Of(ISourceRepository sources, params Project[] projects) =>
+        new(TimeProvider.System, new InMemoryDocumentFileRepository(), new InMemoryProjectRepository(projects), sources);
+}
+
+public static class TestApi
+{
+    public static ApiConnector Connector(OutboundHttp http, params string[] allowedHosts) =>
+        new(http, TestCredentials.App(), TestOutbound.Allow(allowedHosts), NullLogger<ApiConnector>.Instance);
+}
 
 public sealed class InMemorySourceRepository : ISourceRepository
 {

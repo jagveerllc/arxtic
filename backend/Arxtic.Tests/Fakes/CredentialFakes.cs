@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Arxtic.Application.Connectors;
 using Arxtic.Application.Google;
+using Arxtic.Application.Sources;
 using Arxtic.Application.Sources.Credentials;
 using Arxtic.Domain.Sources;
 using Jagveer.Platform.Runtime;
@@ -21,6 +22,13 @@ public static class TestCredentials
 
     public static AppSecret App(string secret = Secret, params string[] previous) =>
         new(Options.Create(new AppSecretOptions { SigningSecret = secret, PreviousSigningSecrets = previous }));
+
+    /// <summary>The source with the secrets of its settings encrypted, as they are stored.</summary>
+    public static Source Sealed(this Source source)
+    {
+        source.UpdateConnectionConfig(App().SealSettings(source, source.ConnectionConfig));
+        return source;
+    }
 
     /// <summary>Puts the accounts in memory in place of the database's.</summary>
     public static IServiceCollection AddFakeAccounts(this IServiceCollection services, FakeOutsideAccounts accounts) =>

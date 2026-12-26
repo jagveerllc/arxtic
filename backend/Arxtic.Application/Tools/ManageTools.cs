@@ -31,7 +31,7 @@ public sealed class AddSourceTool(ToolServices services) : ArxticTool<AddSourceT
             Opt("url", Str("WebPage: the page's http(s) address", maxLength: 2048)),
             Opt("selector", Str("WebPage: a CSS selector for the part to read", maxLength: 500)),
             Opt("feedUrl", Str("Rss: the feed's http(s) address", maxLength: 2048)),
-            Opt("maxItems", Int(1, 200, "Rss: the most items read from the feed")))),
+            Opt("maxItems", Int(1, 100, "Rss: the most items read from the feed")))),
         Opt("checkInterval", OneOf(ToolShapes.Names<CheckInterval>(), "How often it is checked (default Daily, or the workspace's floor)"))));
 
     private static readonly JsonElement OutputJson = Root(ToolShapes.Source());

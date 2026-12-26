@@ -39,6 +39,19 @@ public class SourceRepository(SourcesDbContext dbContext) : ISourceRepository
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>Counted by the database, which knows a text's size without reading it.</summary>
+    public async Task<long> UploadedBytesAsync(IReadOnlyCollection<Guid> projectIds, CancellationToken cancellationToken = default)
+    {
+        if (projectIds.Count == 0)
+            return 0;
+        var ids = projectIds.ToArray();
+        return await dbContext.Database.SqlQuery<long>($"""
+            SELECT COALESCE(SUM(octet_length("ConnectionConfig")), 0)::bigint AS "Value"
+            FROM "Sources"
+            WHERE "ProjectId" = ANY({ids}) AND "ConnectorType" = {nameof(ConnectorType.StaticDoc)}
+            """).SingleAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Guid>> ListDueForCheckAsync(DateTimeOffset now, int limit, CancellationToken cancellationToken = default)
     {
         var dueBy = now.UtcDateTime;

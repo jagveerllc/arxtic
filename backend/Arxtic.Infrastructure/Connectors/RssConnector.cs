@@ -25,6 +25,7 @@ public sealed class RssConnector(OutboundHttp http, ILogger<RssConnector> logger
 {
     public const int DefaultMaxItems = 25;
     public const int MaxItemsLimit = 100;
+    private const int MaxUrlChars = 2000;
     private const int MaxItemTextChars = 2000;
     private const int MaxSummaryChars = 500;
 
@@ -37,16 +38,13 @@ public sealed class RssConnector(OutboundHttp http, ILogger<RssConnector> logger
     {
         logger.LogDebug("Fetching RSS/Atom feed for source {SourceId}", source.Id);
 
-        if (string.IsNullOrWhiteSpace(source.ConnectionConfig))
-            throw new SourceReadException($"Source {source.Id} has no connection configuration.");
+        if (ValidateConfig(source.ConnectionConfig) is { } wrong)
+            throw new SourceReadException(wrong);
+        var config = ParseConfig(source.ConnectionConfig)!;
 
-        var config = ParseConfig(source.ConnectionConfig);
-        if (config is null || string.IsNullOrWhiteSpace(config.FeedUrl))
-            throw new SourceReadException($"Source {source.Id} has invalid RSS connection config. Required: feedUrl.");
-
-        var maxItems = Math.Clamp(config.MaxItems ?? DefaultMaxItems, 1, MaxItemsLimit);
-        var articles = ZendeskHelpCenter.ArticlesOf(config.FeedUrl, maxItems);
-        var response = await http.SendAsync(new OutboundRequest(articles ?? config.FeedUrl)
+        var maxItems = config.MaxItems ?? DefaultMaxItems;
+        var articles = ZendeskHelpCenter.ArticlesOf(config.FeedUrl!, maxItems);
+        var response = await http.SendAsync(new OutboundRequest(articles ?? config.FeedUrl!)
         {
             Headers =
             [
@@ -117,11 +115,22 @@ public sealed class RssConnector(OutboundHttp http, ILogger<RssConnector> logger
         ConnectorType.Rss, "RSS", ConnectorGroup.Web, CredentialProvider: null, CredentialNeed.None, [],
         [
             new ConfigField("feedUrl", "Feed address", ConfigFieldKind.Url, Required: true,
-                Help: "An RSS or Atom feed, or a public Zendesk help center or one section of it.", Placeholder: "https://example.com/feed.xml", MaxLength: 2000),
+                Help: "An RSS or Atom feed, or a public Zendesk help center or one section of it.", Placeholder: "https://example.com/feed.xml", MaxLength: MaxUrlChars),
             new ConfigField("maxItems", "Most items", ConfigFieldKind.Number, Required: false, Min: 1, Max: MaxItemsLimit,
                 Help: $"The newest entries read; {DefaultMaxItems} when empty.")
         ],
         HookModes: [], AppHook: false, ListsItems: true, CheckInterval.Daily, Available: true);
+
+    public string? ValidateConfig(string? connectionConfig)
+    {
+        if (ParseConfig(connectionConfig) is not { } config)
+            return "A feed source needs an address: {\"feedUrl\": \"https://...\", \"maxItems\": optional number}.";
+        if (http.Check(config.FeedUrl) is { } wrong)
+            return wrong;
+        if (config.FeedUrl!.Length > MaxUrlChars)
+            return $"The address must be {MaxUrlChars} characters or less.";
+        return config.MaxItems is < 1 or > MaxItemsLimit ? $"maxItems must be between 1 and {MaxItemsLimit}." : null;
+    }
 
     public string? Destination(string? connectionConfig) => ISourceConnector.Origin(ParseConfig(connectionConfig)?.FeedUrl);
 
