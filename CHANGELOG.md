@@ -4,7 +4,7 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
-## Unreleased
+## 0.37.0 (2026-12-26)
 
 - **Source code** in the footer leads to the source of exactly the release that runs. If you host Arxtic with changed code, set
   `Links:source` to yours ([settings](docs/shared-settings.md)).
