@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
-import { Dialog } from '@jagveer/platform/ui';
+import { Dialog } from '@jagveerllc/platform/ui';
 import { sameScope, sectionScope, type SectionDraft } from './keep-current';
 import { LiveSectionsStore } from './live-sections.store';
 import {

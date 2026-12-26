@@ -3,7 +3,7 @@ import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
-import { SKIP_ERROR_TOAST } from '@jagveer/platform/http';
+import { SKIP_ERROR_TOAST } from '@jagveerllc/platform/http';
 import { EDITOR_DOCUMENT_API } from '@/features/editor/editor-document-api';
 import type { SharedDocumentDetail } from '@/api/sharing';
 import { routes } from '../../app.routes';

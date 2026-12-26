@@ -49,9 +49,7 @@ COPY --from=doc-core /src/packages/doc-core/dist /src/packages/doc-core/dist
 WORKDIR /src/spa/arxtic
 
 COPY spa/arxtic/package.json spa/arxtic/package-lock.json spa/arxtic/.npmrc ./
-# The npmrc secret is the login for the private registry of the shared packages (cloudbuild/packages.py).
 RUN --mount=type=cache,target=/root/.npm \
-    --mount=type=secret,id=npmrc,target=/root/.npmrc \
     npm ci --ignore-scripts --no-audit --no-fund
 
 COPY spa/arxtic/ ./

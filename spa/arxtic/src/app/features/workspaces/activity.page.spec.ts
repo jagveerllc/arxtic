@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import type { ActivityEntry, ActivityPage } from '@/api/activity';
-import type { Workspace } from '@jagveer/platform/shell';
+import type { Workspace } from '@jagveerllc/platform/shell';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import { ActivityPageComponent } from './activity.page';
 import { activitySentence } from './activity-sentence';

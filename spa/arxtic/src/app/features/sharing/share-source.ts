@@ -6,10 +6,10 @@ import type {
   ShareOption,
   ShareSource,
   Sharing as Shown,
-} from '@jagveer/platform/sharing';
-import { formatDate } from '@jagveer/platform/i18n';
+} from '@jagveerllc/platform/sharing';
+import { formatDate } from '@jagveerllc/platform/i18n';
 import { signal } from '@angular/core';
-import { roleName } from '@jagveer/platform/shell';
+import { roleName } from '@jagveerllc/platform/shell';
 import { type Observable, catchError, forkJoin, map, of, shareReplay, tap } from 'rxjs';
 import type { ShareAccess, Sharing } from '@/api/sharing';
 import type { SharingApiService } from '@/core/services/sharing-api';

@@ -7,7 +7,7 @@ import {
   MenuKeysDirective,
   ToastService,
   saveBlob,
-} from '@jagveer/platform/ui';
+} from '@jagveerllc/platform/ui';
 import { DOCX_ACCEPT, importWarnings, isWordFile, type DocumentDetail } from '@/api/documents';
 import type { TemplateSummary } from '@/api/sections';
 import { DocumentsApiService } from '@/core/services/documents-api';

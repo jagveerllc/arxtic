@@ -8,7 +8,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { ConfirmDialogComponent, DialogFocusDirective } from '@jagveer/platform/ui';
+import { ConfirmDialogComponent, DialogFocusDirective } from '@jagveerllc/platform/ui';
 import { LiveSectionsStore, type SettingsRequest } from './live-sections.store';
 import type { LiveSection } from '@/api/sections';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';

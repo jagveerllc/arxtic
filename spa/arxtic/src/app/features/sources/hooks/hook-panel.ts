@@ -13,8 +13,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SourcesApiService } from '@/core/services/sources-api';
-import { ConfirmDialogComponent, CopyField, ToastService } from '@jagveer/platform/ui';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { ConfirmDialogComponent, CopyField, ToastService } from '@jagveerllc/platform/ui';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import { checkMessage } from '../source-display';
 import type {
   ConnectorDescriptor,

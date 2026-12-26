@@ -13,7 +13,7 @@ import {
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import { posToDOMRect, type Editor } from '@tiptap/core';
 import { isAllowedHref } from '@arxtic/doc-core';
-import { DialogFocusDirective } from '@jagveer/platform/ui';
+import { DialogFocusDirective } from '@jagveerllc/platform/ui';
 
 /**
  * What someone typed as a link target, as an href the document accepts (CONTRACTS C2: http, https, mailto,

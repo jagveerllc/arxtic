@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { SKIP_ERROR_TOAST } from '@jagveer/platform/http';
+import { SKIP_ERROR_TOAST } from '@jagveerllc/platform/http';
 import type { SharedDocument } from '@/api/sharing';
 import { SharedPageComponent } from './shared.page';
 import { provideSettings } from '@/core/testing';

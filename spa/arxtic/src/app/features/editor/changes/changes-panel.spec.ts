@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Editor, type JSONContent } from '@tiptap/core';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { JobStreams } from '@/core/services/job-streams';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import { testDocumentDetail } from '@/features/projects/testing';

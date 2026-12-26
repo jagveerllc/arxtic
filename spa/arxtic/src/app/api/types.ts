@@ -5,8 +5,8 @@
  * These map to the .NET backend DTOs exactly.
  */
 
-import type { ApiProblem } from '@jagveer/platform/http';
-import type { Workspace, WorkspaceRole } from '@jagveer/platform/shell';
+import type { ApiProblem } from '@jagveerllc/platform/http';
+import type { Workspace, WorkspaceRole } from '@jagveerllc/platform/shell';
 import type { SectionPlace } from './sections';
 
 // =============================================================================

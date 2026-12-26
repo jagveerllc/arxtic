@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { SharedApiService } from '@/core/services/shared-api';
-import { ConfirmDialogComponent } from '@jagveer/platform/ui';
+import { ConfirmDialogComponent } from '@jagveerllc/platform/ui';
 import type { SharedDocument } from '@/api/sharing';
 import { SharedDocumentRowComponent, titleOf } from './shared-document-row';
 

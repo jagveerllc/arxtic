@@ -7,7 +7,7 @@ import {
   type PaletteSource,
   matchRank,
   rankBy,
-} from '@jagveer/platform/palette';
+} from '@jagveerllc/platform/palette';
 import { map, of } from 'rxjs';
 import {
   type DocumentDetail,

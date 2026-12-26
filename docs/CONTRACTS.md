@@ -2964,7 +2964,7 @@ SectionProposal = { title, instruction, mode, blocks: string[], sources: ({ sour
   (C28.3), so a client that shows it must parse it with a Markdown parser and then turn every link whose parsed `href`
   isn't exactly one of `allowedLinks` into its text, whatever syntax made it (inline, reference, autolink, bare address,
   `www.`, email), and drop images. That check, on the parsed document, is the gate. The web app shows an answer with
-  `<app-markdown>` of `@jagveer/platform`, which does it.
+  `<app-markdown>` of `@jagveerllc/platform`, which does it.
 
 ### C28.6 Stub model and eval
 
@@ -4759,7 +4759,7 @@ citations.
 ### C49.7 Web app
 
 - **The Ask page** (`/w/:slug/ask`) and the editor's Assistant tab show the same conversation (`<app-assistant>` of
-  `@jagveer/platform`, over `features/assistant/conversation.ts`): each question with its steps while it runs (Stop), the
+  `@jagveerllc/platform`, over `features/assistant/conversation.ts`): each question with its steps while it runs (Stop), the
   answer and its sources, each with its quote, "Quote not found" when it wasn't verified, and the document's title linking
   to the cited block. A request that failed says why and can be tried again. The Ask page has "All projects" or one
   project. Questions continue the conversation (`previousRunId`, the last answered one); "New conversation" starts over.

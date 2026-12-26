@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CommentsApiService } from './comments-api';
-import { ConfirmDialogComponent } from '@jagveer/platform/ui';
+import { ConfirmDialogComponent } from '@jagveerllc/platform/ui';
 import { CommentsStore, CommentComposition } from './comments.store';
 import { mentionLabel, toBody } from './comment-body';
 import { MAX_COMMENT_LENGTH, MAX_COMMENT_MENTIONS, type MentionCandidate } from './comment-types';

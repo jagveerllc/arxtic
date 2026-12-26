@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { AiModelChoice } from '@jagveer/platform/shell';
-import { provideStubAuth, StubAuthProvider } from '@jagveer/platform/testing';
+import { AiModelChoice } from '@jagveerllc/platform/shell';
+import { provideStubAuth, StubAuthProvider } from '@jagveerllc/platform/testing';
 import type { AppSettings } from '@/core/config';
 import { provideSettings, provideTestWorkspaces } from '@/core/testing';
 import { AssistantApiService } from './assistant-api';

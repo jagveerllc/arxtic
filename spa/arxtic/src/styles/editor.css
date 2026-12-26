@@ -1,6 +1,6 @@
 /*
  * The document editor (features/editor): page layout, toolbar and menus, the document's typography, node views,
- * collaboration carets and suggestions. Arxtic only; never in the shared @jagveer/design. Colours come from
+ * collaboration carets and suggestions. Arxtic only; never in the shared @jagveerllc/design. Colours come from
  * the kit's tokens, so the editor follows the app's palette and accent.
  */
 
@@ -1933,7 +1933,7 @@ button.editor-review:hover .editor-review-text {
 
 /* Forced colours drop the tints and shadows that mark these states: the system's colours mark them instead. */
 @media (forced-colors: active) {
-  /* Pressed toolbar buttons and highlighted menu options: @jagveer/design marks every [aria-pressed] and listbox option. */
+  /* Pressed toolbar buttons and highlighted menu options: @jagveerllc/design marks every [aria-pressed] and listbox option. */
   .comment-card.is-active {
     border-color: Highlight;
     outline: 1px solid Highlight;

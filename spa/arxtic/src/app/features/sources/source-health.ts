@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import type { Source } from '@/api/types';
 
 const HEALTH: Record<Source['healthStatus'], { label: string; text: string; dot: string }> = {

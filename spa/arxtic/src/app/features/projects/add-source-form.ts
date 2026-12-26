@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import {
   CHECK_INTERVALS,

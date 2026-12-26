@@ -13,8 +13,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { APP_CONFIG } from '@/core/config';
-import { ReportButton } from '@jagveer/platform/accounts';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { ReportButton } from '@jagveerllc/platform/accounts';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import type { PublicPageView } from '@/api/sharing';
 import { visit } from '@/shared/utils/visits';
 import { PublicPageClient } from './public-page-client';

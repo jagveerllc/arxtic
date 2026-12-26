@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
-import { SKIP_ERROR_TOAST } from '@jagveer/platform/http';
+import { SKIP_ERROR_TOAST } from '@jagveerllc/platform/http';
 import { MISSING_GRACE_MS, MISSING_RETRY_MS } from './section-embed-view';
 import {
   FILE,

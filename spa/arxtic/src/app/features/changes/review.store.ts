@@ -8,7 +8,7 @@ import {
   untracked,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { problemCode } from '@jagveer/platform/http';
+import { problemCode } from '@jagveerllc/platform/http';
 import type { SuggestionChange } from '@arxtic/doc-core';
 import { SectionsApiService } from '@/core/services/sections-api';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';

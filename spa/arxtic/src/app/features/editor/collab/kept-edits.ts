@@ -1,5 +1,5 @@
 import { computed, signal, type Signal } from '@angular/core';
-import type { DeviceDrafts } from '@jagveer/platform/auth';
+import type { DeviceDrafts } from '@jagveerllc/platform/auth';
 import * as Y from 'yjs';
 
 /** How long an edit waits for the server's word before it is kept on the device: with a connection, none is. */

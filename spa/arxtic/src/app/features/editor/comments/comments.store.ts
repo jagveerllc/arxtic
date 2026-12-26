@@ -1,12 +1,12 @@
 import { DestroyRef, Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { errorMessage, problemCode } from '@jagveer/platform/http';
+import { errorMessage, problemCode } from '@jagveerllc/platform/http';
 import { Subject, firstValueFrom } from 'rxjs';
 import type { Editor } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
 import { isUuid, listCommentThreads, pointsFromSelection } from '@arxtic/doc-core';
-import { scrollBehavior } from '@jagveer/platform/ui';
+import { scrollBehavior } from '@jagveerllc/platform/ui';
 import type { DocumentDetail } from '@/api/documents';
 import { commentHighlightsKey } from './comment-highlights';
 import { EDITOR_DOCUMENT_API } from '../editor-document-api';

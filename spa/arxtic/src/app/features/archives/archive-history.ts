@@ -1,10 +1,10 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { ArchivesApiService } from '@/core/services/archives-api';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { ArchiveProgressComponent } from './archive-progress';
 import { isFinished, type ArchiveView } from '@/api/archives';
-import { formatDate } from '@jagveer/platform/i18n';
+import { formatDate } from '@jagveerllc/platform/i18n';
 import { counted } from '@/shared/utils/words';
 
 /**

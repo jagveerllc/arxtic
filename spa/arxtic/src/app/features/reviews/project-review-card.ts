@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { FormsModule } from '@angular/forms';
 import { APP_CONFIG } from '@/core/config';
 import { ReviewsApiService } from '@/core/services/reviews-api';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { REVIEW_INTERVAL_CHOICES, intervalLabel, type ProjectReviewSettings } from '@/api/reviews';
 

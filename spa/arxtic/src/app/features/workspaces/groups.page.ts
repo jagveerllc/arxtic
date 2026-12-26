@@ -1,12 +1,12 @@
 import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
 import { RouterLink } from '@angular/router';
 import { Observable, map } from 'rxjs';
 import { SharingApiService } from '@/core/services/sharing-api';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
-import { PeoplePicker, type ShareCandidate } from '@jagveer/platform/sharing';
-import { roleName } from '@jagveer/platform/shell';
-import { ConfirmDialogComponent, initial } from '@jagveer/platform/ui';
+import { PeoplePicker, type ShareCandidate } from '@jagveerllc/platform/sharing';
+import { roleName } from '@jagveerllc/platform/shell';
+import { ConfirmDialogComponent, initial } from '@jagveerllc/platform/ui';
 import type { ShareGroup, ShareGroupDetail, ShareGroupMember } from '@/api/sharing';
 import { accessLabel } from '@/features/sharing/access-label';
 

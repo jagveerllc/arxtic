@@ -11,9 +11,9 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '@/core/services/api.service';
 import { ReviewsApiService } from '@/core/services/reviews-api';
-import { ToastService, Dialog } from '@jagveer/platform/ui';
+import { ToastService, Dialog } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
-import { RelativeTimePipe, formatDate } from '@jagveer/platform/i18n';
+import { RelativeTimePipe, formatDate } from '@jagveerllc/platform/i18n';
 import type { UserRef } from '@/api/documents';
 import {
   MAX_VERIFICATION_NOTE_LENGTH,

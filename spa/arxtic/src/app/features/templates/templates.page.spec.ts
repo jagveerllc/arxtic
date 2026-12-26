@@ -6,11 +6,11 @@ import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/te
 import { testDocumentDetail, testProject, testSource } from '@/features/projects/testing';
 import { ProjectCredentialsStore } from '@/features/sources/accounts/credentials.store';
 import { ConnectFlow } from '@/features/sources/accounts/connect-flow';
-import { ToastService } from '@jagveer/platform/ui';
-import { SKIP_ERROR_TOAST } from '@jagveer/platform/http';
+import { ToastService } from '@jagveerllc/platform/ui';
+import { SKIP_ERROR_TOAST } from '@jagveerllc/platform/http';
 import { testCredential, testDescriptor, testGoogleAccount } from '@/features/sources/testing';
 import type { TemplateSummary } from '@/api/sections';
-import type { WorkspaceRole } from '@jagveer/platform/shell';
+import type { WorkspaceRole } from '@jagveerllc/platform/shell';
 import { templateTimeZone } from '@/features/editor/live-sections/section-state';
 import { TemplatesPageComponent } from './templates.page';
 

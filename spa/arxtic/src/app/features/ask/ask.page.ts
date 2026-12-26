@@ -10,8 +10,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Assistant, TurnDetails } from '@jagveer/platform/assistant';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { Assistant, TurnDetails } from '@jagveerllc/platform/assistant';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import { APP_CONFIG } from '@/core/config';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { MAX_PROMPT } from '@/features/assistant/assistant-api';

@@ -13,8 +13,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { Fragment } from '@tiptap/pm/model';
 import { finalize, switchMap, take, takeWhile, timer } from 'rxjs';
-import { formatNumber } from '@jagveer/platform/i18n';
-import { Dialog } from '@jagveer/platform/ui';
+import { formatNumber } from '@jagveerllc/platform/i18n';
+import { Dialog } from '@jagveerllc/platform/ui';
 import { APP_CONFIG } from '@/core/config';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { AddSourceFormComponent } from '@/features/projects/add-source-form';
@@ -44,7 +44,7 @@ import {
 } from './section-state';
 import { RhythmFieldsComponent } from './rhythm-fields';
 import { SourcesApiService } from '@/core/services/sources-api';
-import { modelLabel } from '@jagveer/platform/shell';
+import { modelLabel } from '@jagveerllc/platform/shell';
 
 /** What the form edits: a section's settings, with its inputs as the API takes them. */
 export interface SectionFormValue {

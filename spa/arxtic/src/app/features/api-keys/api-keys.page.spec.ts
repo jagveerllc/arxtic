@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideStubAuth, StubAuthProvider } from '@jagveer/platform/testing';
+import { provideStubAuth, StubAuthProvider } from '@jagveerllc/platform/testing';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
-import type { Workspace } from '@jagveer/platform/shell';
+import type { Workspace } from '@jagveerllc/platform/shell';
 import { ApiKeysPage } from './api-keys.page';
 
 const url = '/api/workspaces/acme/api-keys';

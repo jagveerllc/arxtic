@@ -13,7 +13,7 @@ import { Subject, catchError, debounceTime, map, of, switchMap } from 'rxjs';
 import type { Editor } from '@tiptap/core';
 import { DocumentsApiService } from '@/core/services/documents-api';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
-import { Dialog } from '@jagveer/platform/ui';
+import { Dialog } from '@jagveerllc/platform/ui';
 import { MAX_TITLE_LENGTH, type DocumentSummary } from '@/api/documents';
 import { EDITOR_EDITABLE } from '../node-views/editable';
 import { MODE_LABELS } from '../live-sections/section-state';

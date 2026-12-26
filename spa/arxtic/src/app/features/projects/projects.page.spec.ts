@@ -5,7 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import { testProject } from './testing';
 import type { Project } from '@/api/types';
-import type { WorkspaceRole } from '@jagveer/platform/shell';
+import type { WorkspaceRole } from '@jagveerllc/platform/shell';
 import { ProjectsPageComponent } from './projects.page';
 
 async function render(

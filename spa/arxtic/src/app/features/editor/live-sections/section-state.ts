@@ -9,7 +9,7 @@ import type {
   SectionMode,
   Weekday,
 } from '@/api/sections';
-import { region } from '@jagveer/platform/i18n';
+import { region } from '@jagveerllc/platform/i18n';
 import { counted } from '@/shared/utils/words';
 
 /** A run this page started (Update now), followed over the job stream. */

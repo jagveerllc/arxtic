@@ -1,12 +1,12 @@
 import { DestroyRef, Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
-import { problemCode } from '@jagveer/platform/http';
+import { problemCode } from '@jagveerllc/platform/http';
 import { Subject, Subscription, firstValueFrom } from 'rxjs';
 import type { Fragment } from '@tiptap/pm/model';
 import type { Editor } from '@tiptap/core';
 import { isUuid, listSuggestions, type SuggestionListing } from '@arxtic/doc-core';
 import { SectionsApiService } from '@/core/services/sections-api';
 import { JobStreams } from '@/core/services/job-streams';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import type { DocumentDetail } from '@/api/documents';
 import {

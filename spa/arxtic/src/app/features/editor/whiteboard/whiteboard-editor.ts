@@ -28,7 +28,7 @@ import {
   type WhiteboardScene,
   type WhiteboardSize,
 } from '@arxtic/doc-core';
-import { DialogFocusDirective } from '@jagveer/platform/ui';
+import { DialogFocusDirective } from '@jagveerllc/platform/ui';
 import { EDITOR_EDITABLE } from '../node-views/editable';
 import { OpenDrafts } from '../open-drafts';
 import {

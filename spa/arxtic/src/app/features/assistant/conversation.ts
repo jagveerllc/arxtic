@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, computed, inject, signal } from '@angular/core';
-import type { AssistantSource, AssistantTurn } from '@jagveer/platform/assistant';
-import { errorMessage } from '@jagveer/platform/http';
+import type { AssistantSource, AssistantTurn } from '@jagveerllc/platform/assistant';
+import { errorMessage } from '@jagveerllc/platform/http';
 import { isPublicHref } from '@arxtic/doc-core';
 import {
   type Observable,

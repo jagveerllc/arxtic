@@ -15,8 +15,8 @@ import { Subscription } from 'rxjs';
 import { ApiService } from '@/core/services/api.service';
 import { DocumentsApiService } from '@/core/services/documents-api';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
-import { Palette, isApplePlatform } from '@jagveer/platform/palette';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
+import { Palette, isApplePlatform } from '@jagveerllc/platform/palette';
 import { ProjectsStore } from '@/features/projects/projects.store';
 import { snippetParts, type SearchFilters, type SearchHit } from '@/api/documents';
 

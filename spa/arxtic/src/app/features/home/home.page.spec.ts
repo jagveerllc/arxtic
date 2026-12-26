@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { SKIP_ERROR_TOAST } from '@jagveer/platform/http';
+import { SKIP_ERROR_TOAST } from '@jagveerllc/platform/http';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import { testDocument, testDocumentDetail, testProject } from '@/features/projects/testing';
 import { templateTimeZone } from '@/features/editor/live-sections/section-state';
@@ -10,7 +10,7 @@ import type { DocumentSummary } from '@/api/documents';
 import type { TemplateSummary } from '@/api/sections';
 import type { SharedDocument } from '@/api/sharing';
 import { testSharedDocument } from '@/features/sharing/testing';
-import type { WorkspaceRole } from '@jagveer/platform/shell';
+import type { WorkspaceRole } from '@jagveerllc/platform/shell';
 import { HomePageComponent } from './home.page';
 
 const DOCUMENTS_URL = '/api/workspaces/acme/documents';

@@ -14,15 +14,15 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { AuthService } from '@jagveer/platform/auth';
-import { AppLogo } from '@jagveer/platform/config';
-import { Palette, PaletteButton } from '@jagveer/platform/palette';
+import { AuthService } from '@jagveerllc/platform/auth';
+import { AppLogo } from '@jagveerllc/platform/config';
+import { Palette, PaletteButton } from '@jagveerllc/platform/palette';
 import {
   HomeScreenSuggestion,
   InstanceFooter,
   keepWorkspace,
   pageLayout,
-} from '@jagveer/platform/shell';
+} from '@jagveerllc/platform/shell';
 import { filter } from 'rxjs';
 import { APP_CONFIG } from '@/core/config';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';

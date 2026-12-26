@@ -12,9 +12,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { asProblem } from '@jagveer/platform/http';
+import { asProblem } from '@jagveerllc/platform/http';
 import { APP_CONFIG } from '@/core/config';
-import { Dialog, TabDirective, TabListDirective, ToastService } from '@jagveer/platform/ui';
+import { Dialog, TabDirective, TabListDirective, ToastService } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { SOURCE_PROBLEMS } from '@/api/sources';
 import type { ConnectorType, SecretsProblem, Source, SourceHookSummary } from '@/api/types';

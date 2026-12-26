@@ -1,6 +1,6 @@
 import { Component, computed, OnInit, inject, input, output, signal } from '@angular/core';
 import { HttpEventType } from '@angular/common/http';
-import { Dialog } from '@jagveer/platform/ui';
+import { Dialog } from '@jagveerllc/platform/ui';
 import { ArchivesApiService } from '@/core/services/archives-api';
 import { ArchiveProgressComponent } from './archive-progress';
 import { ZIP_ACCEPT, isZipFile, type ArchiveView } from '@/api/archives';

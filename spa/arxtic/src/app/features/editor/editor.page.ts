@@ -34,13 +34,13 @@ import { isChangeOrigin } from '@tiptap/extension-collaboration';
 import type { Transaction } from '@tiptap/pm/state';
 import { isUuid, type SuggestRefusal } from '@arxtic/doc-core';
 import { DocumentsApiService } from '@/core/services/documents-api';
-import { AuthService, DeviceDrafts } from '@jagveer/platform/auth';
+import { AuthService, DeviceDrafts } from '@jagveerllc/platform/auth';
 import {
   ConfirmDialogComponent,
   CopyField,
   ToastService,
   scrollBehavior,
-} from '@jagveer/platform/ui';
+} from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { ProjectsStore } from '@/features/projects/projects.store';
 import { type DocumentAccess, type DocumentDetail } from '@/api/documents';

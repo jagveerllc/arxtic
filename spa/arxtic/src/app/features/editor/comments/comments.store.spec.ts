@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { SKIP_ERROR_TOAST } from '@jagveer/platform/http';
+import { SKIP_ERROR_TOAST } from '@jagveerllc/platform/http';
 import type { JSONContent } from '@tiptap/core';
 import { TextSelection } from '@tiptap/pm/state';
 import { provideSettings, provideTestWorkspaces } from '@/core/testing';

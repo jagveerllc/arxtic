@@ -9,6 +9,7 @@ upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting
 - **Source code** in the footer leads to the source of exactly the release that runs. If you host Arxtic with changed code, set
   `Links:source` to yours ([settings](docs/shared-settings.md)).
 - [TRADEMARKS.md](TRADEMARKS.md) says how the names and logos may be used.
+- Anyone can build this release from its source. What the apps share comes from npmjs.com and nuget.org, so a build needs no login.
 
 ## 0.36.1 (2026-12-26)
 
@@ -469,7 +470,7 @@ Arxtic now builds on versioned shared packages, with a few fixes to sign-in and 
 settings, the API, the chart or the database schema.
 
 - The design tokens, shared controls and shared app code (sign-in, footer, settings, community pages, workspace
-  home) now come from two versioned packages, `@jagveer/design` and `@jagveer/platform`, and the shared backend code
+  home) now come from two versioned packages, `@jagveerllc/design` and `@jagveerllc/platform`, and the shared backend code
   from the `Jagveer.Platform` .NET packages. The repository carries the exact archives (`spa/arxtic/vendor/`,
   `backend/vendor/`), so building from source needs no extra registry or token.
 - Sign-in state is kept per identity provider and client, so installations that share an origin no longer disturb

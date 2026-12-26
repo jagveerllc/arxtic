@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { SourcesApiService } from '@/core/services/sources-api';
-import { ToastService, ConfirmDialogComponent } from '@jagveer/platform/ui';
+import { ToastService, ConfirmDialogComponent } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import type { CredentialProvider, ProjectCredential } from '@/api/sources';
 import { ConnectorCatalog } from '../connector-catalog';
 import { SourceIconComponent } from '../source-icon';

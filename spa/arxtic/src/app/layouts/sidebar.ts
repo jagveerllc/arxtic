@@ -13,10 +13,10 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { AppLogo } from '@jagveer/platform/config';
-import { Notifications } from '@jagveer/platform/notifications';
-import { type NavItem, UserMenu, WorkspaceSwitcher } from '@jagveer/platform/shell';
-import { initial } from '@jagveer/platform/ui';
+import { AppLogo } from '@jagveerllc/platform/config';
+import { Notifications } from '@jagveerllc/platform/notifications';
+import { type NavItem, UserMenu, WorkspaceSwitcher } from '@jagveerllc/platform/shell';
+import { initial } from '@jagveerllc/platform/ui';
 import { APP_CONFIG } from '@/core/config';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { REVIEW_POLL_MS, ReviewStore } from '@/features/changes/review.store';

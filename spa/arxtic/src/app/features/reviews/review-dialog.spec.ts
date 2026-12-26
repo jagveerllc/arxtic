@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { provideTestApi } from '@jagveer/platform/testing';
+import { provideTestApi } from '@jagveerllc/platform/testing';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import {
@@ -10,7 +10,7 @@ import {
   type DocumentReview,
   type DocumentReviewDetail,
 } from '@/api/reviews';
-import type { WorkspaceRole } from '@jagveer/platform/shell';
+import type { WorkspaceRole } from '@jagveerllc/platform/shell';
 import { ProjectReviewCardComponent } from './project-review-card';
 import { ReviewDialogComponent } from './review-dialog';
 import { ReviewBadgeComponent } from './review-badge';

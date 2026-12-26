@@ -3,12 +3,12 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import type { InstanceLink } from '@jagveer/platform/config';
-import { provideStubAuth, StubAuthProvider } from '@jagveer/platform/testing';
+import type { InstanceLink } from '@jagveerllc/platform/config';
+import { provideStubAuth, StubAuthProvider } from '@jagveerllc/platform/testing';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import { REVIEW_POLL_MS } from '@/features/changes/review.store';
 import { testDocument, testProject } from '@/features/projects/testing';
-import type { Workspace } from '@jagveer/platform/shell';
+import type { Workspace } from '@jagveerllc/platform/shell';
 import { MainLayoutComponent } from './main-layout';
 
 @Component({ standalone: true, template: '<p data-testid="page">page</p>' })

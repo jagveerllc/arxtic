@@ -9,9 +9,9 @@ import {
   type ActivityEntry,
   type ActivityTarget,
 } from '@/api/activity';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { LoadMore, pagedList } from '@jagveer/platform/lists';
-import { initial } from '@jagveer/platform/ui';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { LoadMore, pagedList } from '@jagveerllc/platform/lists';
+import { initial } from '@jagveerllc/platform/ui';
 import { activitySentence, type ActivityPart } from './activity-sentence';
 
 interface Row {

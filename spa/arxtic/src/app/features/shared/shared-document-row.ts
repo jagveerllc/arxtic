@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import type { SharedDocument } from '@/api/sharing';
 import { accessLabel } from '@/features/sharing/access-label';
 

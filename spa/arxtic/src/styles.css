@@ -1,7 +1,7 @@
 @import 'tailwindcss';
-@import '@jagveer/design/tailwind.css';
-@import '@jagveer/design/instance.css';
+@import '@jagveerllc/design/tailwind.css';
+@import '@jagveerllc/design/instance.css';
 @import './accent.css';
 @import './styles/editor.css';
 @import './styles/live.css';
-@source '../node_modules/@jagveer/platform/fesm2022/*.mjs';
+@source '../node_modules/@jagveerllc/platform/fesm2022/*.mjs';

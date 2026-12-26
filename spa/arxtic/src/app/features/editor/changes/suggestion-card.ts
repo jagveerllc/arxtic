@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import type { Suggestion, SuggestionEdit } from '@/api/sections';
 import { CitationListComponent } from '@/features/changes/citation-list';
 import { authorLabel, citedSources, reasonLabel } from '@/features/changes/suggestion-text';

@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import { citationHref, type CitedSource } from './suggestion-text';
 
 /**

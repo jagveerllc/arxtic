@@ -8,7 +8,7 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Editor, type JSONContent } from '@tiptap/core';
-import type { Workspace } from '@jagveer/platform/shell';
+import type { Workspace } from '@jagveerllc/platform/shell';
 import { Subject, type Observable } from 'rxjs';
 import { JobStreams } from '@/core/services/job-streams';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';

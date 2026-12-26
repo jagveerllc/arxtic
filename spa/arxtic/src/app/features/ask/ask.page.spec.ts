@@ -20,7 +20,7 @@ import {
   testCited,
   testRun,
 } from '@/features/assistant/testing';
-import type { Workspace } from '@jagveer/platform/shell';
+import type { Workspace } from '@jagveerllc/platform/shell';
 import { AskPageComponent } from './ask.page';
 
 const DOC = '33333333-3333-4333-8333-333333333333';

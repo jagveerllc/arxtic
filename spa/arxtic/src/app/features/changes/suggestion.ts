@@ -1,5 +1,5 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import type { SuggestionChange } from '@arxtic/doc-core';
 import type { Suggestion, SuggestionEdit } from '@/api/sections';
 import { CitationListComponent } from './citation-list';

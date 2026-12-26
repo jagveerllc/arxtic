@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { diffDocs, markdownToDoc, type DocDiff } from '@arxtic/doc-core';
 import { provideSettings, provideTestWorkspaces } from '@/core/testing';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import type { Version } from '@/api/documents';
 import { testEditor } from '../testing';
 import { HistoryPanelComponent } from './history-panel';

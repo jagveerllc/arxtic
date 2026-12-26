@@ -2,7 +2,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { RouterLink } from '@angular/router';
 import { ApiService } from '@/core/services/api.service';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import { SourceHealthComponent } from './source-health';
 import { SourceIconComponent } from './source-icon';
 import { connectorLabel, hasCheckInterval, intervalLabel, sourceTarget } from './source-display';

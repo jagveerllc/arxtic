@@ -14,7 +14,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom, type Subscription } from 'rxjs';
 import { AngularNodeViewComponent } from 'ngx-tiptap';
 import { blockSuggestion, isUuid } from '@arxtic/doc-core';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import { redrawDiagramsOnThemeChange, renderDiagrams } from '@/features/public/public-mermaid';
 import { EDITOR_DOCUMENT_API } from '../editor-document-api';
 import { EDITOR_EDITABLE } from '../node-views/editable';

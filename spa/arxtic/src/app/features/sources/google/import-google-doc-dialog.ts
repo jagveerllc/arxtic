@@ -1,6 +1,6 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { DocumentsApiService } from '@/core/services/documents-api';
-import { ToastService, Dialog } from '@jagveer/platform/ui';
+import { ToastService, Dialog } from '@jagveerllc/platform/ui';
 import { importWarnings, type DocumentDetail } from '@/api/documents';
 import { type DriveFile, DriveFileComponent } from './drive-file';
 

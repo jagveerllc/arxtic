@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import { ReviewBadgeComponent } from '@/features/reviews/review-badge';
 import { RestrictedMarkComponent } from '@/features/sharing/restricted-mark';
 import type { DocumentSummary } from '@/api/documents';

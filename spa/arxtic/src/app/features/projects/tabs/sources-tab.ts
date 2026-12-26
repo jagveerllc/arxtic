@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { catchError, of } from 'rxjs';
-import { ToastService, ConfirmDialogComponent } from '@jagveer/platform/ui';
+import { ToastService, ConfirmDialogComponent } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import { AddSourceFormComponent } from '../add-source-form';
 import { SourceHealthComponent } from '@/features/sources/source-health';
 import { SourceIconComponent } from '@/features/sources/source-icon';

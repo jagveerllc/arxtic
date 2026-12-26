@@ -1,4 +1,4 @@
-import { region } from '@jagveer/platform/i18n';
+import { region } from '@jagveerllc/platform/i18n';
 
 /** How many there are of something, in the reader's language. */
 export const counted = {

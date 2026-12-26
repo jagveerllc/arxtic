@@ -14,7 +14,7 @@ import { ArchivesApiService } from '@/core/services/archives-api';
 import { JobStreams } from '@/core/services/job-streams';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { isFinished, type ArchiveView } from '@/api/archives';
-import { formatDate } from '@jagveer/platform/i18n';
+import { formatDate } from '@jagveerllc/platform/i18n';
 import { counted } from '@/shared/utils/words';
 
 /** How often the archive is read again when its job's stream can't be followed. */

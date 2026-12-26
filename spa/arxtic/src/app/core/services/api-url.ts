@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { inlineErrors } from '@jagveer/platform/http';
+import { inlineErrors } from '@jagveerllc/platform/http';
 import { environment } from '../../../environments/environment';
 
 /**

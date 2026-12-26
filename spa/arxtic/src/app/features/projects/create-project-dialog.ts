@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal, output } from '@angular/core';
-import { Dialog, ToastService } from '@jagveer/platform/ui';
+import { Dialog, ToastService } from '@jagveerllc/platform/ui';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '@/core/services/api.service';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';

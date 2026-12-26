@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideSettings, provideTestWorkspaces } from '@/core/testing';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { copyTitle, type DocumentSummary } from '@/api/documents';
 import { testDocument, testDocumentDetail, testProject } from './testing';
 import { DuplicateDocumentDialogComponent } from './duplicate-document-dialog';

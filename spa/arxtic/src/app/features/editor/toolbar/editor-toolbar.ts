@@ -21,7 +21,7 @@ import {
   keepCaretCurrent,
   keepSelectionCurrent,
 } from '../live-sections/keep-current';
-import { MenuKeysDirective } from '@jagveer/platform/ui';
+import { MenuKeysDirective } from '@jagveerllc/platform/ui';
 import { RovingToolbar } from './roving-toolbar';
 
 /** A signal that changes on every editor transaction, for state read from the editor (active marks, undo). */

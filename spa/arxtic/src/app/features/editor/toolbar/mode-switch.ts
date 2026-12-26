@@ -11,7 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { EditorIconComponent, type IconName } from '../icons';
-import { MenuKeysDirective } from '@jagveer/platform/ui';
+import { MenuKeysDirective } from '@jagveerllc/platform/ui';
 
 /** How someone works on the document (C20): changing it, suggesting changes, or reading it as accepted. */
 export type EditorMode = 'editing' | 'suggesting' | 'viewing';

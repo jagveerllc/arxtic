@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize, switchMap } from 'rxjs';
-import { ToastService, ConfirmDialogComponent } from '@jagveer/platform/ui';
+import { ToastService, ConfirmDialogComponent } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { ProjectsStore } from '@/features/projects/projects.store';
 import type { DocumentDetail } from '@/api/documents';

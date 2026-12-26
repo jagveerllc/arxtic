@@ -6,9 +6,9 @@ import {
   makeEnvironmentProviders,
   provideEnvironmentInitializer,
 } from '@angular/core';
-import type { InstanceLink } from '@jagveer/platform/config';
-import { type Workspace, Workspaces } from '@jagveer/platform/shell';
-import { provideTestConfig, testWorkspace as aWorkspace } from '@jagveer/platform/testing';
+import type { InstanceLink } from '@jagveerllc/platform/config';
+import { type Workspace, Workspaces } from '@jagveerllc/platform/shell';
+import { provideTestConfig, testWorkspace as aWorkspace } from '@jagveerllc/platform/testing';
 import type { AppSettings } from './config';
 import { WorkspaceService } from './workspaces/workspace.service';
 

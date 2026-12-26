@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import type { Editor } from '@tiptap/core';
-import { Assistant, TurnDetails } from '@jagveer/platform/assistant';
-import { scrollBehavior } from '@jagveer/platform/ui';
+import { Assistant, TurnDetails } from '@jagveerllc/platform/assistant';
+import { scrollBehavior } from '@jagveerllc/platform/ui';
 import {
   MAX_PROMPT,
   MAX_SELECTION,

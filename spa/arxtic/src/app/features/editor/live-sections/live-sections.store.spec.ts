@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TextSelection } from '@tiptap/pm/state';
-import { ToastService } from '@jagveer/platform/ui';
-import { SKIP_ERROR_TOAST } from '@jagveer/platform/http';
+import { ToastService } from '@jagveerllc/platform/ui';
+import { SKIP_ERROR_TOAST } from '@jagveerllc/platform/http';
 import { sectionScope, selectionDraft } from './keep-current';
 import { SUGGESTIONS_LAG_RETRY_MS } from './live-sections.store';
 import {

@@ -97,7 +97,7 @@ services:
       # Every workspace's plan: small limits, which the limit scenarios reach.
       LIMITS: '{"projects": 2, "live_sections": 12, "members": null, "guests": null, "storage_mb": null}'
     volumes:
-      - ./spa/arxtic/node_modules/@jagveer/platform/test-accounts:/accounts:ro
+      - ./spa/arxtic/node_modules/@jagveerllc/platform/test-accounts:/accounts:ro
     ports:
       - "127.0.0.1:${ACCOUNTS_PORT:-17882}:8080"
     healthcheck:

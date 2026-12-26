@@ -1,6 +1,6 @@
 import { Injectable, computed, inject } from '@angular/core';
-import { Notifications } from '@jagveer/platform/notifications';
-import { type NavItem, shownPages } from '@jagveer/platform/shell';
+import { Notifications } from '@jagveerllc/platform/notifications';
+import { type NavItem, shownPages } from '@jagveerllc/platform/shell';
 import { APP_CONFIG } from '@/core/config';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { withEnglish } from '@/features/palette/words';

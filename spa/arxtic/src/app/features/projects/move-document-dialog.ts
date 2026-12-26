@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { Dialog, ToastService } from '@jagveer/platform/ui';
+import { Dialog, ToastService } from '@jagveerllc/platform/ui';
 import type { DocumentDetail } from '@/api/documents';
 import { DocumentsApiService } from '@/core/services/documents-api';
 import { ProjectsStore } from './projects.store';

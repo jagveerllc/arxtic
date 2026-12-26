@@ -10,7 +10,7 @@ import {
 } from '@/features/sources/testing';
 import type { ProjectCredential } from '@/api/sources';
 import { testSource } from '../testing';
-import type { WorkspaceRole } from '@jagveer/platform/shell';
+import type { WorkspaceRole } from '@jagveerllc/platform/shell';
 import type { Source } from '@/api/types';
 import { SourcesTabComponent } from './sources-tab';
 

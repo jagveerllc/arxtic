@@ -7,7 +7,7 @@ import { testGoogleAccount } from '@/features/sources/testing';
 import { testDocument, testDocumentDetail, testProject } from '../testing';
 import { StarredDocumentsStore } from '../starred.store';
 import type { DocumentSummary } from '@/api/documents';
-import type { WorkspaceRole } from '@jagveer/platform/shell';
+import type { WorkspaceRole } from '@jagveerllc/platform/shell';
 import type { ConnectorType } from '@/api/types';
 import { DocumentsTabComponent } from './documents-tab';
 

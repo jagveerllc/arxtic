@@ -8,9 +8,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { HiddenNotice } from '@jagveer/platform/accounts';
-import { ShareDialog } from '@jagveer/platform/sharing';
-import { ConfirmService, CopyField } from '@jagveer/platform/ui';
+import { HiddenNotice } from '@jagveerllc/platform/accounts';
+import { ShareDialog } from '@jagveerllc/platform/sharing';
+import { ConfirmService, CopyField } from '@jagveerllc/platform/ui';
 import type { PublicPage, PublicPageRequest, Sharing } from '@/api/sharing';
 import { APP_CONFIG } from '@/core/config';
 import { SharingApiService } from '@/core/services/sharing-api';

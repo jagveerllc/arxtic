@@ -1,6 +1,6 @@
 import { DOCUMENT, Injectable, inject, signal } from '@angular/core';
 import { Subject } from 'rxjs';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { SourcesApiService } from '@/core/services/sources-api';
 import type { CredentialProvider } from '@/api/sources';
 import { isWebUrl } from '../connector-forms/connector-form';

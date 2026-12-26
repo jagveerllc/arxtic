@@ -1,7 +1,7 @@
 import { Component, ElementRef, afterRenderEffect, computed, inject, input } from '@angular/core';
 import type { Editor } from '@tiptap/core';
 import { suggestionChanges, type SuggestionChange } from '@arxtic/doc-core';
-import { scrollBehavior } from '@jagveer/platform/ui';
+import { scrollBehavior } from '@jagveerllc/platform/ui';
 import type { Suggestion } from '@/api/sections';
 import { RejectReasonsComponent } from '@/features/changes/reject-reasons';
 import { SuggestionComponent } from '@/features/changes/suggestion';

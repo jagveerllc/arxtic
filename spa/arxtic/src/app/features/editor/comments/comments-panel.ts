@@ -9,8 +9,8 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ConfirmDialogComponent, scrollBehavior } from '@jagveer/platform/ui';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { ConfirmDialogComponent, scrollBehavior } from '@jagveerllc/platform/ui';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { counted } from '@/shared/utils/words';
 import { EDITOR_DOCUMENT_API } from '../editor-document-api';

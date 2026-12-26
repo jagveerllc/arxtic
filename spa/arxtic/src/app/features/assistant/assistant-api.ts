@@ -1,10 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { EventStreams } from '@jagveer/platform/http';
+import { EventStreams } from '@jagveerllc/platform/http';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { quiet, workspaceApiUrl } from '@/core/services/api-url';
-import { AiModelChoice } from '@jagveer/platform/shell';
+import { AiModelChoice } from '@jagveerllc/platform/shell';
 
 /** What the assistant is asked to do (C28.1); `workspace` is a question to the whole workspace (C49). */
 export type AssistantMode = 'ask' | 'refine' | 'draft' | 'suggest_sections' | 'check' | 'workspace';

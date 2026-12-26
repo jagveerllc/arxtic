@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import type { DeviceDrafts } from '@jagveer/platform/auth';
+import type { DeviceDrafts } from '@jagveerllc/platform/auth';
 import * as Y from 'yjs';
 import { KEEP_AFTER_MS, KeptEdits } from './kept-edits';
 

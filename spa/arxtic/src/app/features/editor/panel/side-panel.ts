@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, model, output } from '@angular/core';
-import { TabDirective, TabListDirective } from '@jagveer/platform/ui';
+import { TabDirective, TabListDirective } from '@jagveerllc/platform/ui';
 import type { Editor } from '@tiptap/core';
 import { APP_CONFIG } from '@/core/config';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';

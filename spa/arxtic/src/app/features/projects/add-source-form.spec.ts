@@ -12,7 +12,7 @@ import {
   testCredential,
 } from '@/features/sources/testing';
 import type { ConnectorDescriptor, ProjectCredential } from '@/api/sources';
-import type { WorkspaceRole } from '@jagveer/platform/shell';
+import type { WorkspaceRole } from '@jagveerllc/platform/shell';
 import { AddSourceFormComponent } from './add-source-form';
 
 interface RenderOptions {

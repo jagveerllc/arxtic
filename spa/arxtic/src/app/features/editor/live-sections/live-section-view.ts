@@ -10,8 +10,8 @@ import {
 } from '@angular/core';
 import { AngularNodeViewComponent, TiptapNodeViewContentDirective } from 'ngx-tiptap';
 import { blockSuggestion, isUuid } from '@arxtic/doc-core';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
-import { scrollBehavior } from '@jagveer/platform/ui';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
+import { scrollBehavior } from '@jagveerllc/platform/ui';
 import { unwrapSection } from './keep-current';
 import { EmbedsStore } from '../embeds/embeds.store';
 import { LiveSectionsStore } from './live-sections.store';

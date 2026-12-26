@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { EventStreams } from '@jagveer/platform/http';
+import { EventStreams } from '@jagveerllc/platform/http';
 import type { Observable } from 'rxjs';
 import type { JobUpdate } from '@/api/sections';
 import { environment } from '../../../environments/environment';

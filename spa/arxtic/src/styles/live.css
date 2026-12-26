@@ -1,7 +1,7 @@
 /*
  * Live sections (features/editor/live-sections, features/editor/changes): the section header and its banners,
  * suggestion styling and cards, the settings popover, "Keep this current", the Changes panel and the Sources panel.
- * Arxtic only; never in the shared @jagveer/design. The section's frame and body spacing come from editor.css.
+ * Arxtic only; never in the shared @jagveerllc/design. The section's frame and body spacing come from editor.css.
  */
 
 @keyframes live-fade {

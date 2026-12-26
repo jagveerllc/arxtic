@@ -1,14 +1,14 @@
-import { setRegion } from '@jagveer/platform/i18n';
+import { setRegion } from '@jagveerllc/platform/i18n';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { ToastService } from '@jagveer/platform/ui';
-import { provideTestApi } from '@jagveer/platform/testing';
+import { ToastService } from '@jagveerllc/platform/ui';
+import { provideTestApi } from '@jagveerllc/platform/testing';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import type { ConnectorDescriptor, ProjectCredential } from '@/api/sources';
-import type { WorkspaceRole } from '@jagveer/platform/shell';
+import type { WorkspaceRole } from '@jagveerllc/platform/shell';
 import {
   CATALOG_URL,
   CREDENTIALS_URL,

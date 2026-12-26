@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideSettings, provideTestWorkspaces } from '@/core/testing';
 import { testDocumentDetail } from './testing';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { CreateDocumentDialogComponent } from './create-document-dialog';
 
 const DOCUMENTS_URL = '/api/workspaces/acme/documents';

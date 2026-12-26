@@ -10,8 +10,8 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '@/core/services/api.service';
-import { ChannelCard, type ChannelEvent } from '@jagveer/platform/channels';
-import { ToastService, ConfirmDialogComponent } from '@jagveer/platform/ui';
+import { ChannelCard, type ChannelEvent } from '@jagveerllc/platform/channels';
+import { ToastService, ConfirmDialogComponent } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { workspaceApiUrl } from '@/core/services/api-url';
 import { ArchiveHistoryComponent } from '@/features/archives/archive-history';

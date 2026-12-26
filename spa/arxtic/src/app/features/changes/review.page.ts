@@ -1,6 +1,6 @@
 import { Component, ElementRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { SingleKeys } from '@jagveer/platform/palette';
+import { SingleKeys } from '@jagveerllc/platform/palette';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { ProjectsStore } from '@/features/projects/projects.store';
 import { RejectReasonsComponent } from './reject-reasons';

@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Dialog, ToastService } from '@jagveer/platform/ui';
+import { Dialog, ToastService } from '@jagveerllc/platform/ui';
 import { DocumentsApiService } from '@/core/services/documents-api';
 import { ProjectsStore } from './projects.store';
 import {

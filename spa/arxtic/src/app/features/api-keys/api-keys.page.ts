@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import {
   type ApiKeyPermission,
   ApiKeysPage as SharedApiKeysPage,
-} from '@jagveer/platform/accounts';
+} from '@jagveerllc/platform/accounts';
 import { APP_CONFIG } from '@/core/config';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 

@@ -3,16 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Palette } from '@jagveer/platform/palette';
-import { provideStubAuth, StubAuthProvider } from '@jagveer/platform/testing';
+import { Palette } from '@jagveerllc/platform/palette';
+import { provideStubAuth, StubAuthProvider } from '@jagveerllc/platform/testing';
 import type { AppSettings } from '@/core/config';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import { testDocument, testProject } from '@/features/projects/testing';
-import type { Workspace } from '@jagveer/platform/shell';
+import type { Workspace } from '@jagveerllc/platform/shell';
 import type { SearchHit } from '@/api/documents';
 import { clearTranslations } from '@angular/localize';
-import { startLanguage } from '@jagveer/platform/i18n';
-import { testConfig } from '@jagveer/platform/testing';
+import { startLanguage } from '@jagveerllc/platform/i18n';
+import { testConfig } from '@jagveerllc/platform/testing';
 import { PaletteComponent, looksLikeQuestion } from './palette';
 
 @Component({ standalone: true, template: '<p>page</p>' })

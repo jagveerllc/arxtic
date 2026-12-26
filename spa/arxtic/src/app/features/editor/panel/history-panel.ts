@@ -11,8 +11,8 @@ import {
 import { forkJoin, of } from 'rxjs';
 import type { Editor, JSONContent } from '@tiptap/core';
 import { diffDocs, type DocDiff } from '@arxtic/doc-core';
-import { ToastService, ConfirmDialogComponent } from '@jagveer/platform/ui';
-import { RelativeTimePipe } from '@jagveer/platform/i18n';
+import { ToastService, ConfirmDialogComponent } from '@jagveerllc/platform/ui';
+import { RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import type { Version } from '@/api/documents';
 import { EditorApiService, type VersionContent } from '../editor-api';
 import { EditorIconComponent } from '../icons';

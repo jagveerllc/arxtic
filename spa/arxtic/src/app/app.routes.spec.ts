@@ -9,7 +9,7 @@ import {
   type Routes,
 } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { provideStubAuth, StubAuthProvider } from '@jagveer/platform/testing';
+import { provideStubAuth, StubAuthProvider } from '@jagveerllc/platform/testing';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import { COLLAB_PROVIDER_FACTORY } from '@/features/editor/collab/collab-session';
 import { fakeProviders, stubLayout, testToken } from '@/features/editor/testing';

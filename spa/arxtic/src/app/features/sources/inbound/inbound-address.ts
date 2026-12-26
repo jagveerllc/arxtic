@@ -1,6 +1,6 @@
 import { Component, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { SourcesApiService } from '@/core/services/sources-api';
-import { ConfirmDialogComponent, CopyField, ToastService } from '@jagveer/platform/ui';
+import { ConfirmDialogComponent, CopyField, ToastService } from '@jagveerllc/platform/ui';
 import type { Source } from '@/api/types';
 
 /**

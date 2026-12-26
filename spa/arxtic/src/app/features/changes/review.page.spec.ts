@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { SKIP_ERROR_TOAST } from '@jagveer/platform/http';
-import { SingleKeys } from '@jagveer/platform/palette';
+import { SKIP_ERROR_TOAST } from '@jagveerllc/platform/http';
+import { SingleKeys } from '@jagveerllc/platform/palette';
 import type { WaitingChange } from '@/api/sections';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import {

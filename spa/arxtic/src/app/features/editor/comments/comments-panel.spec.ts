@@ -1,4 +1,4 @@
-import { setRegion } from '@jagveer/platform/i18n';
+import { setRegion } from '@jagveerllc/platform/i18n';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';

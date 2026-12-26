@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ConnectPage as SharedConnectPage } from '@jagveer/platform/shell';
+import { ConnectPage as SharedConnectPage } from '@jagveerllc/platform/shell';
 
 /** `/connect`: what an assistant can do in Arxtic. The steps are the same in every app. */
 @Component({

@@ -1,5 +1,5 @@
 // What a person does in the account center, through the test API of the stand-in for Accounts
-// (@jagveer/platform/test-accounts, whose README lists the requests). The app hears of a change with the person's next token.
+// (@jagveerllc/platform/test-accounts, whose README lists the requests). The app hears of a change with the person's next token.
 import { ACCOUNTS } from './env.ts';
 
 export type Role = 'viewer' | 'member' | 'admin' | 'owner';

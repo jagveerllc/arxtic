@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { NodeSelection } from '@tiptap/pm/state';
 import type { Editor, JSONContent } from '@tiptap/core';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { EmbedPickerComponent, SEARCH_DEBOUNCE_MS } from '../embeds/embed-picker';
 import type { LiveValue } from '../embeds/embeds-api';
 import { EmbedsStore, pickEmbed } from '../embeds/embeds.store';

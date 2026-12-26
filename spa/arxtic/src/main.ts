@@ -1,5 +1,5 @@
-import { startLanguage } from '@jagveer/platform/i18n';
-import { startApp } from '@jagveer/platform/start';
+import { startLanguage } from '@jagveerllc/platform/i18n';
+import { startApp } from '@jagveerllc/platform/start';
 import type { AppSettings } from './app/core/config';
 
 /** The translations load before the app is imported, so that its words come out translated wherever they are. */

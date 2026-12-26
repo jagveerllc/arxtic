@@ -8,8 +8,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Dialog, ToastService } from '@jagveer/platform/ui';
-import { RegionDatePipe, RelativeTimePipe } from '@jagveer/platform/i18n';
+import { Dialog, ToastService } from '@jagveerllc/platform/ui';
+import { RegionDatePipe, RelativeTimePipe } from '@jagveerllc/platform/i18n';
 import type { WeeklyReportDetail } from '@/api/documents';
 import { DocumentsApiService } from '@/core/services/documents-api';
 import {

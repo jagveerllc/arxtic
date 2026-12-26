@@ -1,5 +1,5 @@
 import { Injectable, computed, inject } from '@angular/core';
-import { Workspaces } from '@jagveer/platform/shell';
+import { Workspaces } from '@jagveerllc/platform/shell';
 import { APP_CONFIG } from '@/core/config';
 
 /** The person's workspaces, with what only Arxtic asks about the current one. */

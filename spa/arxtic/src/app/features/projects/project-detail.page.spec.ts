@@ -4,7 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideSettings, provideTestWorkspaces } from '@/core/testing';
-import { ToastService } from '@jagveer/platform/ui';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { flushSourcesSetup } from '@/features/sources/testing';
 import { testDocument, testProject } from './testing';
 import { ProjectDetailPageComponent } from './project-detail.page';

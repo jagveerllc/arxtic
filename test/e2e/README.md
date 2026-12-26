@@ -2,7 +2,7 @@
 
 Scenarios that drive the real stack (nginx, the API, the worker, the collab service, PostgreSQL) in headless Chromium.
 `compose.e2e.yaml` adds what the app needs around it: the shared packages' stand-in for Accounts
-(`@jagveer/platform/test-accounts`: sign-in, workspaces, plans, usage), the stub model ([`../stub-model`](../stub-model/server.mjs), CONTRACTS C15) as the AI
+(`@jagveerllc/platform/test-accounts`: sign-in, workspaces, plans, usage), the stub model ([`../stub-model`](../stub-model/server.mjs), CONTRACTS C15) as the AI
 provider and the connector stub ([`../connector-stub`](../connector-stub/server.mjs), C41) as every source provider.
 Nothing reaches a real provider.
 
@@ -18,8 +18,7 @@ others if they're taken.
 
 ```bash
 # 1. The tools, once: the web app's packages (the stand-in for Accounts is in them), the test packages and Playwright's
-#    Chromium. packages.py logs npm in to the shared packages' registry for an hour.
-python3 -I cloudbuild/packages.py && export NPMRC="$HOME/.npmrc"
+#    Chromium.
 (cd spa/arxtic && npm ci)
 (cd test/e2e && npm ci && npx playwright install chromium)
 

@@ -9,7 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { DocumentsApiService } from '@/core/services/documents-api';
-import { CopyField, Dialog } from '@jagveer/platform/ui';
+import { CopyField, Dialog } from '@jagveerllc/platform/ui';
 import { ProjectsStore } from '@/features/projects/projects.store';
 import { ConnectorCatalog } from '@/features/sources/connector-catalog';
 import { ProjectCredentialsStore } from '@/features/sources/accounts/credentials.store';

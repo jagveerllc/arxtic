@@ -1,11 +1,11 @@
 import { Routes } from '@angular/router';
-import { authGuard } from '@jagveer/platform/auth';
+import { authGuard } from '@jagveerllc/platform/auth';
 import {
   type NotificationFilter,
   NotificationSettings,
   NotificationsPage,
-} from '@jagveer/platform/notifications';
-import { filesPage, settingsPages, workspaceSettingsPages } from '@jagveer/platform/settings';
+} from '@jagveerllc/platform/notifications';
+import { filesPage, settingsPages, workspaceSettingsPages } from '@jagveerllc/platform/settings';
 import {
   WorkspaceHomePage,
   WorkspaceShell,
@@ -13,7 +13,7 @@ import {
   signInRoutes,
   workspaceGuard,
   workspaceHomeGuard,
-} from '@jagveer/platform/shell';
+} from '@jagveerllc/platform/shell';
 import type { EditorPageComponent } from '@/features/editor/editor.page';
 import { templateLinkGuard } from '@/features/templates/template-link.guard';
 import { MainLayoutComponent } from '@/layouts';

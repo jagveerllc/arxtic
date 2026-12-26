@@ -1,4 +1,4 @@
-import type { AppOptions } from '@jagveer/platform/start';
+import type { AppOptions } from '@jagveerllc/platform/start';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { routes } from './app.routes';
 

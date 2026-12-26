@@ -1,5 +1,5 @@
-import { language } from '@jagveer/platform/i18n';
-import { paletteShortcuts, type ShortcutGroup } from '@jagveer/platform/palette';
+import { language } from '@jagveerllc/platform/i18n';
+import { paletteShortcuts, type ShortcutGroup } from '@jagveerllc/platform/palette';
 
 /**
  * The words that the search box finds a page or an action by besides its label. In another language that is its English

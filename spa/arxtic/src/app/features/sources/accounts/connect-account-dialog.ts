@@ -12,9 +12,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { problemCode } from '@jagveer/platform/http';
+import { problemCode } from '@jagveerllc/platform/http';
 import { SourcesApiService } from '@/core/services/sources-api';
-import { ToastService, Dialog } from '@jagveer/platform/ui';
+import { ToastService, Dialog } from '@jagveerllc/platform/ui';
 import { SOURCE_PROBLEMS, type CredentialKind, type CredentialProvider } from '@/api/sources';
 import { ConnectorCatalog } from '../connector-catalog';
 import { SourceIconComponent } from '../source-icon';

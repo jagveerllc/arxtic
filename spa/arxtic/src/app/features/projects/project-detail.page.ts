@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '@/core/services/api.service';
-import { TabDirective, TabListDirective } from '@jagveer/platform/ui';
+import { TabDirective, TabListDirective } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { DocumentsTabComponent } from './tabs/documents-tab';
 import { SourcesTabComponent } from './tabs/sources-tab';

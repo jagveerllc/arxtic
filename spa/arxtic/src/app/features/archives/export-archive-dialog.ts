@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
-import { Dialog } from '@jagveer/platform/ui';
+import { Dialog } from '@jagveerllc/platform/ui';
 import { ArchivesApiService } from '@/core/services/archives-api';
 import { ArchiveProgressComponent } from './archive-progress';
 import type { ArchiveView } from '@/api/archives';

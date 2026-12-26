@@ -32,8 +32,7 @@ docker/, charts/arxtic/, cloudbuild/    images, the Helm chart (ci/ has its chec
 
 ## Commands
 
-From the repository root. `python3 -I cloudbuild/packages.py` first: it logs npm in to the private registry of the
-shared packages for an hour and fills `backend/vendor/`.
+From the repository root:
 
 ```bash
 ./test.sh                                                  # every unit test suite

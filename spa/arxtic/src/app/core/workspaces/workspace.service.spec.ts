@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideStubAuth, StubAuthProvider } from '@jagveer/platform/testing';
+import { provideStubAuth, StubAuthProvider } from '@jagveerllc/platform/testing';
 import type { AppSettings } from '@/core/config';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import { WorkspaceService } from './workspace.service';

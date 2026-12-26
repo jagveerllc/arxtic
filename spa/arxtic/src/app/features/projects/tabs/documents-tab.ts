@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { DocumentsApiService } from '@/core/services/documents-api';
-import { ToastService, ConfirmDialogComponent } from '@jagveer/platform/ui';
+import { ToastService, ConfirmDialogComponent } from '@jagveerllc/platform/ui';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
 import { DocumentRowComponent } from '../document-row';
 import { CreateDocumentDialogComponent } from '../create-document-dialog';

@@ -4,7 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideSettings, provideTestWorkspaces, testWorkspace } from '@/core/testing';
 import { testDocument, testDocumentDetail, testProject } from '@/features/projects/testing';
-import type { WorkspaceRole } from '@jagveer/platform/shell';
+import type { WorkspaceRole } from '@jagveerllc/platform/shell';
 import { StarredDocumentsStore } from '@/features/projects/starred.store';
 import { TrashPageComponent } from './trash.page';
 

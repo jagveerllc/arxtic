@@ -15,7 +15,7 @@ import { Router } from '@angular/router';
 import { filter, repeat, take } from 'rxjs';
 import { APP_CONFIG } from '@/core/config';
 import { WorkspaceService } from '@/core/workspaces/workspace.service';
-import { Dialog } from '@jagveer/platform/ui';
+import { Dialog } from '@jagveerllc/platform/ui';
 import { ProjectsStore } from '@/features/projects/projects.store';
 import type { Source } from '@/api/types';
 import {
@@ -25,7 +25,7 @@ import {
   type AssistantStepEntry,
 } from './assistant-api';
 import { SourcesApiService } from '@/core/services/sources-api';
-import { AiModelChoice, modelLabel } from '@jagveer/platform/shell';
+import { AiModelChoice, modelLabel } from '@jagveerllc/platform/shell';
 
 /** The most sources a draft may start from (C28.5). */
 const MAX_SOURCES = 5;

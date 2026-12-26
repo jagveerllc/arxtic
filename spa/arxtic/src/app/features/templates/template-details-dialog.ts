@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { errorMessage } from '@jagveer/platform/http';
+import { errorMessage } from '@jagveerllc/platform/http';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Dialog } from '@jagveer/platform/ui';
+import { Dialog } from '@jagveerllc/platform/ui';
 import { SectionsApiService } from '@/core/services/sections-api';
 import {
   MAX_TEMPLATE_DESCRIPTION_LENGTH,

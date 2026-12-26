@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { type CanActivateFn, Router } from '@angular/router';
-import { Workspaces } from '@jagveer/platform/shell';
+import { Workspaces } from '@jagveerllc/platform/shell';
 
 /** `/templates/:key` opens that template's form in the last workspace used, else the personal one. */
 export const templateLinkGuard: CanActivateFn = async (route) => {

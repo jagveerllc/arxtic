@@ -5,7 +5,7 @@
 import type { DocumentAccess, UserRef } from './documents';
 import type { DocumentReview } from './reviews';
 import type { SectionMode, SectionState } from './sections';
-import type { WorkspaceRole } from '@jagveer/platform/shell';
+import type { WorkspaceRole } from '@jagveerllc/platform/shell';
 
 /** What a share or the link gives. Edit only to Members of the workspace, on a restricted document. */
 export type ShareAccess = DocumentAccess;
