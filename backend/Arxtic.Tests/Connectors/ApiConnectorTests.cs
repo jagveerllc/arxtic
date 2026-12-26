@@ -1,4 +1,5 @@
 using System.Net;
+using Arxtic.Application.Connectors;
 using Arxtic.Application.Sources;
 using Arxtic.Domain.Sources;
 using Arxtic.Infrastructure.Connectors;
@@ -15,7 +16,7 @@ public class ApiConnectorTests
     private const string Config = """{"url":"https://api.example.com/v1/rates","headers":{"Authorization":"Bearer secret-token","X-Team":"blue"}}""";
 
     private static ApiConnector Connector(FakeHttpMessageHandler handler) =>
-        new(TestOutbound.On(() => handler), NullLogger<ApiConnector>.Instance);
+        TestApi.Connector(TestOutbound.On(() => handler));
 
     [Fact]
     public async Task Changed_ThenNotModified_ThenUnchangedByHash_ThenChanged()
@@ -50,6 +51,46 @@ public class ApiConnectorTests
         result.Error.Should().Be("The source has a problem of its own right now (503).");
     }
 
+    [Theory]
+    [InlineData("https://api.example.com/v1/rates", "needs an address")]
+    [InlineData("""{"method":"GET"}""", "address")]
+    [InlineData("""{"url":"file:///etc/passwd"}""", "http")]
+    [InlineData("""{"url":"https://api.example.com/","method":"DELETE"}""", "GET or HEAD")]
+    [InlineData("""{"url":"http://api.example.com/","headers":{"X-Key":"k"}}""", "sent headers")]
+    [InlineData("""{"url":"https://api.example.com/","headers":{"Host":"metadata.internal"}}""", "Host can't be set")]
+    [InlineData("""{"url":"https://api.example.com/","headers":{"content-length":"0"}}""", "content-length can't be set")]
+    [InlineData("""{"url":"https://api.example.com/","headers":{"X Key":"k"}}""", "letters, digits and hyphens")]
+    [InlineData("""{"url":"https://api.example.com/","headers":{"X-Key":"s3cret\r\nX-Other: 1"}}""", "in one line")]
+    public async Task SettingsThatCouldNotBeSent_AreRefused_WhenTheyAreSavedAndWhenTheSourceIsRead(string config, string says)
+    {
+        var connector = Connector(new FakeHttpMessageHandler(_ => throw new InvalidOperationException("No requests here.")));
+
+        connector.ValidateConfig(config).Should().Contain(says).And.NotContain("s3cret");
+
+        // Settings from before a rule was made.
+        var source = new Source(Guid.NewGuid(), ConnectorType.Api, "Rates", config).Sealed();
+        await connector.Awaiting(c => c.FetchAsync(source, null, CancellationToken.None)).Should().ThrowAsync<SourceReadException>();
+    }
+
+    [Theory]
+    [InlineData("""{"url":"https://api.example.com/v1/rates"}""")]
+    [InlineData("""{"url":"http://api.example.com/v1/rates","method":"head"}""")]
+    [InlineData("""{"URL":"https://api.example.com/","method":"","headers":{"Accept":"application/json","X-Key":null}}""")]
+    public void SettingsOfAnOrdinaryApi_AreFine(string config) =>
+        Connector(new FakeHttpMessageHandler(_ => Http.Ok("{}", "application/json"))).ValidateConfig(config).Should().BeNull();
+
+    [Fact]
+    public async Task HeadersThatCanNoLongerBeRead_AreNamed_AndNothingIsSent()
+    {
+        var handler = new FakeHttpMessageHandler(_ => Http.Ok("{}", "application/json"));
+        var source = new Source(Guid.NewGuid(), ConnectorType.Api, "Rates", Config);
+
+        var read = () => Connector(handler).FetchAsync(source, null, CancellationToken.None);
+
+        (await read.Should().ThrowAsync<SourceReadException>()).Which.Message.Should().Contain("Authorization, X-Team").And.NotContain("secret-token");
+        handler.Requests.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task ConfiguredHeaders_AreNotSentToARedirectTarget()
     {
@@ -57,7 +98,7 @@ public class ApiConnectorTests
             ? Http.Redirect("https://elsewhere.example.net/rates")
             : Http.Ok("{}", "application/json"));
 
-        await Connector(handler).FetchAsync(new Source(Guid.NewGuid(), ConnectorType.Api, "Rates", Config), null, CancellationToken.None);
+        await Connector(handler).FetchAsync(new Source(Guid.NewGuid(), ConnectorType.Api, "Rates", Config).Sealed(), null, CancellationToken.None);
 
         handler.Requests.Should().HaveCount(2);
         handler.Requests[0].Header("Authorization").Should().Be("Bearer secret-token");

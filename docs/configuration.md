@@ -313,7 +313,13 @@ API, feed or web page source's scheme, host and port; a GitHub source's owner an
 elsewhere without sending the secrets again is refused with 400 `secret-required`; send a secret empty to
 remove it. Settings with repeated keys, or keys that differ only in case (`url` and `URL`), are refused with 400
 `invalid-config`. Put credentials in headers, not in the
-URL; the URL is visible to every workspace member, Viewers included.
+URL; the URL is visible to every workspace member, Viewers included. Secret settings are stored encrypted, as
+[connector credentials](#connector-credentials) are.
+
+**API and feed sources** are checked when they are saved and again on every read: an API source is read with GET or HEAD, and
+one with headers needs an `https` address (`http` only for a host in `Outbound:AllowedHosts`). It may have 20 headers with 16,000
+characters together. Those the request itself decides can't be set (`Host`, `Content-*`, `Proxy-*`, conditions such as
+`If-None-Match`). A feed gives at most 100 entries.
 
 | Key | Default | Notes |
 |---|---|---|
@@ -337,12 +343,13 @@ An invalid value stops startup.
 ## Connector credentials
 
 Accounts a project connects for its sources (Google, Notion, Confluence, Slack, Jira, Linear and the GitHub App)
-are stored encrypted with `App:SigningSecret`, and so are hook secrets, inbound addresses, channels' URLs and secrets,
-and document links. Each value has a key of its own, so one copied to another row can't be read there.
+are stored encrypted with `App:SigningSecret`, and so are the secrets in a source's settings (a GitHub token, the headers of an
+API source), hook secrets, inbound addresses, channels' URLs and secrets, and document links. Each value has a key of its own, so one copied to another row can't be read there.
 
 - **Changing it.** Put the old value in `App:PreviousSigningSecrets` and set the new one: what is stored keeps working.
   Nothing is encrypted again, so keep the old value for as long as anything made with it is in use. Without it, each
-  account has to be connected again, and each hook, inbound address, channel and link made again.
+  account has to be connected again, each secret of a source entered again, and each hook, inbound address, channel and link made
+  again.
 
 **Signing in with OAuth.** A provider whose sign-in is set up sends people back to
 `{App:PublicUrl}/api/connectors/<provider>/callback` (`google`, `notion`, `slack`, `linear`): register that redirect URI

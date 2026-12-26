@@ -80,7 +80,7 @@ public class GitHubConnectorTests
 
     private static GitHubConnector Connector(FakeGitHub github) => TestGitHub.Connector(github.Handler);
 
-    private static Source Source(string config) => new(Guid.NewGuid(), ConnectorType.GitHub, "Widgets", config);
+    private static Source Source(string config) => new Source(Guid.NewGuid(), ConnectorType.GitHub, "Widgets", config).Sealed();
 
     [Fact]
     public async Task AnUnchangedHeadCommit_IsNotModified_WithoutFetchingFiles()

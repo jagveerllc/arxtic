@@ -172,11 +172,16 @@ export function openDocx(input: Uint8Array): DocxPackage {
   return { names: [...entries.keys()], exists: (name) => entries.has(name), bytes, text };
 }
 
-/** The end-of-central-directory record: the last one, searched backwards over the longest possible comment. */
+/**
+ * The end-of-central-directory record: the last one, searched backwards over the longest possible comment. Its comment
+ * must close the file: otherwise programs may disagree about which record counts.
+ */
 function findEndOfDirectory(buf: Buffer): number {
   const lowest = Math.max(0, buf.length - EOCD_SIZE - MAX_COMMENT);
   for (let i = buf.length - EOCD_SIZE; i >= lowest; i--) {
-    if (buf.readUInt32LE(i) === END_OF_DIRECTORY) return i;
+    if (buf.readUInt32LE(i) !== END_OF_DIRECTORY) continue;
+    if (i + EOCD_SIZE + buf.readUInt16LE(i + 20) !== buf.length) throw damaged('its end is out of place');
+    return i;
   }
   throw notWord();
 }

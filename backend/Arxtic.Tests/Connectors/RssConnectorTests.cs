@@ -32,6 +32,22 @@ public class RssConnectorTests
     private static RssConnector Connector(FakeHttpMessageHandler handler) =>
         new(TestOutbound.On(() => handler), NullLogger<RssConnector>.Instance);
 
+    [Theory]
+    [InlineData("https://blog.example.com/feed.xml", "needs an address")]
+    [InlineData("""{"feedUrl":"ftp://blog.example.com/feed.xml"}""", "http")]
+    [InlineData("""{"feedUrl":"https://blog.example.com/feed.xml","maxItems":0}""", "between 1 and 100")]
+    [InlineData("""{"feedUrl":"https://blog.example.com/feed.xml","maxItems":101}""", "between 1 and 100")]
+    [InlineData("""{"feedUrl":"https://blog.example.com/feed.xml","maxItems":100}""", null)]
+    public void Settings_NeedAnAddressAndAReasonableNumberOfItems(string config, string? says)
+    {
+        var wrong = Connector(new FakeHttpMessageHandler(_ => Http.Ok(Feed()))).ValidateConfig(config);
+
+        if (says is null)
+            wrong.Should().BeNull();
+        else
+            wrong.Should().Contain(says);
+    }
+
     [Fact]
     public async Task Changed_ReportsItemsWithStableKeys()
     {

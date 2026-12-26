@@ -23,7 +23,7 @@ public class ProjectAuthorizationTests
         var users = new InMemoryUserRepository(new User("user|caller", "Caller", "caller@example.com"));
         var sources = new MemorySourceRepository();
         var handler = new CreateSourceCommandHandler(
-            sources, new FakeConnectorFactory(), users, FakeAccessControl.Deny(), TimeProvider.System,
+            sources, new FakeConnectorFactory(), users, FakeAccessControl.Deny(), TestCredentials.App(), TestStorage.Of(sources), TimeProvider.System,
             Options.Create(new SourcesOptions()), NullLogger<CreateSourceCommandHandler>.Instance);
 
         var act = () => handler.Handle(

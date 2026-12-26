@@ -1,8 +1,11 @@
+using System.Text.Json;
 using Arxtic.Application.Connectors;
+using Arxtic.Application.Documents.Files;
 using Arxtic.Application.Entitlements;
 using Arxtic.Application.Sources;
 using Arxtic.Application.Sources.Commands;
 using Arxtic.Application.Sources.Credentials;
+using Arxtic.Domain.Projects;
 using Arxtic.Domain.Sources;
 using Arxtic.Domain.Users;
 using Arxtic.Infrastructure.Connectors;
@@ -10,6 +13,7 @@ using Arxtic.Tests.Connectors;
 using Arxtic.Tests.Fakes;
 using Arxtic.Tests.TestSupport;
 using FluentAssertions;
+using Jagveer.Platform.Contracts.Problems;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Xunit;
@@ -28,12 +32,12 @@ public class SourceCommandTests
 
     public SourceCommandTests() => _connectors = new RealConnectors(_credentials);
 
-    private CreateSourceCommandHandler Create(FakeAccessControl? access = null) =>
-        new(_sources, _connectors, _users, access ?? FakeAccessControl.Allow(), TimeProvider.System,
+    private CreateSourceCommandHandler Create(FakeAccessControl? access = null, WorkspaceStorage? storage = null) =>
+        new(_sources, _connectors, _users, access ?? FakeAccessControl.Allow(), TestCredentials.App(), storage ?? TestStorage.Of(_sources), TimeProvider.System,
             Options.Create(new SourcesOptions()), NullLogger<CreateSourceCommandHandler>.Instance);
 
     private UpdateSourceCommandHandler Update() =>
-        new(_sources, _snapshots, _connectors, _users, FakeAccessControl.Allow(),
+        new(_sources, _snapshots, _connectors, _users, FakeAccessControl.Allow(), TestCredentials.App(),
             Options.Create(new SourcesOptions()), TimeProvider.System, NullLogger<UpdateSourceCommandHandler>.Instance);
 
     private static FakeAccessControl WeeklyFloor
@@ -50,7 +54,7 @@ public class SourceCommandTests
     public async Task WithoutAnInterval_TheDefaultIsRaisedToTheFloor()
     {
         var source = await Create(WeeklyFloor).Handle(
-            new CreateSourceCommand(Guid.NewGuid(), ConnectorType.Rss, "Feed", "https://example.com/feed", Sub), default);
+            new CreateSourceCommand(Guid.NewGuid(), ConnectorType.Rss, "Feed", """{"feedUrl":"https://example.com/feed"}""", Sub), default);
 
         source.CheckInterval.Should().Be(CheckInterval.Weekly);
     }
@@ -58,11 +62,11 @@ public class SourceCommandTests
     [Fact]
     public async Task WithoutAFloor_TheDefaultIsDaily_AndAnExplicitIntervalUnderTheFloorIsRefused()
     {
-        (await Create().Handle(new CreateSourceCommand(Guid.NewGuid(), ConnectorType.Rss, "Feed", "https://example.com/feed", Sub), default))
+        (await Create().Handle(new CreateSourceCommand(Guid.NewGuid(), ConnectorType.Rss, "Feed", """{"feedUrl":"https://example.com/feed"}""", Sub), default))
             .CheckInterval.Should().Be(CheckInterval.Daily);
 
         var act = () => Create(WeeklyFloor).Handle(
-            new CreateSourceCommand(Guid.NewGuid(), ConnectorType.Rss, "Feed", "https://example.com/feed", Sub, CheckInterval.Daily), default);
+            new CreateSourceCommand(Guid.NewGuid(), ConnectorType.Rss, "Feed", """{"feedUrl":"https://example.com/feed"}""", Sub, CheckInterval.Daily), default);
         await act.Should().ThrowAsync<CheckIntervalTooShortException>();
     }
 
@@ -87,11 +91,44 @@ public class SourceCommandTests
     }
 
     [Fact]
+    public async Task Create_StoresSecretsEncrypted_AndStillKnowsTheSameSettings()
+    {
+        var project = Guid.NewGuid();
+        const string config = """{"owner":"acme","repo":"widgets","token":"ghp_secret"}""";
+
+        var source = await Create().Handle(new CreateSourceCommand(project, ConnectorType.GitHub, "Repo", config, Sub), default);
+
+        source.ConnectionConfig.Should().Contain("\"repo\":\"widgets\"").And.NotContain("ghp_secret");
+        Opened(source).Should().Be(config);
+        await Assert.ThrowsAsync<SourceExistsException>(
+            () => Create().Handle(new CreateSourceCommand(project, ConnectorType.GitHub, "Again", config, Sub), default));
+    }
+
+    [Fact]
+    public async Task AnUploadedDocument_NeedsRoomInTheWorkspacesStorage()
+    {
+        var access = FakeAccessControl.Allow();
+        TestWorkspaces.SetPlan(access.Workspace, TestWorkspaces.Limited(EntitlementKeys.Limits.StorageMb, 1));
+        var project = new Project("Research", access.Workspace.Id, Guid.NewGuid());
+        var create = Create(access, TestStorage.Of(_sources, project));
+        Task<Source> Upload(int characters) => create.Handle(new CreateSourceCommand(project.Id, ConnectorType.StaticDoc, "Report",
+            JsonSerializer.Serialize(new { fileName = "report.txt", parsedContent = new string('a', characters) }), Sub, CheckInterval.Manual), default);
+
+        await Upload(700_000);
+        var refused = await Assert.ThrowsAsync<LimitReachedException>(() => Upload(400_000));
+
+        refused.Extensions!["limit"].Should().Be("storage_mb");
+        await Upload(300_000);
+        await create.Handle(new CreateSourceCommand(project.Id, ConnectorType.Manual, "Notes", """{"text":"Pro is $20"}""", Sub), default);
+        _sources.Sources.Should().HaveCount(3, "only uploads take storage");
+    }
+
+    [Fact]
     public async Task Update_PuttingBackTheRedactedSettings_IsNoChange()
     {
         const string stored = """{"url":"https://api.example.com/v1/rates?q=café","headers":{"Authorization":"Bearer s3cret"}}""";
         var source = Add(ConnectorType.Api, stored);
-        var dueBefore = source.NextCheckAt;
+        var (dueBefore, before) = (source.NextCheckAt, source.ConnectionConfig);
         var (redacted, _) = ConnectionConfigRedactor.Redact(stored);
 
         // What the client got back, with its properties in another order and the text escaped differently.
@@ -99,7 +136,7 @@ public class SourceCommandTests
             """{ "headers": {}, "url": "https://api.example.com/v1/rates?q=café" }""", Sub), default);
 
         redacted.Should().NotContain("s3cret");
-        updated.ConnectionConfig.Should().Be(stored, "the stored text is kept as it was");
+        updated.ConnectionConfig.Should().Be(before, "the stored text is kept as it was");
         updated.NextCheckAt.Should().Be(dueBefore, "unchanged settings don't make the source due");
     }
 
@@ -111,7 +148,8 @@ public class SourceCommandTests
         var updated = await Update().Handle(new UpdateSourceCommand(source.ProjectId, source.Id, "Rates",
             """{"url":"https://api.example.com/v2/rates","headers":{}}""", Sub), default);
 
-        updated.ConnectionConfig.Should().Contain("Bearer s3cret").And.Contain("\"X-Team\":\"blue\"").And.Contain("/v2/rates");
+        updated.ConnectionConfig.Should().Contain("/v2/rates").And.NotContain("s3cret", "a secret is stored encrypted").And.NotContain("blue");
+        Opened(updated).Should().Contain("Bearer s3cret").And.Contain("\"X-Team\":\"blue\"");
     }
 
     [Theory]
@@ -187,7 +225,7 @@ public class SourceCommandTests
         var updated = await Update().Handle(new UpdateSourceCommand(source.ProjectId, source.Id, "Rates",
             """{"url":"https://other.example.org/rates","headers":{"Authorization":"Bearer new"}}""", Sub), default);
 
-        updated.ConnectionConfig.Should().Contain("Bearer new").And.NotContain("s3cret");
+        Opened(updated).Should().Contain("Bearer new").And.NotContain("s3cret");
     }
 
     [Fact]
@@ -197,7 +235,7 @@ public class SourceCommandTests
 
         var samePlace = await Update().Handle(new UpdateSourceCommand(source.ProjectId, source.Id, "Repo",
             """{"owner":"Acme","repo":"widgets","paths":["docs"]}""", Sub), default);
-        samePlace.ConnectionConfig.Should().Contain("ghp_secret");
+        Opened(samePlace).Should().Contain("ghp_secret");
 
         var act = () => Update().Handle(new UpdateSourceCommand(source.ProjectId, source.Id, "Repo",
             """{"owner":"acme","repo":"other"}""", Sub), default);
@@ -205,7 +243,7 @@ public class SourceCommandTests
 
         var cleared = await Update().Handle(new UpdateSourceCommand(source.ProjectId, source.Id, "Repo",
             """{"owner":"acme","repo":"other","token":""}""", Sub), default);
-        cleared.ConnectionConfig.Should().NotContain("ghp_secret", "an empty secret removes it");
+        Opened(cleared).Should().NotContain("ghp_secret", "an empty secret removes it");
     }
 
     [Fact]
@@ -238,7 +276,7 @@ public class SourceCommandTests
     {
         public ISourceConnector GetConnector(ConnectorType type) => type switch
         {
-            ConnectorType.Api => new ApiConnector(TestOutbound.None, NullLogger<ApiConnector>.Instance),
+            ConnectorType.Api => TestApi.Connector(TestOutbound.None),
             ConnectorType.GitHub => TestGitHub.Connector(credentials: credentials),
             ConnectorType.Rss => new RssConnector(TestOutbound.None, NullLogger<RssConnector>.Instance),
             ConnectorType.WebPage => WebPages.Connector(TestOutbound.None),
@@ -246,9 +284,11 @@ public class SourceCommandTests
         };
     }
 
+    private static string? Opened(Source source) => TestCredentials.App().OpenSettings(source);
+
     private Source Add(ConnectorType type, string config)
     {
-        var source = new Source(Guid.NewGuid(), type, "Source", config);
+        var source = new Source(Guid.NewGuid(), type, "Source", config).Sealed();
         source.RecordCheck(DateTime.UtcNow, error: null, changed: true, TimeSpan.FromDays(1));
         _sources.Sources.Add(source);
         return source;

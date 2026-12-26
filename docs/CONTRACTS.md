@@ -1739,7 +1739,11 @@ mode no `workspaces` claim is needed):
   app uses them only for guests.
 - **Guest-safe citations** keep `name`, `quote`, `fetchedAt` and `verified`, drop `sourceId` and `sectionId`, and keep
   `url` only for WebPage, RSS and GitHub sources, never for any other (API, Manual, uploaded, Google Drive, Notion,
-  Confluence, Slack, Jira, Linear and inbound email: their URLs carry tokens or point into private tools).
+  Confluence, Slack, Jira, Linear and inbound email: their URLs carry tokens or point into private tools). It has no user name,
+  password, query or fragment, and a repository has one only when it is read without a token and without the project's GitHub
+  connection (`PublicSourceLinks`).
+- **Members, assistants and the model** see a source's address without a user name or password, and without its query when that
+  seems to hold a key (`SourceLinks.UrlOf`).
 
 ### C16.4 DTOs
 
@@ -2372,7 +2376,7 @@ PublicPageView = {
   returns 404 for both the page and its images.
 - **The citations footer** lists the enabled source inputs of the document's live sections: name, and the latest
   successful fetch time. `url` only for WebPage, RSS and GitHub sources, without credentials, query or fragment
-  (GitHub as `https://github.com/{owner}/{repo}`); never for any other connector (API, Manual, uploads and the C36–C40
+  (GitHub as `https://github.com/{owner}/{repo}`, and only as C16.3 says); never for any other connector (API, Manual, uploads and the C36–C40
   connectors), and never their settings.
   Off by default.
 - **The page** (web app, `/p/:token`, its own lazy chunk outside the app shell and sign-in) renders `content` with
@@ -2405,7 +2409,7 @@ PublicPageView = {
 | `GET /api/shared/documents/{docId}/files/{fileId}` | level ≥ View | A file uploaded for this document, or a workspace file with no owning document that appears in the projection (C5) |
 | `GET /api/public/{token}/files/{fileId}` | anyone with the token | C21 |
 | `GET /api/files/{fileId}?exp=&sig=` | anyone with the signed URL | `sig` is the base64url HMAC-SHA256 of `files\n<fileId>\n<exp>` with the `files` key (below), a member's URL with `&member=true` of `files\n<fileId>\n<exp>\nmember`; `exp` is unix seconds, at most 7 days ahead. Every refusal (tampered, expired, too far ahead, another purpose, an unknown file) is 404. C12's headers; cached no longer than the URL lives |
-| `GET /api/workspaces/{slug}/files/usage` | any member | `{storedBytes, downloadedBytes, downloadsResetAt}`: all its files, and what was downloaded of them this month (UTC), next to the plan's `storage_mb` and `monthly_delivery_mb` |
+| `GET /api/workspaces/{slug}/files/usage` | any member | `{storedBytes, downloadedBytes, downloadsResetAt}`: all its files and the text of the documents uploaded as sources, and what was downloaded of the files this month (UTC), next to the plan's `storage_mb` and `monthly_delivery_mb` |
 | `POST /api/workspaces/{slug}/files/sign {fileIds[]}` | any member | `{urls: {<id>: path}}` for the workspace's files, valid `Files:SignedUrlMinutes` (15), as relative paths (`/api/files/…`); at most 200 IDs; IDs the caller can't read are left out |
 | `POST /api/shared/documents/{id}/files/sign {fileIds[]}` | level ≥ View | The same, for the document's files |
 
@@ -3201,11 +3205,14 @@ workspace, GitHub installation, Jira or Confluence site origin, or Linear organi
 Everything the app must read again is encrypted with `App:SigningSecret` (the shared packages' `AppSecret`), with a key
 of its own for each kind of value and each row, so a value copied to another row can't be read there: the accounts'
 tokens (by the packages), and through `StoredSecrets` a source's hook secret (C34), the token in its email address
-(C40), and a document link's token (C16.2).
+(C40), a document link's token (C16.2), and each secret in a source's `ConnectionConfig`: what `ConnectionConfigRedactor` never
+returns, sealed and opened by `SourceSecrets`. The rest of the settings stays readable, and so does the content of a Manual or
+uploaded source.
 
 `App:PreviousSigningSecrets` still reads what older secrets encrypted. Nothing is encrypted again, so an old secret
 stays there as long as something made with it is in use. What no secret reads counts as lost: an account shows
-**Reconnect**, a hook needs a new secret, and a link still opens but isn't shown again.
+**Reconnect**, a hook needs a new secret, a source's check fails until its secret is entered again, and a link still opens but
+isn't shown again.
 
 ### C33.3 Interfaces
 

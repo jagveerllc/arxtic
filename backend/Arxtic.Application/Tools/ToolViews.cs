@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Arxtic.Application.Collaboration.Comments;
 using Arxtic.Application.LiveSections;
 using Arxtic.Application.LiveSections.Suggestions;
+using Arxtic.Application.Sources;
 using Arxtic.Domain.Collaboration;
 using Arxtic.Domain.LiveSections;
 using Arxtic.Domain.Pipeline;
@@ -82,7 +83,7 @@ public sealed record ToolSource(
 {
     public static ToolSource From(Source source, bool hideSourceUrls = false) => new(
         source.Id, source.ProjectId, Label(source.Name, hideSourceUrls), source.ConnectorType,
-        hideSourceUrls ? null : Pipeline.Runs.SourceLinks.UrlOf(source), source.HealthStatus, source.LastFetchedAtUtc, source.LastChangedAt);
+        hideSourceUrls ? null : SourceLinks.UrlOf(source), source.HealthStatus, source.LastFetchedAtUtc, source.LastChangedAt);
 
     // A citation with no label can use its URL as the name. Sources are sometimes named after the URL too.
     internal static string Label(string name, bool hideSourceUrls) =>

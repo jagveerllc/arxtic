@@ -225,6 +225,9 @@ public static class ArchiveZip
         }
         if (end < 0)
             throw NotAZip();
+        // The end record's comment closes the file. Anything else there means that programs may disagree about which record counts.
+        if (end + EndRecordBytes + BinaryPrimitives.ReadUInt16LittleEndian(tail.AsSpan(end + 20)) != tailLength)
+            throw NotAZip();
 
         long entries = BinaryPrimitives.ReadUInt16LittleEndian(tail.AsSpan(end + 10));
         long directoryOffset = BinaryPrimitives.ReadUInt32LittleEndian(tail.AsSpan(end + 16));

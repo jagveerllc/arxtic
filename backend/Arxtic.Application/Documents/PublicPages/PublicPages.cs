@@ -9,6 +9,7 @@ using Arxtic.Application.Documents.Files;
 using Arxtic.Application.Documents.Sharing;
 using Arxtic.Application.Entitlements;
 using Arxtic.Application.LiveSections;
+using Arxtic.Application.Sources;
 using Arxtic.Application.Workspaces.Activity;
 using Arxtic.Domain.Documents;
 using Arxtic.Domain.LiveSections;
@@ -284,6 +285,7 @@ public sealed class GetPublicPageQueryHandler(
     SectionStates states,
     SectionEmbedResolver embedResolver,
     IDocumentReviewRepository reviews,
+    PublicSourceLinks links,
     IOptions<PublicPagesOptions> options) : IRequestHandler<GetPublicPageQuery, PublicPageResult>
 {
     public async Task<PublicPageResult> Handle(GetPublicPageQuery request, CancellationToken cancellationToken)
@@ -297,7 +299,7 @@ public sealed class GetPublicPageQueryHandler(
         var read = await states.SourcesOfAsync(live, cancellationToken);
         var shown = live.Select(s => new PublicSectionView(
             s.Id, s.Title, s.LastChangedAt, ToTheHour(SectionStates.CheckedAt(s, read)), page.ShowWaiting && s.State == LiveSectionState.ChangesWaiting)).ToList();
-        var citations = page.ShowCitations ? Citations(live, read) : null;
+        var citations = page.ShowCitations ? await CitationsAsync(live, read, cancellationToken) : null;
         var etag = PublicPageReader.ETag(render, page, document.Title, shown, citations, embeds, verifiedAt);
         if (IfNoneMatchMatches(request.IfNoneMatch, etag))
             return new PublicPageResult(etag, null);
@@ -316,39 +318,13 @@ public sealed class GetPublicPageQueryHandler(
     private static DateTime? ToTheHour(DateTime? at) => at?.AddTicks(-(at.Value.Ticks % TimeSpan.TicksPerHour));
 
     /// <summary>The enabled sources of the live sections, each once: name, a public URL, the last successful fetch.</summary>
-    private static List<PublicCitationView> Citations(IReadOnlyList<LiveSection> live, IReadOnlyDictionary<Guid, Source> read) =>
-        live.SelectMany(s => s.SourceIds()).Distinct().Select(id => read.GetValueOrDefault(id)).OfType<Source>()
-            .Select(source => new PublicCitationView(source.Name, PublicUrl(source), source.LastFetchedAtUtc)).ToList();
-
-    /// <summary>
-    /// Web pages, feeds and GitHub repositories only (never API, manual or uploaded sources, whose URLs may carry tokens
-    /// or point inside a network), http(s), without credentials, query or fragment.
-    /// </summary>
-    public static string? PublicUrl(Source source)
+    private async Task<List<PublicCitationView>> CitationsAsync(
+        IReadOnlyList<LiveSection> live, IReadOnlyDictionary<Guid, Source> read, CancellationToken cancellationToken)
     {
-        try
-        {
-            using var config = JsonDocument.Parse(source.ConnectionConfig ?? "{}");
-            string? Get(string key) => config.RootElement.ValueKind == JsonValueKind.Object
-                ? config.RootElement.EnumerateObject().FirstOrDefault(p => string.Equals(p.Name, key, StringComparison.OrdinalIgnoreCase)).Value
-                    is { ValueKind: JsonValueKind.String } value ? value.GetString() : null
-                : null;
-            var raw = source.ConnectorType switch
-            {
-                ConnectorType.WebPage => Get("url"),
-                ConnectorType.Rss => Get("feedUrl"),
-                ConnectorType.GitHub when Get("owner") is { } owner && Get("repo") is { } repo =>
-                    $"https://github.com/{Uri.EscapeDataString(owner)}/{Uri.EscapeDataString(repo)}",
-                _ => null
-            };
-            if (raw is null || !Uri.TryCreate(raw, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
-                return null;
-            return new UriBuilder(uri) { UserName = "", Password = "", Query = "", Fragment = "" }.Uri.ToString();
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
+        var citations = new List<PublicCitationView>();
+        foreach (var source in live.SelectMany(s => s.SourceIds()).Distinct().Select(id => read.GetValueOrDefault(id)).OfType<Source>())
+            citations.Add(new PublicCitationView(source.Name, await links.UrlOfAsync(source, cancellationToken), source.LastFetchedAtUtc));
+        return citations;
     }
 
     private static bool IfNoneMatchMatches(string? header, string etag) =>

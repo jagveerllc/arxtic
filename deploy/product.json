@@ -1,7 +1,5 @@
 {
-  "schemaVersion": 2,
   "id": "arxtic",
-  "workspaceSource": "token",
   "features": [
     "agents",
     "ai",
@@ -19,41 +17,5 @@
   ],
   "meters": [
     "arxtic.ai_tokens"
-  ],
-  "connectorScopes": [
-    "arxtic.read",
-    "arxtic.comment",
-    "arxtic.suggest",
-    "arxtic.apply",
-    "arxtic.manage"
-  ],
-  "resourceTypes": [
-    "assistant"
-  ],
-  "requiredServices": [
-    "api",
-    "web",
-    "database",
-    "collab",
-    "storage"
-  ],
-  "capabilities": {
-    "connectors": {
-      "requires": [],
-      "services": [
-        "accounts"
-      ]
-    },
-    "publicPages": {
-      "requires": [],
-      "services": [
-        "collab",
-        "storage"
-      ]
-    },
-    "apiKeys": {
-      "requires": [],
-      "services": []
-    }
-  }
+  ]
 }

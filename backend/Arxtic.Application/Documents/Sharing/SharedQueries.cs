@@ -7,6 +7,7 @@ using Arxtic.Application.Documents.Reviews;
 using Arxtic.Application.Entitlements;
 using Arxtic.Application.LiveSections;
 using Arxtic.Application.LiveSections.Suggestions;
+using Arxtic.Application.Sources;
 using Arxtic.Domain.Documents;
 using Arxtic.Domain.LiveSections;
 using Arxtic.Domain.Sources;
@@ -216,14 +217,9 @@ public sealed class ListSharedSuggestionsQueryHandler(
     IDocumentAccessResolver documentAccess,
     ISuggestionRepository suggestions,
     ISourceRepository sources,
+    PublicSourceLinks links,
     SuggestionViewBuilder views) : IRequestHandler<ListSharedSuggestionsQuery, IReadOnlyList<SuggestionView>>
 {
-    /// <summary>The source kinds whose URLs a guest may see: public pages by nature.</summary>
-    public static readonly IReadOnlySet<ConnectorType> PublicUrlKinds = new HashSet<ConnectorType>
-    {
-        ConnectorType.WebPage, ConnectorType.Rss, ConnectorType.GitHub
-    };
-
     public async Task<IReadOnlyList<SuggestionView>> Handle(ListSharedSuggestionsQuery request, CancellationToken cancellationToken)
     {
         var caller = await DocumentAccess.RequireAsync(documentAccess, request.Sub, request.DocumentId, DocumentAccessLevel.View, cancellationToken);
@@ -236,9 +232,14 @@ public sealed class ListSharedSuggestionsQueryHandler(
 
     private async Task<IReadOnlyList<SuggestionView>> GuestSafeAsync(IReadOnlyList<SuggestionView> list, CancellationToken cancellationToken)
     {
-        var kinds = new Dictionary<Guid, ConnectorType?>();
-        foreach (var id in list.SelectMany(s => s.Edits).SelectMany(e => e.Citations).Select(c => c.SourceId).OfType<Guid>().Distinct())
-            kinds[id] = (await sources.GetByIdAsync(id, cancellationToken))?.ConnectorType;
+        var urls = new Dictionary<(Guid SourceId, string Url), string?>();
+        foreach (var cited in list.SelectMany(s => s.Edits).SelectMany(e => e.Citations).Where(c => c.SourceId is not null && c.Url is not null)
+                     .GroupBy(c => c.SourceId!.Value))
+        {
+            var source = await sources.GetByIdAsync(cited.Key, cancellationToken);
+            foreach (var url in cited.Select(c => c.Url!).Distinct())
+                urls[(cited.Key, url)] = source is null ? null : await links.UrlAsync(source, url, cancellationToken);
+        }
 
         return list.Select(s => s with
         {
@@ -249,7 +250,7 @@ public sealed class ListSharedSuggestionsQueryHandler(
                 {
                     SourceId = null,
                     SectionId = null,
-                    Url = c.SourceId is { } source && kinds.GetValueOrDefault(source) is { } kind && PublicUrlKinds.Contains(kind) ? c.Url : null
+                    Url = c is { SourceId: { } source, Url: { } url } ? urls[(source, url)] : null
                 }).ToList()
             }).ToList()
         }).ToList();

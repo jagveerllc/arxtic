@@ -148,36 +148,3 @@ public sealed class SectionInputGatherer(
 
     internal static string Sha256(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 }
-
-/// <summary>The link a citation of a source shows: its page, feed or repository, when it has an http(s) one.</summary>
-public static class SourceLinks
-{
-    private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
-
-    public static string? UrlOf(Source source)
-    {
-        if (string.IsNullOrWhiteSpace(source.ConnectionConfig))
-            return null;
-        try
-        {
-            var config = JsonSerializer.Deserialize<Config>(source.ConnectionConfig, Json);
-            var url = source.ConnectorType switch
-            {
-                ConnectorType.WebPage or ConnectorType.Api => config?.Url,
-                ConnectorType.Rss => config?.FeedUrl,
-                ConnectorType.GitHub when !string.IsNullOrWhiteSpace(config?.Owner) && !string.IsNullOrWhiteSpace(config.Repo) =>
-                    $"https://github.com/{Uri.EscapeDataString(config.Owner.Trim())}/{Uri.EscapeDataString(config.Repo.Trim())}",
-                _ => null
-            };
-            return Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
-                ? uri.AbsoluteUri
-                : null;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
-    }
-
-    private sealed record Config(string? Url, string? FeedUrl, string? Owner, string? Repo);
-}

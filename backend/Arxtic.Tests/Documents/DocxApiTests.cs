@@ -10,6 +10,7 @@ using Arxtic.Application.Documents.Files;
 using Arxtic.Application.Documents.Search;
 using Arxtic.Domain.Documents;
 using Arxtic.Domain.Projects;
+using Arxtic.Domain.Sources;
 using Arxtic.Domain.Users;
 using Arxtic.Domain.Workspaces;
 using Arxtic.Tests.Fakes;
@@ -405,6 +406,7 @@ public sealed class DocxApiTests : IAsyncLifetime
             services =>
             {
                 services.AddSingleton<IProjectRepository>(_projects);
+                services.AddSingleton<ISourceRepository>(new InMemorySourceRepository());
                 services.AddSingleton<IDocumentRepository>(_documents);
                 services.AddSingleton<IDocumentSharingRepository>(new InMemoryDocumentSharingRepository());
                 services.AddSingleton<IDocumentVersionRepository>(new InMemoryDocumentVersionRepository());

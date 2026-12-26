@@ -132,7 +132,7 @@ public sealed class SharingApiTests : IAsyncLifetime
         var citations = (await _h.As(_h.Gwen).GetFromJsonAsync<JsonElement>($"/api/shared/documents/{_h.Doc.Id}/suggestions?status=Pending"))[0]
             .GetProperty("edits")[0].GetProperty("citations").EnumerateArray().ToList();
         citations.Select(c => c.GetProperty("name").GetString()).Should().Equal("Pricing page", "Billing API");
-        citations[0].GetProperty("url").GetString().Should().Be("https://internal.example/Pricing page", "web pages are public by nature");
+        citations[0].GetProperty("url").GetString().Should().Be("https://internal.example/Pricing%20page", "web pages are public by nature");
         citations[1].GetProperty("url").ValueKind.Should().Be(JsonValueKind.Null, "an API source's URL may carry a token");
         citations.Should().AllSatisfy(c =>
         {

@@ -29,7 +29,7 @@ public sealed class ConnectorCheck
         _workspaces.Workspaces.Add(workspace);
         var project = new Project("Research", workspace.Id, Guid.NewGuid());
         _projects.Projects.Add(project);
-        Source = new Source(project.Id, type, "Source", config, CheckInterval.Hourly);
+        Source = new Source(project.Id, type, "Source", config, CheckInterval.Hourly).Sealed();
         _sources.Sources.Add(Source);
         _checker = new SourceChecker(_sources, Snapshots, new FakeConnectorFactory(connector), _projects, _workspaces,
             new ReadabilityLog(), Options.Create(new SourcesOptions()), Time, NullLogger<SourceChecker>.Instance);

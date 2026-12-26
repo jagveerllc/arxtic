@@ -46,6 +46,6 @@ public static class TestGitHub
     public static GitHubConnector Connector(
         HttpMessageHandler? handler = null, ICredentialAccess? credentials = null, IGitHubAppTokens? tokens = null, GitHubOptions? options = null) =>
         new(handler is null ? TestOutbound.None : TestOutbound.On(handler),
-            credentials ?? new FakeCredentialAccess(), tokens ?? new FakeGitHubAppTokens(), Options.Create(options ?? new GitHubOptions()),
+            credentials ?? new FakeCredentialAccess(), tokens ?? new FakeGitHubAppTokens(), TestCredentials.App(), Options.Create(options ?? new GitHubOptions()),
             NullLogger<GitHubConnector>.Instance);
 }

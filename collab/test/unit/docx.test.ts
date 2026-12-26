@@ -305,6 +305,15 @@ describe('DOCX ZIP reader', () => {
     expect(refused(plain(), { overlap: true })).toMatch(/overlap/);
   });
 
+  it('refuses a file that goes on after its end record, but not a comment there', () => {
+    const file = zip(plain());
+    const tail = Buffer.from('abc');
+    expect(() => openDocx(Buffer.concat([file, tail]))).toThrow(/its end is out of place/);
+    file.writeUInt16LE(3, file.length - 2);
+    expect(() => openDocx(file)).toThrow(/its end is out of place/);
+    expect(openDocx(Buffer.concat([file, tail])).names).toContain('word/document.xml');
+  });
+
   it('refuses parts that add up to more than 64 MiB before inflating any', () => {
     // 65 parts that each claim 1 MiB from 11 KiB of incompressible data: within the ratio, past the total.
     const claims = Array.from({ length: 65 }, (_, i) => ({ name: `customXml/item${i}.bin`, data: randomBytes(11 * 1024), declaredSize: 1024 * 1024 }));

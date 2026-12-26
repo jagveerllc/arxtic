@@ -1,6 +1,8 @@
+using System.Text;
 using Arxtic.Application.Authorization;
 using Arxtic.Application.Common;
 using Arxtic.Application.Connectors;
+using Arxtic.Application.Documents.Files;
 using Arxtic.Application.Entitlements;
 using Arxtic.Domain.Sources;
 using Arxtic.Domain.Users;
@@ -8,6 +10,7 @@ using Arxtic.Domain.Workspaces;
 using FluentValidation;
 using FluentValidation.Results;
 using Jagveer.Platform.Contracts.Problems;
+using Jagveer.Platform.Runtime;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -44,6 +47,8 @@ public sealed class CreateSourceCommandHandler(
     IConnectorFactory connectorFactory,
     IUserRepository userRepository,
     IAccessControlService accessControlService,
+    AppSecret app,
+    WorkspaceStorage storage,
     TimeProvider clock,
     IOptions<SourcesOptions> options,
     ILogger<CreateSourceCommandHandler> logger) : IRequestHandler<CreateSourceCommand, Source>
@@ -55,7 +60,7 @@ public sealed class CreateSourceCommandHandler(
             WorkspacePermission.EditContent, cancellationToken);
 
         SourceConfigValidation.Require(connectorFactory, request.ConnectorType, request.ConnectionConfig);
-        if (SameSource.Find(await sourceRepository.ListByProjectAsync(request.ProjectId, cancellationToken),
+        if (SameSource.Find(app, await sourceRepository.ListByProjectAsync(request.ProjectId, cancellationToken),
                 request.ConnectorType, request.ConnectionConfig) is { } same)
             throw new SourceExistsException(same);
         await connectorFactory.GetConnector(request.ConnectorType)
@@ -66,12 +71,16 @@ public sealed class CreateSourceCommandHandler(
         var interval = request.CheckInterval ?? floor.Apply(CheckInterval.Daily);
         floor.Require(interval);
 
+        // An uploaded document is kept with its source, so it takes the workspace's storage as a file does.
+        if (request.ConnectorType == ConnectorType.StaticDoc)
+            await storage.RequireRoomAsync(access.Workspace, Encoding.UTF8.GetByteCount(request.ConnectionConfig ?? string.Empty), cancellationToken);
+
         var source = new Source(
             request.ProjectId,
             request.ConnectorType,
             request.Name,
-            request.ConnectionConfig,
-            interval);
+            checkInterval: interval);
+        source.UpdateConnectionConfig(app.SealSettings(source, request.ConnectionConfig));
 
         await sourceRepository.AddAsync(source, cancellationToken);
         await sourceRepository.SaveChangesAsync(cancellationToken);
@@ -100,10 +109,10 @@ public sealed class SourceExistsException : ProblemException
 /// </summary>
 public static class SameSource
 {
-    public static Source? Find(IEnumerable<Source> sources, ConnectorType type, string? connectionConfig) =>
+    public static Source? Find(AppSecret app, IEnumerable<Source> sources, ConnectorType type, string? connectionConfig) =>
         type.HoldsItsContent()
             ? null
-            : sources.FirstOrDefault(s => s.ConnectorType == type && ConnectionConfigRedactor.SameSettings(s.ConnectionConfig, connectionConfig));
+            : sources.FirstOrDefault(s => s.ConnectorType == type && ConnectionConfigRedactor.SameSettings(app.OpenSettings(s), connectionConfig));
 }
 
 /// <summary>

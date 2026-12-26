@@ -116,6 +116,18 @@ public sealed class ArchiveZipTests
         FluentActions.Invoking(() => ArchiveZip.Inspect(Read(bytes))).Should().Throw<InvalidArchiveException>();
     }
 
+    [Fact]
+    public void Open_RefusesAFileThatGoesOnAfterItsEndRecord()
+    {
+        var bytes = Build(("a.md", "a"));
+        var end = LastIndexOf(bytes, [0x50, 0x4b, 0x05, 0x06]);
+
+        FluentActions.Invoking(() => Read([.. bytes, 1, 2, 3])).Should().Throw<InvalidArchiveException>();
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(end + 20), 3);
+        FluentActions.Invoking(() => Read(bytes)).Should().Throw<InvalidArchiveException>("the comment it announces isn't there");
+        ArchiveZip.Inspect(Read([.. bytes, 1, 2, 3])).Should().ContainSingle("a comment may close the file");
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("not a zip at all, just text that is long enough")]

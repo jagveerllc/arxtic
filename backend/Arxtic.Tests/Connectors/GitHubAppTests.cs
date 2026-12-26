@@ -339,7 +339,7 @@ public sealed class GitHubAppTests
         var handler = Readme();
         var tokens = new FakeGitHubAppTokens();
         var credentials = new FakeCredentialAccess().With(Widgets.ProjectId, ConnectorType.GitHub, null, CredentialKind.GitHubApp, accountId: "42", metadata: Listed);
-        var own = new Source(Widgets.ProjectId, ConnectorType.GitHub, "Widgets", """{"owner":"acme","repo":"widgets","token":"github_pat_own"}""");
+        var own = new Source(Widgets.ProjectId, ConnectorType.GitHub, "Widgets", """{"owner":"acme","repo":"widgets","token":"github_pat_own"}""").Sealed();
 
         await TestGitHub.Connector(handler, credentials, tokens).FetchAsync(own, null, default);
 
@@ -379,7 +379,7 @@ public sealed class GitHubAppTests
         var handler = Readme();
         var http = TestOutbound.On(handler);
         var credentials = new FakeCredentialAccess().With(Widgets.ProjectId, ConnectorType.GitHub, null, CredentialKind.GitHubApp, accountId: "42", metadata: Listed);
-        var connector = new GitHubConnector(http, credentials, new FakeGitHubAppTokens(),
+        var connector = new GitHubConnector(http, credentials, new FakeGitHubAppTokens(), TestCredentials.App(),
             Options.Create(new GitHubOptions { ApiBaseUrl = "https://ghe.example.org/api/v3/" }), NullLogger<GitHubConnector>.Instance);
 
         await connector.FetchAsync(Widgets, null, default);
@@ -412,7 +412,7 @@ public sealed class GitHubAppTests
         var http = TestOutbound.On(handler);
         var tokens = new GitHubAppTokens(http, Options.Create(App()), new ManualTimeProvider(Start), NullLogger<GitHubAppTokens>.Instance);
         var credentials = new FakeCredentialAccess().With(Widgets.ProjectId, ConnectorType.GitHub, null, CredentialKind.GitHubApp, accountId: "42", metadata: Listed);
-        return (new GitHubConnector(http, credentials, tokens, Options.Create(App()), NullLogger<GitHubConnector>.Instance), handler, credentials);
+        return (new GitHubConnector(http, credentials, tokens, TestCredentials.App(), Options.Create(App()), NullLogger<GitHubConnector>.Instance), handler, credentials);
     }
 
     private static IEnumerable<HttpRequestMessage> Mints(FakeHttpMessageHandler handler) =>
