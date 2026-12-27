@@ -104,8 +104,11 @@ the shared packages' repository. Preserve document content, user-entered text an
    compose checks above.
 4. Update the docs (`docs/configuration.md` for new settings,
    `docs/CONTRACTS.md` when an interface between the parts changes).
-5. Open a pull request describing what changed and why. CI runs on pushes to
-   `main`, not on pull requests, so run the checks above yourself first.
+5. Open a pull request describing what changed and why. GitHub runs the
+   tests of the server and the web app on it
+   ([`pull-request.yml`](.github/workflows/pull-request.yml)), without any
+   secret. The other checks run after the merge, so run those that your
+   change touches yourself first.
 
 Style: the backend follows the existing Clean Architecture layout and .NET
 conventions; the frontend, the collab service and doc-core use the
@@ -139,7 +142,7 @@ together with the shared packages, npm libraries by Dependabot.
 
 Every commit runs all checks. The final `ci-verified` step requires every
 mandatory job to succeed. Only image publication skips superseded pushes.
-There are no pull request builds. To try a
+No pull request starts a build there. To try a
 config before pushing, submit it by hand from the repository root with the
 values its trigger would pass:
 
