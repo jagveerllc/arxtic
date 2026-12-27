@@ -275,7 +275,7 @@ public static class DocumentEndpoints
     private static RateLimitPartition<string> SearchLimit(HttpContext context)
     {
         var related = context.Request.Query["related"].Any(value => bool.TryParse(value, out var enabled) && enabled);
-        var person = context.User.FindFirstValue("sub") ?? context.User.AgentId() ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var person = context.User.FindFirstValue("sub") ?? context.User.AgentId() ?? RateLimitSetup.AddressOf(context);
         return RateLimitPartition.GetFixedWindowLimiter($"{related}:{person}", _ => new FixedWindowRateLimiterOptions
         {
             PermitLimit = related ? 12 : 90,

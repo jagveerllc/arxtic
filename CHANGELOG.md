@@ -23,6 +23,8 @@ upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting
   - The chart's network policies keep pods away from the metadata servers of more clouds, also over IPv6. Without an Ingress or
     HTTPRoute, only the web app and the release itself reach the API: name anything else in `networkPolicy.ingressFrom`.
   - `frontend.csp.imgSrc` in the chart lists other sites whose pictures the app may show.
+  - Only a token that says it is an access token signs anyone in (`typ` is `Bearer` or `at+jwt`), as Keycloak's do.
+  - Every request limit counts an IPv6 network as one visitor.
 
 ## 0.37.0 (2026-12-26)
 
