@@ -177,15 +177,15 @@ test('a source that no section reads is not checked', async () => {
 
 test('nginx: an empty no-store answer, and nothing in the access log', async () => {
   const hook = await hana.get<SourceHook>(`${sourcePath(feedId)}/hook`);
-  // A request nginx does log, so the log below is known to be on.
-  expect((await fetch(`${APP}/api/config?probe=hooks${RUN}`)).status).toBe(200);
+  // A request nginx does log, without its query, so the log below is known to be on.
+  expect((await fetch(`${APP}/hooks-probe-${RUN}?code=hidden`)).status).toBe(200);
   const res = await post(hook.url, { 'X-Arxtic-Hook-Token': hook.secret! });
 
   expect(res.status).toBe(200);
   expect(await res.text()).toBe('');
   expect(res.headers.get('cache-control')).toContain('no-store');
   const logs = execFileSync('docker', ['logs', '--since', '2m', `${PROJECT}-frontend-1`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  expect(logs).toContain(`probe=hooks${RUN}`);
+  expect(logs).toContain(`GET /hooks-probe-${RUN}?... HTTP/1.1`);
   expect(logs).not.toContain('/api/hooks/');
   expect(logs).not.toContain(hook.secret!);
 });
