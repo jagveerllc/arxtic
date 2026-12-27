@@ -9,13 +9,11 @@ import { lastStubSeq, stubCalls, type LiveSection } from '../../lib/live.ts';
 
 test.describe.configure({ mode: 'serial' });
 
-type UsageCall = { method: string; path: string; body: Record<string, unknown> };
-/** What the app asked of Accounts for the team so far: its reservations and what became of them. */
-async function usageCalls(): Promise<UsageCall[]> {
-  const calls = (await accounts<UsageCall[]>('GET', '/requests')).filter((c) => c.path.startsWith('/v1/usage/'));
-  const first = calls.findIndex((c) => c.body['workspaceId'] === team.externalId);
-  return first < 0 ? [] : calls.slice(first);
-}
+type Request = { path: string; body: Record<string, unknown> };
+type Usage = { workspaceId: string; state: 'active' | 'committed' | 'released'; used: number | null };
+/** The team's first reservation that ended in a commit, as Accounts keeps it: runs of other tests commit at the same time. */
+const committed = async () =>
+  (await accounts<Usage[]>('GET', '/usage')).find((u) => u.workspaceId === team.externalId && u.state === 'committed');
 /** What the team has left, in tokens; null is unlimited. */
 const setUsage = (usage: number | null) => accounts('PATCH', `/workspaces/${team.externalId}`, { usage });
 
@@ -56,11 +54,11 @@ test('a section run reserves ai_tokens for the workspace before it is queued, an
   // The first fill is queued with the section; Update now merges into it or follows it.
   expect((await mel.call('POST', `/workspaces/${team.slug}/sections/${sectionId}/run`)).status).toBe(202);
 
-  let calls: UsageCall[] = [];
-  await expect
-    .poll(async () => (calls = await usageCalls()).some((c) => c.path.endsWith('/commit')), { timeout: 90_000 })
-    .toBe(true);
-  const reserve = calls.find((c) => c.path === '/v1/usage/reservations')!;
+  let used = 0;
+  await expect.poll(async () => (used = (await committed())?.used ?? 0), { timeout: 90_000 }).toBeGreaterThan(0);
+  const reserve = (await accounts<Request[]>('GET', '/requests')).find(
+    (r) => r.path === '/v1/usage/reservations' && r.body['workspaceId'] === team.externalId,
+  )!;
   expect(reserve.body).toMatchObject({ workspaceId: team.externalId, product: 'arxtic', meter: 'ai_tokens' });
   expect(reserve.body['quantity'] as number).toBeGreaterThan(0);
   expect(reserve.body['idempotencyKey']).toBeTruthy();
@@ -68,9 +66,7 @@ test('a section run reserves ai_tokens for the workspace before it is queued, an
 
   // The commit is what the stub model reported: 1,000 + 200 tokens for each call the run made.
   expect((await stubCalls({ section: sectionId, since: seq })).length).toBeGreaterThanOrEqual(1);
-  const commit = calls.find((c) => c.path.endsWith('/commit'))!;
-  expect(commit.body['quantity'] as number).toBeGreaterThan(0);
-  expect((commit.body['quantity'] as number) % 1200).toBe(0);
+  expect(used % 1200).toBe(0);
 });
 
 test('a workspace with too little left answers 402 usage-limit with the account links, before anything is queued', async () => {
