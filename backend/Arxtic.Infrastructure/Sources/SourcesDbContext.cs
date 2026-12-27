@@ -35,6 +35,7 @@ public class SourcesDbContext : DbContext
             builder.Property(x => x.HealthStatus).HasConversion<string>().HasMaxLength(20).IsRequired();
             builder.Property(x => x.LastFetchedAtUtc);
             builder.Property(x => x.LastReadAtUtc);
+            builder.Property(x => x.ReadOpenly);
             builder.Property(x => x.LastError).HasMaxLength(Source.MaxErrorLength);
             builder.Property(x => x.FailedChecks);
             builder.Ignore(x => x.IsUnreadable);

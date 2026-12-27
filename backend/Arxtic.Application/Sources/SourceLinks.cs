@@ -1,7 +1,5 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Arxtic.Application.GitHub;
-using Arxtic.Application.Sources.Credentials;
 using Arxtic.Domain.Sources;
 
 namespace Arxtic.Application.Sources;
@@ -39,14 +37,27 @@ public static partial class SourceLinks
         return holdsKey ? WithoutQuery(address) : new UriBuilder(address) { UserName = "", Password = "", Fragment = "" }.Uri.AbsoluteUri;
     }
 
-    /// <summary>
-    /// For anybody: an address of a page, a feed or a repository, without a user name, password, query or fragment. Never one of another
-    /// kind of source, which may carry a key or lead into a private tool.
-    /// </summary>
-    public static string? PublicUrl(ConnectorType type, string? url) =>
-        type is ConnectorType.WebPage or ConnectorType.Rss or ConnectorType.GitHub && Http(url) is { } address ? WithoutQuery(address) : null;
+    /// <summary>The source's own address, for people outside the workspace: guests of a document (C16.3) and readers of a public page (C21).</summary>
+    public static string? PublicUrlOf(Source source) => PublicUrl(source, AddressOf(source)?.AbsoluteUri);
 
-    internal static Uri? AddressOf(Source source)
+    /// <summary>
+    /// An address that a citation of the source has, such as an entry of a feed, for people outside the workspace. Only one of a page, a
+    /// feed or a repository, and without a user name, password, query or fragment: another kind of source may carry a key or lead into a
+    /// private tool. A repository's name says something already, so it has a link only while anybody can read it, and an address from
+    /// before the source was pointed at another repository has none.
+    /// </summary>
+    public static string? PublicUrl(Source source, string? url)
+    {
+        if (source.ConnectorType is not (ConnectorType.WebPage or ConnectorType.Rss or ConnectorType.GitHub) || Http(url) is not { } address)
+            return null;
+        var shown = WithoutQuery(address);
+        return source.ConnectorType != ConnectorType.GitHub || source is { ReadOpenly: true, IsUnreadable: false } && IsWithin(AddressOf(source), shown) ? shown : null;
+    }
+
+    private static bool IsWithin(Uri? repository, string url) =>
+        repository is not null && (url + "/").StartsWith(repository.AbsoluteUri + "/", StringComparison.OrdinalIgnoreCase);
+
+    private static Uri? AddressOf(Source source)
     {
         if (string.IsNullOrWhiteSpace(source.ConnectionConfig))
             return null;
@@ -75,35 +86,4 @@ public static partial class SourceLinks
         new UriBuilder(address) { UserName = "", Password = "", Query = "", Fragment = "" }.Uri.AbsoluteUri;
 
     private sealed record Config(string? Url, string? FeedUrl, string? Owner, string? Repo);
-}
-
-/// <summary>
-/// What people outside the workspace may know about where a source is: guests of a document (C16.3) and readers of a public page (C21).
-/// A repository's name says something already, so it has a link there only when it was read without a token and without the project's
-/// GitHub connection: then it is public.
-/// </summary>
-public sealed class PublicSourceLinks(IProjectAccountRepository accounts)
-{
-    private readonly Dictionary<Guid, JsonElement?> _connections = [];
-
-    /// <summary>The source's own address, for anybody.</summary>
-    public async Task<string?> UrlOfAsync(Source source, CancellationToken ct) => await UrlAsync(source, SourceLinks.AddressOf(source)?.AbsoluteUri, ct);
-
-    /// <summary>An address that a citation of the source has, such as an entry of a feed, for anybody.</summary>
-    public async Task<string?> UrlAsync(Source source, string? url, CancellationToken ct) =>
-        SourceLinks.PublicUrl(source.ConnectorType, url) is { } shown && !await MayBePrivateAsync(source, ct) ? shown : null;
-
-    private async Task<bool> MayBePrivateAsync(Source source, CancellationToken ct)
-    {
-        if (GitHubSourceSettings.Parse(source) is not { } settings)
-            return false;
-        if (source.LastReadAtUtc is null || source.IsUnreadable || ConnectionConfigRedactor.Redact(source.ConnectionConfig).HasToken)
-            return true;
-        if (!_connections.TryGetValue(source.ProjectId, out var connection))
-        {
-            var account = await accounts.FindAsync(source.ProjectId, ConnectorType.GitHub, ct);
-            _connections[source.ProjectId] = connection = account?.Details is { } details ? JsonSerializer.Deserialize<JsonElement>(details) : null;
-        }
-        return connection is { } listed && GitHubAppRepositories.Refusal(listed, settings.Owner, settings.Repo) is null;
-    }
 }

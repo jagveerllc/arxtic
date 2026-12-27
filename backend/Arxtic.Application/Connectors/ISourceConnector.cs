@@ -77,6 +77,9 @@ public sealed record ConnectorFetch
 
     public string? LastModified { get; init; }
 
+    /// <summary>For a GitHub source: it was read without a token or an account (<see cref="Source.ReadOpenly"/>).</summary>
+    public bool Openly { get; init; }
+
     /// <summary>The items the source lists (feed entries, releases), newest first; null when it has none.</summary>
     public IReadOnlyList<SourceItem>? Items { get; init; }
 

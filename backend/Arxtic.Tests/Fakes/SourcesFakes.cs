@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Arxtic.Tests.Fakes;
 
-/// <summary>A workspace's storage without files, only the documents uploaded as sources of its projects.</summary>
+/// <summary>A workspace's storage without files, only the notes and documents kept as sources of its projects.</summary>
 public static class TestStorage
 {
     public static WorkspaceStorage Of(ISourceRepository sources, params Project[] projects) =>

@@ -363,7 +363,7 @@ public class PostgresSourcesTests
     }
 
     [PostgresFact]
-    public async Task UploadedBytes_CountsTheUploadedDocumentsOfTheseProjects()
+    public async Task TextBytes_CountsTheNotesAndUploadedDocumentsOfTheseProjects()
     {
         await using var database = TemporaryDatabase.Create();
         await database.MigrateAsync();
@@ -373,12 +373,13 @@ public class PostgresSourcesTests
         var (mine, other) = (Guid.NewGuid(), Guid.NewGuid());
         const string document = """{"fileName":"menu.txt","parsedContent":"Café crème"}""";
         await sources.AddAsync(new Source(mine, ConnectorType.StaticDoc, "Menu", document));
-        await sources.AddAsync(new Source(mine, ConnectorType.Manual, "Notes", """{"text":"Pro is $20"}"""));
+        await sources.AddAsync(new Source(mine, ConnectorType.Manual, "Notes", "Thé"));
+        await sources.AddAsync(new Source(mine, ConnectorType.Rss, "Feed", """{"feedUrl":"https://example.com/feed"}"""));
         await sources.AddAsync(new Source(other, ConnectorType.StaticDoc, "Menu", document));
         await sources.SaveChangesAsync();
 
-        (await sources.UploadedBytesAsync([mine, Guid.NewGuid()])).Should().Be(Encoding.UTF8.GetByteCount(document));
-        (await sources.UploadedBytesAsync([])).Should().Be(0);
+        (await sources.TextBytesAsync([mine, Guid.NewGuid()])).Should().Be(Encoding.UTF8.GetByteCount(document) + 4);
+        (await sources.TextBytesAsync([])).Should().Be(0);
     }
 
     [PostgresFact]

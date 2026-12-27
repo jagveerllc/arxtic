@@ -19,10 +19,10 @@ public interface ISourceRepository
         return sources;
     }
 
-    /// <summary>The bytes that uploaded documents take in these projects: a source keeps the text of its document.</summary>
-    async Task<long> UploadedBytesAsync(IReadOnlyCollection<Guid> projectIds, CancellationToken cancellationToken = default) =>
+    /// <summary>The bytes that notes and uploaded documents take in these projects: such a source keeps its text.</summary>
+    async Task<long> TextBytesAsync(IReadOnlyCollection<Guid> projectIds, CancellationToken cancellationToken = default) =>
         (await ListByProjectsAsync(projectIds, cancellationToken))
-            .Where(s => s.ConnectorType == ConnectorType.StaticDoc)
+            .Where(s => s.ConnectorType.KeepsText())
             .Sum(s => (long)Encoding.UTF8.GetByteCount(s.ConnectionConfig ?? string.Empty));
 
     /// <summary>Sources whose next check is due at <paramref name="now"/>, the most overdue first.</summary>

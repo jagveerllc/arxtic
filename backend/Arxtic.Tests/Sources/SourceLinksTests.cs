@@ -1,6 +1,5 @@
 using Arxtic.Application.Sources;
 using Arxtic.Domain.Sources;
-using Arxtic.Tests.Fakes;
 using FluentAssertions;
 using Xunit;
 
@@ -34,29 +33,49 @@ public sealed class SourceLinksTests
     [InlineData(ConnectorType.Notion, "https://www.notion.so/acme/Plan", null)]
     [InlineData(ConnectorType.WebPage, "javascript:alert(1)", null)]
     [InlineData(ConnectorType.WebPage, null, null)]
-    public async Task ForAnybody_ALinkIsAPublicPageWithoutItsQuery(ConnectorType type, string? url, string? shown) =>
-        (await new PublicSourceLinks(new FakeOutsideAccounts()).UrlAsync(Source(type, "{}"), url, default)).Should().Be(shown);
+    public void ForAnybody_ALinkIsAPublicPageWithoutItsQuery(ConnectorType type, string? url, string? shown) =>
+        SourceLinks.PublicUrl(Source(type, "{}"), url).Should().Be(shown);
 
     [Fact]
-    public async Task ForAnybody_ARepositoryHasALink_OnlyWhenItWasReadWithoutAnAccount()
+    public void ForAnybody_ARepositoryHasALink_OnlyWhileItIsReadWithoutAnAccount()
     {
-        var accounts = new FakeOutsideAccounts();
-        var open = Repository("""{"owner":"acme","repo":"widgets"}""");
-        accounts.Add(open.ProjectId, ConnectorType.GitHub, details: """{"repositories":["acme/handbook"]}""");
-        var links = new PublicSourceLinks(accounts);
+        var source = Source(ConnectorType.GitHub, Widgets);
+        const string release = "https://github.com/Acme/widgets/releases/tag/v2";
+        SourceLinks.PublicUrlOf(source).Should().BeNull("it was never read");
 
-        (await links.UrlOfAsync(open, default)).Should().Be("https://github.com/acme/widgets");
-        (await links.UrlOfAsync(Repository("""{"owner":"Acme","repo":"Handbook"}""", open.ProjectId), default)).Should().BeNull("the project's connection reads it");
-        (await links.UrlOfAsync(Repository("""{"owner":"acme","repo":"widgets","token":"ghp_secret"}"""), default)).Should().BeNull("it has a token of its own");
-        (await links.UrlOfAsync(Source(ConnectorType.GitHub, """{"owner":"acme","repo":"widgets"}"""), default)).Should().BeNull("it was never read");
+        Read(source, openly: false);
+        SourceLinks.PublicUrlOf(source).Should().BeNull("a token or the project's connection read it");
+        SourceLinks.PublicUrl(source, release).Should().BeNull();
+
+        Read(source, openly: true);
+        SourceLinks.PublicUrlOf(source).Should().Be("https://github.com/acme/widgets");
+        SourceLinks.PublicUrl(source, release).Should().Be(release);
+
+        for (var i = 0; i < 3; i++)
+            source.RecordCheck(DateTime.UtcNow, "There is nothing at the source's address any more (404).", changed: false, TimeSpan.FromDays(1));
+        source.IsUnreadable.Should().BeTrue();
+        SourceLinks.PublicUrlOf(source).Should().BeNull("it may be private now");
     }
 
-    private static Source Source(ConnectorType type, string settings, Guid? projectId = null) => new(projectId ?? Guid.NewGuid(), type, "Source", settings);
-
-    private static Source Repository(string settings, Guid? projectId = null)
+    [Fact]
+    public void ForAnybody_ACitationOfAnotherRepository_HasNoLink()
     {
-        var source = Source(ConnectorType.GitHub, settings, projectId);
-        source.RecordCheck(DateTime.UtcNow, error: null, changed: true, TimeSpan.FromDays(1));
-        return source;
+        var source = Source(ConnectorType.GitHub, """{"owner":"acme","repo":"handbook"}""");
+        Read(source, openly: false);
+
+        source.UpdateConnectionConfig(Widgets);
+        SourceLinks.PublicUrlOf(source).Should().BeNull("the new settings were never read");
+
+        Read(source, openly: true);
+        SourceLinks.PublicUrlOf(source).Should().Be("https://github.com/acme/widgets");
+        SourceLinks.PublicUrl(source, "https://github.com/acme/handbook/releases/tag/v1").Should().BeNull();
+        SourceLinks.PublicUrl(source, "https://github.com/acme/widgets-private").Should().BeNull();
     }
+
+    private const string Widgets = """{"owner":"acme","repo":"widgets"}""";
+
+    private static Source Source(ConnectorType type, string settings) => new(Guid.NewGuid(), type, "Source", settings);
+
+    private static void Read(Source source, bool openly) =>
+        source.RecordCheck(DateTime.UtcNow, error: null, changed: true, TimeSpan.FromDays(1), openly);
 }

@@ -1,5 +1,7 @@
+using System.Text;
 using Arxtic.Application.Authorization;
 using Arxtic.Application.Connectors;
+using Arxtic.Application.Documents.Files;
 using Arxtic.Application.Entitlements;
 using Arxtic.Domain.Sources;
 using Arxtic.Domain.Users;
@@ -46,6 +48,7 @@ public sealed class UpdateSourceCommandHandler(
     IUserRepository userRepository,
     IAccessControlService accessControlService,
     AppSecret app,
+    WorkspaceStorage storage,
     IOptions<SourcesOptions> options,
     TimeProvider time,
     ILogger<UpdateSourceCommandHandler> logger) : IRequestHandler<UpdateSourceCommand, Source>
@@ -79,6 +82,9 @@ public sealed class UpdateSourceCommandHandler(
         // Only changed settings: a rename of a source the account can't read any more still goes through.
         if (changed)
             await connector.ValidateAccessAsync(source.ProjectId, config, cancellationToken);
+        // A note that gets longer needs room for the rest. A shorter one always fits, also in a workspace that is full.
+        if (source.ConnectorType.KeepsText() && Bytes(config) - Bytes(stored) is > 0 and var more)
+            await storage.RequireRoomAsync(access.Workspace, more, cancellationToken);
 
         if (request.CheckInterval is { } interval && interval != source.CheckInterval)
         {
@@ -100,4 +106,6 @@ public sealed class UpdateSourceCommandHandler(
 
         return source;
     }
+
+    private static long Bytes(string? text) => Encoding.UTF8.GetByteCount(text ?? string.Empty);
 }

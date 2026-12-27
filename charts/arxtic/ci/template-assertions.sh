@@ -86,6 +86,11 @@ public_rule=$(awk '/port: 8080/ { on = 1 } /port: 8081/ { on = 0 } on' <<<"$poli
 internal_rule=$(awk '/port: 8081/ { on = 1 } /^  egress:/ { on = 0 } on' <<<"$policies")
 expect_has "a network policy opens /collab to the proxies in front and the web app" "$public_rule" "kubernetes.io/metadata.name: ingress-nginx" "component: frontend"
 expect_lacks "...not to the API or the worker" "$public_rule" "component: backend" "component: worker"
+alone=$(awk '/port: 8080/ { on = 1 } /port: 8081/ { on = 0 } on' <<<"$(policy collab)")
+expect_has "...to the web app alone when nothing is in front" "$alone" "from:" "component: frontend"
+expect_lacks "...with nobody else" "$alone" namespaceSelector "component: backend"
+expect_lacks "...and to all when an Ingress is and names nobody" \
+  "$(awk '/port: 8080/ { on = 1 } /port: 8081/ { on = 0 } on' <<<"$(policy collab --set 'ingress.enabled=true,ingress.hosts={a.example.org}')")" "from:"
 expect_has "...the internal API to those" "$internal_rule" "component: backend" "component: worker"
 expect_lacks "...and nobody else" "$internal_rule" "component: frontend" ingress-nginx "component: test"
 expect_lacks "it reaches nothing outside" "$policies" ipBlock

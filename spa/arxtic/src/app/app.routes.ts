@@ -224,7 +224,7 @@ export const routes: Routes = [
                 import('@/features/workspaces/groups.page').then((m) => m.GroupsPageComponent),
             },
             filesPage(
-              $localize`Both count the images and files in documents, not a document's own text. Storage also counts documents uploaded as sources. Members' exports aren't downloads.`
+              $localize`Both count the images and files in documents, not a document's own text. Storage also counts notes and documents kept as sources. Members' exports aren't downloads.`
             ),
             {
               // The activity log (CONTRACTS C50).

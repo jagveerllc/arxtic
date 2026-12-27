@@ -174,7 +174,8 @@ again is refused (400 `secret-required`).
 ## Notes and uploaded documents
 
 A **note** is text typed into Arxtic; editing it makes it due at once. An **uploaded document** is a PDF, CSV or text
-file read once when it's uploaded; it never changes, so it's checked only by hand. Neither has a hook.
+file read once when it's uploaded; it never changes, so it's checked only by hand. Neither has a hook. A note has at most
+600,000 characters, and the text of both counts towards the workspace's storage.
 
 CSV files from uploads, web pages and email become tables. A table keeps up to 2,000 rows, 50 columns per row and
 500,000 characters including formatting. A note marks where it was cut. Individual sources can have smaller limits.

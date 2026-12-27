@@ -45,7 +45,8 @@ npm run doc-core:sync                                      # in collab/ and spa/
 dotnet run --project eval/Arxtic.Eval -- --provider stub   # also --suite assistant and --suite answers
 backend/scripts/add-migration.sh <Name>                    # then backend/scripts/check-migrations.sh
 charts/arxtic/ci/template-assertions.sh                    # after any chart change
-make -C ../accounts/dev up DEV_APP=arxtic                  # develop on the host (CONTRIBUTING.md, "Development setup")
+make -C ../accounts/dev up DEV_APP=arxtic                  # develop on the host, with the Accounts repository beside this one
+                                                           # (CONTRIBUTING.md, "Development setup")
 ```
 
 ## How it fits together

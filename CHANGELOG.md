@@ -4,6 +4,18 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## 0.39.0 (2026-12-27)
+
+- A note has at most 600,000 characters, the most that a check ever read of one, and notes count towards the workspace's storage as
+  uploaded documents do. A note that is longer already stays as it is and is still read; shorten it before you change it.
+- Guests and readers of public pages see a link to a GitHub repository only while anybody can read it. Disconnecting GitHub doesn't
+  bring the link of a private one back. After the upgrade, a repository's link shows again once its source has been checked.
+- For self-hosters:
+  - The web server's rules for shared links, public pages, hooks and signed downloads hold for an address in any mix of upper and
+    lower case, and the error log has none of them either.
+  - With `networkPolicy.enabled` and no Ingress or HTTPRoute, only the web app reaches `/collab`, as only it reaches the API: name
+    anything else in `networkPolicy.ingressFrom`.
+
 ## 0.38.0 (2026-12-27)
 
 - **Secrets in a source's settings are stored encrypted**: a GitHub source's own token and the headers of an API source. **Enter them

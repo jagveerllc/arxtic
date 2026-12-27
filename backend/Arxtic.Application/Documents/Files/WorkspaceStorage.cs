@@ -8,8 +8,8 @@ using Jagveer.Platform.Contracts.Problems;
 namespace Arxtic.Application.Documents.Files;
 
 /// <summary>
-/// The workspace's <c>storage_mb</c> limit (<see cref="EntitlementKeys.Limits.StorageMb"/>): what its files and the documents
-/// uploaded as sources take, and whether more fit. Checked before the bytes are stored; uploads at the same moment can each pass the check, so the
+/// The workspace's <c>storage_mb</c> limit (<see cref="EntitlementKeys.Limits.StorageMb"/>): what its files, and the notes and
+/// documents kept as sources, take, and whether more fit. Checked before the bytes are stored; uploads at the same moment can each pass the check, so the
 /// limit can be passed by the files in flight.
 /// </summary>
 public sealed class WorkspaceStorage(
@@ -21,7 +21,7 @@ public sealed class WorkspaceStorage(
     public async Task<long> UsedAsync(Guid workspaceId, CancellationToken cancellationToken)
     {
         var projectIds = (await projects.ListByWorkspaceAsync(workspaceId, cancellationToken)).Select(p => p.Id).ToList();
-        return await files.TotalBytesAsync(workspaceId, cancellationToken) + await sources.UploadedBytesAsync(projectIds, cancellationToken);
+        return await files.TotalBytesAsync(workspaceId, cancellationToken) + await sources.TextBytesAsync(projectIds, cancellationToken);
     }
 
     /// <summary>Whether <paramref name="bytes"/> more fit within the workspace's limit (always, without one).</summary>
@@ -40,6 +40,6 @@ public sealed class WorkspaceStorage(
         var max = workspace.PlanAt(clock).Limit(EntitlementKeys.Limits.StorageMb)!.Value;
         var size = max % 1024 == 0 && max > 0 ? $"{max / 1024} GB" : $"{max} MB";
         throw new LimitReachedException(EntitlementKeys.Limits.StorageMb, max,
-            $"This doesn't fit in the workspace's {size} of file storage. To make room, delete uploaded documents from a project's sources, move documents with images or files to the trash and delete them there for good, or upgrade.");
+            $"This doesn't fit in the workspace's {size} of file storage. To make room, delete notes and uploaded documents from a project's sources, move documents with images or files to the trash and delete them there for good, or upgrade.");
     }
 }

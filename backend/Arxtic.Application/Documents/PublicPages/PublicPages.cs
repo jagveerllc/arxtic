@@ -285,7 +285,6 @@ public sealed class GetPublicPageQueryHandler(
     SectionStates states,
     SectionEmbedResolver embedResolver,
     IDocumentReviewRepository reviews,
-    PublicSourceLinks links,
     IOptions<PublicPagesOptions> options) : IRequestHandler<GetPublicPageQuery, PublicPageResult>
 {
     public async Task<PublicPageResult> Handle(GetPublicPageQuery request, CancellationToken cancellationToken)
@@ -299,7 +298,7 @@ public sealed class GetPublicPageQueryHandler(
         var read = await states.SourcesOfAsync(live, cancellationToken);
         var shown = live.Select(s => new PublicSectionView(
             s.Id, s.Title, s.LastChangedAt, ToTheHour(SectionStates.CheckedAt(s, read)), page.ShowWaiting && s.State == LiveSectionState.ChangesWaiting)).ToList();
-        var citations = page.ShowCitations ? await CitationsAsync(live, read, cancellationToken) : null;
+        var citations = page.ShowCitations ? Citations(live, read) : null;
         var etag = PublicPageReader.ETag(render, page, document.Title, shown, citations, embeds, verifiedAt);
         if (IfNoneMatchMatches(request.IfNoneMatch, etag))
             return new PublicPageResult(etag, null);
@@ -318,14 +317,9 @@ public sealed class GetPublicPageQueryHandler(
     private static DateTime? ToTheHour(DateTime? at) => at?.AddTicks(-(at.Value.Ticks % TimeSpan.TicksPerHour));
 
     /// <summary>The enabled sources of the live sections, each once: name, a public URL, the last successful fetch.</summary>
-    private async Task<List<PublicCitationView>> CitationsAsync(
-        IReadOnlyList<LiveSection> live, IReadOnlyDictionary<Guid, Source> read, CancellationToken cancellationToken)
-    {
-        var citations = new List<PublicCitationView>();
-        foreach (var source in live.SelectMany(s => s.SourceIds()).Distinct().Select(id => read.GetValueOrDefault(id)).OfType<Source>())
-            citations.Add(new PublicCitationView(source.Name, await links.UrlOfAsync(source, cancellationToken), source.LastFetchedAtUtc));
-        return citations;
-    }
+    private static List<PublicCitationView> Citations(IReadOnlyList<LiveSection> live, IReadOnlyDictionary<Guid, Source> read) =>
+        live.SelectMany(s => s.SourceIds()).Distinct().Select(id => read.GetValueOrDefault(id)).OfType<Source>()
+            .Select(source => new PublicCitationView(source.Name, SourceLinks.PublicUrlOf(source), source.LastFetchedAtUtc)).ToList();
 
     private static bool IfNoneMatchMatches(string? header, string etag) =>
         !string.IsNullOrEmpty(header) && header.Split(',').Select(t => t.Trim()).Any(t => t == etag || t == "*" || t == "W/" + etag);

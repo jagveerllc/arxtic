@@ -1740,8 +1740,9 @@ mode no `workspaces` claim is needed):
 - **Guest-safe citations** keep `name`, `quote`, `fetchedAt` and `verified`, drop `sourceId` and `sectionId`, and keep
   `url` only for WebPage, RSS and GitHub sources, never for any other (API, Manual, uploaded, Google Drive, Notion,
   Confluence, Slack, Jira, Linear and inbound email: their URLs carry tokens or point into private tools). It has no user name,
-  password, query or fragment, and a repository has one only when it is read without a token and without the project's GitHub
-  connection (`PublicSourceLinks`).
+  password, query or fragment, and a repository has one only while anybody can read it: its last successful check needed no token
+  and no GitHub connection (`Source.ReadOpenly`), and the address is within the repository that the source reads now
+  (`SourceLinks.PublicUrl`). Disconnecting GitHub doesn't bring a link back.
 - **Members, assistants and the model** see a source's address without a user name or password, and without its query when that
   seems to hold a key (`SourceLinks.UrlOf`).
 
@@ -2409,7 +2410,7 @@ PublicPageView = {
 | `GET /api/shared/documents/{docId}/files/{fileId}` | level ≥ View | A file uploaded for this document, or a workspace file with no owning document that appears in the projection (C5) |
 | `GET /api/public/{token}/files/{fileId}` | anyone with the token | C21 |
 | `GET /api/files/{fileId}?exp=&sig=` | anyone with the signed URL | `sig` is the base64url HMAC-SHA256 of `files\n<fileId>\n<exp>` with the `files` key (below), a member's URL with `&member=true` of `files\n<fileId>\n<exp>\nmember`; `exp` is unix seconds, at most 7 days ahead. Every refusal (tampered, expired, too far ahead, another purpose, an unknown file) is 404. C12's headers; cached no longer than the URL lives |
-| `GET /api/workspaces/{slug}/files/usage` | any member | `{storedBytes, downloadedBytes, downloadsResetAt}`: all its files and the text of the documents uploaded as sources, and what was downloaded of the files this month (UTC), next to the plan's `storage_mb` and `monthly_delivery_mb` |
+| `GET /api/workspaces/{slug}/files/usage` | any member | `{storedBytes, downloadedBytes, downloadsResetAt}`: all its files and the text of the notes and documents kept as sources, and what was downloaded of the files this month (UTC), next to the plan's `storage_mb` and `monthly_delivery_mb` |
 | `POST /api/workspaces/{slug}/files/sign {fileIds[]}` | any member | `{urls: {<id>: path}}` for the workspace's files, valid `Files:SignedUrlMinutes` (15), as relative paths (`/api/files/…`); at most 200 IDs; IDs the caller can't read are left out |
 | `POST /api/shared/documents/{id}/files/sign {fileIds[]}` | level ≥ View | The same, for the document's files |
 

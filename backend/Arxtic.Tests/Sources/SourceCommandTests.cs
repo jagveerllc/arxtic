@@ -13,6 +13,7 @@ using Arxtic.Tests.Connectors;
 using Arxtic.Tests.Fakes;
 using Arxtic.Tests.TestSupport;
 using FluentAssertions;
+using FluentValidation;
 using Jagveer.Platform.Contracts.Problems;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -36,8 +37,8 @@ public class SourceCommandTests
         new(_sources, _connectors, _users, access ?? FakeAccessControl.Allow(), TestCredentials.App(), storage ?? TestStorage.Of(_sources), TimeProvider.System,
             Options.Create(new SourcesOptions()), NullLogger<CreateSourceCommandHandler>.Instance);
 
-    private UpdateSourceCommandHandler Update() =>
-        new(_sources, _snapshots, _connectors, _users, FakeAccessControl.Allow(), TestCredentials.App(),
+    private UpdateSourceCommandHandler Update(FakeAccessControl? access = null, WorkspaceStorage? storage = null) =>
+        new(_sources, _snapshots, _connectors, _users, access ?? FakeAccessControl.Allow(), TestCredentials.App(), storage ?? TestStorage.Of(_sources),
             Options.Create(new SourcesOptions()), TimeProvider.System, NullLogger<UpdateSourceCommandHandler>.Instance);
 
     private static FakeAccessControl WeeklyFloor
@@ -105,7 +106,7 @@ public class SourceCommandTests
     }
 
     [Fact]
-    public async Task AnUploadedDocument_NeedsRoomInTheWorkspacesStorage()
+    public async Task ANoteOrAnUploadedDocument_NeedsRoomInTheWorkspacesStorage()
     {
         var access = FakeAccessControl.Allow();
         TestWorkspaces.SetPlan(access.Workspace, TestWorkspaces.Limited(EntitlementKeys.Limits.StorageMb, 1));
@@ -118,9 +119,29 @@ public class SourceCommandTests
         var refused = await Assert.ThrowsAsync<LimitReachedException>(() => Upload(400_000));
 
         refused.Extensions!["limit"].Should().Be("storage_mb");
-        await Upload(300_000);
-        await create.Handle(new CreateSourceCommand(project.Id, ConnectorType.Manual, "Notes", """{"text":"Pro is $20"}""", Sub), default);
-        _sources.Sources.Should().HaveCount(3, "only uploads take storage");
+        var note = await create.Handle(new CreateSourceCommand(project.Id, ConnectorType.Manual, "Notes", new string('a', 300_000), Sub), default);
+        await Assert.ThrowsAsync<LimitReachedException>(
+            () => create.Handle(new CreateSourceCommand(project.Id, ConnectorType.Manual, "More", new string('b', 100_000), Sub), default));
+        await create.Handle(new CreateSourceCommand(project.Id, ConnectorType.Rss, "Feed", """{"feedUrl":"https://example.com/feed"}""", Sub), default);
+
+        var update = Update(access, TestStorage.Of(_sources, project));
+        Task<Source> Write(int characters) => update.Handle(new UpdateSourceCommand(project.Id, note.Id, "Notes", new string('c', characters), Sub), default);
+        await Assert.ThrowsAsync<LimitReachedException>(() => Write(400_000));
+        (await Write(340_000)).ConnectionConfig.Should().HaveLength(340_000, "only what it grows by needs room");
+
+        TestWorkspaces.SetPlan(access.Workspace, TestWorkspaces.Limited(EntitlementKeys.Limits.StorageMb, 0));
+        (await Write(200_000)).ConnectionConfig.Should().HaveLength(200_000, "a shorter note fits in a full workspace");
+    }
+
+    [Fact]
+    public async Task ANote_HasAMostText()
+    {
+        Task<Source> Note(int characters) => Create().Handle(
+            new CreateSourceCommand(Guid.NewGuid(), ConnectorType.Manual, "Notes", new string('a', characters), Sub), default);
+
+        await Note(SourceChecker.MaxTextChars);
+        (await FluentActions.Awaiting(() => Note(SourceChecker.MaxTextChars + 1)).Should().ThrowAsync<ValidationException>())
+            .WithMessage("*at most 600,000 characters*");
     }
 
     [Fact]
@@ -280,6 +301,7 @@ public class SourceCommandTests
             ConnectorType.GitHub => TestGitHub.Connector(credentials: credentials),
             ConnectorType.Rss => new RssConnector(TestOutbound.None, NullLogger<RssConnector>.Instance),
             ConnectorType.WebPage => WebPages.Connector(TestOutbound.None),
+            ConnectorType.Manual => new ManualConnector(NullLogger<ManualConnector>.Instance),
             _ => new ScriptedConnector()
         };
     }

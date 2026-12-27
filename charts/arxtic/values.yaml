@@ -595,8 +595,8 @@ httpRoute:
 networkPolicy:
   enabled: false
   # Peers allowed to reach the API and frontend, e.g. the ingress controller
-  # namespace. Empty allows all sources, but the API is open to them only if
-  # an Ingress or HTTPRoute is on: otherwise only the frontend asks it.
+  # namespace. Empty allows all sources, but the API and /collab are open to
+  # them only if an Ingress or HTTPRoute is on: otherwise only the frontend asks.
   ingressFrom: []
   # Let the API and worker reach the internet (AI providers, OIDC discovery,
   # GitHub and source connectors), but not the cloud's metadata server; add

@@ -184,9 +184,11 @@ test('nginx: an empty no-store answer, and nothing in the access log', async () 
   expect(res.status).toBe(200);
   expect(await res.text()).toBe('');
   expect(res.headers.get('cache-control')).toContain('no-store');
+  // The API answers a path in any case, so the log keeps none of them.
+  expect((await post(hook.url.replace('/api/hooks/', '/api/Hooks/'), { 'X-Arxtic-Hook-Token': hook.secret! })).status).toBe(200);
   const logs = execFileSync('docker', ['logs', '--since', '2m', `${PROJECT}-frontend-1`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   expect(logs).toContain(`GET /hooks-probe-${RUN}?... HTTP/1.1`);
-  expect(logs).not.toContain('/api/hooks/');
+  expect(logs.toLowerCase()).not.toContain('/api/hooks/');
   expect(logs).not.toContain(hook.secret!);
 });
 

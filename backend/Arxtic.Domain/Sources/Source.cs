@@ -22,6 +22,12 @@ public class Source
     /// <summary>When a check last could read it.</summary>
     public DateTime? LastReadAtUtc { get; private set; }
 
+    /// <summary>
+    /// Whether the check that last could read it needed no token and no account, so anybody can. Only a GitHub source says so: a
+    /// repository's name may be shown to people outside the workspace only then.
+    /// </summary>
+    public bool ReadOpenly { get; private set; }
+
     /// <summary>Why the last check couldn't read it, in a sentence for people; null once one could.</summary>
     public string? LastError { get; private set; }
 
@@ -116,6 +122,7 @@ public class Source
 
         ConnectionConfig = connectionConfig;
         NextCheckAt = UpdatedAtUtc;
+        ReadOpenly = false;
         return true;
     }
 
@@ -145,16 +152,17 @@ public class Source
     /// <summary>
     /// Records a check that started at <paramref name="checkedAtUtc"/>, with why it couldn't read the source
     /// (<paramref name="error"/>), and schedules the next one <paramref name="nextCheckIn"/> later, or sooner after a
-    /// failure (null: not on a schedule). When a hook asked for a check after this one
+    /// failure (null: not on a schedule). <paramref name="openly"/> is for <see cref="ReadOpenly"/>. When a hook asked for a check after this one
     /// started (<see cref="HookPendingAt"/>), the source is due at once instead. The request stays, so the next check
     /// knows a hook reported a change since this one (it is later than <see cref="LastFetchedAtUtc"/>); once that check
     /// starts, it is older and means nothing.
     /// </summary>
-    public void RecordCheck(DateTime checkedAtUtc, string? error, bool changed, TimeSpan? nextCheckIn)
+    public void RecordCheck(DateTime checkedAtUtc, string? error, bool changed, TimeSpan? nextCheckIn, bool openly = false)
     {
         LastFetchedAtUtc = checkedAtUtc;
         if (error is null)
         {
+            ReadOpenly = openly;
             (HealthStatus, LastError, FailedChecks, LastReadAtUtc) = (HealthStatus.Healthy, null, 0, checkedAtUtc);
             if (changed)
                 LastChangedAt = checkedAtUtc;

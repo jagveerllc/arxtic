@@ -28,4 +28,10 @@ public static class ConnectorTypes
     /// </summary>
     public static bool HoldsItsContent(this ConnectorType type) =>
         type is ConnectorType.Manual or ConnectorType.StaticDoc or ConnectorType.InboundEmail;
+
+    /// <summary>
+    /// Whether the settings of a source of this kind are the text itself, of any length: a note or an uploaded document. They
+    /// take the workspace's storage as a file does.
+    /// </summary>
+    public static bool KeepsText(this ConnectorType type) => type is ConnectorType.Manual or ConnectorType.StaticDoc;
 }

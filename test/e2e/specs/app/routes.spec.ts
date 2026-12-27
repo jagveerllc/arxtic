@@ -5,25 +5,28 @@
 // - files with a hash in their name are cached for a year, but never a missing one: it is a 404, not the app shell;
 // - `/api/public/…` reaches the backend, and nginx limits it per client address: a burst past 60 gets 429 before the API
 //   is asked. It runs last here, and nginx's 5 a second refill the burst before public-pages.spec.ts.
+// - the API and the app read a path in any case, so nginx's rules hold for one in any case too.
 import { expect, test } from '@playwright/test';
 import { APP } from '../../lib/env.ts';
 
-test('/p/<token> is the app shell, never indexed, cached or referred', async ({ request }) => {
-  const res = await request.get(`${APP}/p/${'A'.repeat(43)}`);
-  expect(res.status()).toBe(200);
-  expect(await res.text()).toContain('<app-root');
-  const h = res.headers();
-  expect(h['x-robots-tag']).toBe('noindex, nofollow');
-  expect(h['referrer-policy']).toBe('no-referrer');
-  expect(h['cache-control']).toBe('no-cache');
-  expect(h['content-security-policy']).toContain("script-src 'self'");
-  expect(h['x-content-type-options']).toBe('nosniff');
-  expect(h['x-frame-options']).toBe('SAMEORIGIN');
-  // Exactly one Referrer-Policy (nginx would otherwise send the app's default as well).
-  expect(res.headersArray().filter((x) => x.name.toLowerCase() === 'referrer-policy')).toHaveLength(1);
-  // The rest of the app keeps its own policy.
-  expect((await request.get(`${APP}/w/x`)).headers()['referrer-policy']).toBe('strict-origin');
-});
+for (const page of ['p', 'P']) {
+  test(`/${page}/<token> is the app shell, never indexed, cached or referred`, async ({ request }) => {
+    const res = await request.get(`${APP}/${page}/${'A'.repeat(43)}`);
+    expect(res.status()).toBe(200);
+    expect(await res.text()).toContain('<app-root');
+    const h = res.headers();
+    expect(h['x-robots-tag']).toBe('noindex, nofollow');
+    expect(h['referrer-policy']).toBe('no-referrer');
+    expect(h['cache-control']).toBe('no-cache');
+    expect(h['content-security-policy']).toContain("script-src 'self'");
+    expect(h['x-content-type-options']).toBe('nosniff');
+    expect(h['x-frame-options']).toBe('SAMEORIGIN');
+    // Exactly one Referrer-Policy (nginx would otherwise send the app's default as well).
+    expect(res.headersArray().filter((x) => x.name.toLowerCase() === 'referrer-policy')).toHaveLength(1);
+    // The rest of the app keeps its own policy.
+    expect((await request.get(`${APP}/w/x`)).headers()['referrer-policy']).toBe('strict-origin');
+  });
+}
 
 test('files with a hash in their name are cached for a year, and a missing one is a 404 that nothing keeps', async ({ request }) => {
   const shell = await (await request.get(APP)).text();
@@ -50,11 +53,19 @@ test('/mcp and /.well-known/oauth-protected-resource go to the backend, not the 
 });
 
 test('/api/public/ is limited per client address by nginx (429 past the burst)', async ({ request }) => {
-  const statuses: number[] = [];
+  for (const path of ['public', 'Public'])
+    expect((await request.post(`${APP}/api/${path}/${'B'.repeat(43)}`, { data: 'x'.repeat(3000) })).status(), path).toBe(413);
+
+  const statuses: Record<string, number[]> = { public: [], Public: [] };
   await Promise.all(
-    Array.from({ length: 90 }, async () => statuses.push((await request.get(`${APP}/api/public/${'B'.repeat(43)}`)).status()))
+    Array.from({ length: 90 }, async (_, i) => {
+      const path = i % 2 ? 'public' : 'Public';
+      statuses[path].push((await request.get(`${APP}/api/${path}/${'B'.repeat(43)}`)).status());
+    })
   );
-  expect(statuses).toContain(429);
-  // What got through is the API's answer for an unknown token.
-  expect(statuses.filter((s) => s !== 429).every((s) => s === 404)).toBe(true);
+  for (const [path, answers] of Object.entries(statuses)) {
+    expect(answers, path).toContain(429);
+    // What got through is the API's answer for an unknown token.
+    expect(answers.filter((s) => s !== 429).every((s) => s === 404), path).toBe(true);
+  }
 });

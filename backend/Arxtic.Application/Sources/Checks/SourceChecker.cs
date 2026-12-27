@@ -150,7 +150,7 @@ public sealed class SourceChecker : ISourceChecker
         }
 
         if (fetch.NotModified)
-            return await UnchangedAsync(source, previous!, fetch.ETag ?? previous!.ETag, fetch.LastModified ?? previous!.LastModified, now, nextCheckIn, reason, ct);
+            return await UnchangedAsync(source, previous!, fetch.ETag ?? previous!.ETag, fetch.LastModified ?? previous!.LastModified, now, nextCheckIn, fetch.Openly, reason, ct);
 
         var text = SourceText.Clean(fetch.Text);
         if (text.Length > MaxTextChars)
@@ -158,13 +158,13 @@ public sealed class SourceChecker : ISourceChecker
         var hash = SourceText.Hash(text);
 
         if (previous is not null && previous.ContentHash == hash)
-            return await UnchangedAsync(source, previous, fetch.ETag, fetch.LastModified, now, nextCheckIn, reason, ct);
+            return await UnchangedAsync(source, previous, fetch.ETag, fetch.LastModified, now, nextCheckIn, fetch.Openly, reason, ct);
 
         // A web page whose only differences are relative times or emphasis keeps its snapshot (C10): those changes
         // would otherwise mark every section reading it stale and spend a model run on nothing.
         if (source.ConnectorType == ConnectorType.WebPage && previous?.Text is { } previousText && fetch.Items is not { Count: > 0 }
             && SourceText.SameExceptNoise(previousText, text))
-            return await UnchangedAsync(source, previous, fetch.ETag, fetch.LastModified, now, nextCheckIn, reason, ct);
+            return await UnchangedAsync(source, previous, fetch.ETag, fetch.LastModified, now, nextCheckIn, fetch.Openly, reason, ct);
 
         var diff = previous?.Text is { } before ? UnifiedDiff.Create(before, text, SourceSnapshot.MaxDiffChars) : null;
         var snapshot = SourceSnapshot.Succeeded(
@@ -174,7 +174,7 @@ public sealed class SourceChecker : ISourceChecker
         var newItems = fetch.Items?.Where(i => !known.Contains(i.Key)).DistinctBy(i => i.Key).ToList() ?? [];
 
         await _snapshots.AddAsync(snapshot, ct);
-        source.RecordCheck(now, error: null, changed: true, nextCheckIn);
+        source.RecordCheck(now, error: null, changed: true, nextCheckIn, fetch.Openly);
         await SaveAsync(ct);
 
         _logger.LogInformation(
@@ -184,11 +184,11 @@ public sealed class SourceChecker : ISourceChecker
     }
 
     private async Task<SourceCheckResult> UnchangedAsync(
-        Source source, SourceSnapshot current, string? etag, string? lastModified, DateTime now, TimeSpan? nextCheckIn,
+        Source source, SourceSnapshot current, string? etag, string? lastModified, DateTime now, TimeSpan? nextCheckIn, bool openly,
         SourceCheckReason reason, CancellationToken ct)
     {
         current.RefreshValidators(etag, lastModified);
-        source.RecordCheck(now, error: null, changed: false, nextCheckIn);
+        source.RecordCheck(now, error: null, changed: false, nextCheckIn, openly);
         await SaveAsync(ct);
 
         _logger.LogDebug("Source {SourceId} unchanged ({Reason})", source.Id, reason);

@@ -96,6 +96,7 @@ public class GitHubConnectorTests
         check.Latest.ETag.Should().Be(github.Sha);
         check.Latest.Text.Should().Be("# Widgets\n\nVersion 1");
         second.Outcome.Should().Be(SourceCheckOutcome.Unchanged);
+        check.Source.ReadOpenly.Should().BeTrue("no token was needed");
         github.Handler.Requests.Should().HaveCount(requestsAfterFirst + 1, "only the head commit is asked for");
         github.Paths.Last().Should().Be("/repos/acme/widgets/commits/HEAD");
     }

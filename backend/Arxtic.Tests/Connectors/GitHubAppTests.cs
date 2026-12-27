@@ -229,6 +229,7 @@ public sealed class GitHubAppTests
         var fetch = await TestGitHub.Connector(handler, credentials, tokens).FetchAsync(Widgets, null, default);
 
         fetch.Text.Should().Be("# Readme");
+        fetch.Openly.Should().BeFalse("the repository may be private");
         tokens.Calls.Should().Equal([(42L, "acme", "widgets")], "one token for the whole fetch");
         tokens.RepositoryIds.Should().Equal([(long?)null], "a connection made before IDs were kept mints by name");
         handler.Requests.Should().OnlyContain(r => r.Headers.Authorization!.ToString() == "Bearer ghs_app_42");
@@ -341,7 +342,7 @@ public sealed class GitHubAppTests
         var credentials = new FakeCredentialAccess().With(Widgets.ProjectId, ConnectorType.GitHub, null, CredentialKind.GitHubApp, accountId: "42", metadata: Listed);
         var own = new Source(Widgets.ProjectId, ConnectorType.GitHub, "Widgets", """{"owner":"acme","repo":"widgets","token":"github_pat_own"}""").Sealed();
 
-        await TestGitHub.Connector(handler, credentials, tokens).FetchAsync(own, null, default);
+        (await TestGitHub.Connector(handler, credentials, tokens).FetchAsync(own, null, default)).Openly.Should().BeFalse();
 
         handler.Requests.Should().OnlyContain(r => r.Headers.Authorization!.ToString() == "Bearer github_pat_own");
         tokens.Calls.Should().BeEmpty();

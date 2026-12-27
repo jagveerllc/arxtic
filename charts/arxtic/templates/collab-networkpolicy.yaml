@@ -1,7 +1,8 @@
 {{- $np := .Values.networkPolicy }}
 {{- if and $np.enabled .Values.collab.enabled }}
-# The collab service accepts WebSockets on 8080 (/collab, from the ingress controller or the frontend's nginx; that port also
-# answers health checks), and its internal API on 8081 only from the API and the worker (every call also needs
+{{- $inside := eq (include "arxtic.frontendProxies" .) "true" }}
+# The collab service accepts WebSockets on 8080 (/collab, from the ingress controller, or from the frontend's nginx alone when that
+# is what passes it on; that port also answers health checks), and its internal API on 8081 only from the API and the worker (every call also needs
 # Collab:InternalSecret).
 {{ include "arxtic.networkPolicy.head" (list . "collab") }}
 spec:
@@ -13,9 +14,11 @@ spec:
     - ports:
         - protocol: TCP
           port: 8080
-      {{- with $np.ingressFrom }}
+      {{- if or $np.ingressFrom $inside }}
       from:
+        {{- with $np.ingressFrom }}
         {{- tpl (toYaml .) $ | nindent 8 }}
+        {{- end }}
         {{- include "arxtic.networkPolicy.peer" (list $ "frontend") | nindent 8 }}
         {{- include "arxtic.networkPolicy.peer" (list $ "test") | nindent 8 }}
       {{- end }}

@@ -40,7 +40,7 @@ public class SourceRepository(SourcesDbContext dbContext) : ISourceRepository
     }
 
     /// <summary>Counted by the database, which knows a text's size without reading it.</summary>
-    public async Task<long> UploadedBytesAsync(IReadOnlyCollection<Guid> projectIds, CancellationToken cancellationToken = default)
+    public async Task<long> TextBytesAsync(IReadOnlyCollection<Guid> projectIds, CancellationToken cancellationToken = default)
     {
         if (projectIds.Count == 0)
             return 0;
@@ -48,7 +48,7 @@ public class SourceRepository(SourcesDbContext dbContext) : ISourceRepository
         return await dbContext.Database.SqlQuery<long>($"""
             SELECT COALESCE(SUM(octet_length("ConnectionConfig")), 0)::bigint AS "Value"
             FROM "Sources"
-            WHERE "ProjectId" = ANY({ids}) AND "ConnectorType" = {nameof(ConnectorType.StaticDoc)}
+            WHERE "ProjectId" = ANY({ids}) AND "ConnectorType" IN ({nameof(ConnectorType.StaticDoc)}, {nameof(ConnectorType.Manual)})
             """).SingleAsync(cancellationToken);
     }
 

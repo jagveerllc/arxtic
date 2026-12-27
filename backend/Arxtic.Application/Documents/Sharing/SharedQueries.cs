@@ -217,7 +217,6 @@ public sealed class ListSharedSuggestionsQueryHandler(
     IDocumentAccessResolver documentAccess,
     ISuggestionRepository suggestions,
     ISourceRepository sources,
-    PublicSourceLinks links,
     SuggestionViewBuilder views) : IRequestHandler<ListSharedSuggestionsQuery, IReadOnlyList<SuggestionView>>
 {
     public async Task<IReadOnlyList<SuggestionView>> Handle(ListSharedSuggestionsQuery request, CancellationToken cancellationToken)
@@ -238,7 +237,7 @@ public sealed class ListSharedSuggestionsQueryHandler(
         {
             var source = await sources.GetByIdAsync(cited.Key, cancellationToken);
             foreach (var url in cited.Select(c => c.Url!).Distinct())
-                urls[(cited.Key, url)] = source is null ? null : await links.UrlAsync(source, url, cancellationToken);
+                urls[(cited.Key, url)] = source is null ? null : SourceLinks.PublicUrl(source, url);
         }
 
         return list.Select(s => s with

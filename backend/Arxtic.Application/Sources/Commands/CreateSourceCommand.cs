@@ -71,8 +71,8 @@ public sealed class CreateSourceCommandHandler(
         var interval = request.CheckInterval ?? floor.Apply(CheckInterval.Daily);
         floor.Require(interval);
 
-        // An uploaded document is kept with its source, so it takes the workspace's storage as a file does.
-        if (request.ConnectorType == ConnectorType.StaticDoc)
+        // A note or an uploaded document is kept with its source, so it takes the workspace's storage as a file does.
+        if (request.ConnectorType.KeepsText())
             await storage.RequireRoomAsync(access.Workspace, Encoding.UTF8.GetByteCount(request.ConnectionConfig ?? string.Empty), cancellationToken);
 
         var source = new Source(

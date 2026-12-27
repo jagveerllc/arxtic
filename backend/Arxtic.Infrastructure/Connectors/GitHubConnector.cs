@@ -86,7 +86,13 @@ public class GitHubConnector : ISourceConnector
             throw new SourceReadException(wrong);
         var config = ParseConfig(settings)!;
 
-        var client = await CreateClientAsync(source, config, cancellationToken);
+        var (token, credential) = await ResolveTokenAsync(source, config, cancellationToken);
+        var read = await ReadAsync(Client(config, token, credential), config, previous, cancellationToken);
+        return read with { Openly = token is null };
+    }
+
+    private static async Task<ConnectorFetch> ReadAsync(GitHubApi client, GitHubConfig config, ConnectorValidators? previous, CancellationToken cancellationToken)
+    {
         var mode = config.Mode?.ToLowerInvariant() ?? "file";
         if (mode == "releases")
             return await FetchReleasesAsync(client, config, previous, cancellationToken);
@@ -183,16 +189,15 @@ public class GitHubConnector : ISourceConnector
         return null;
     }
 
-    private async Task<GitHubApi> CreateClientAsync(Source source, GitHubConfig config, CancellationToken cancellationToken)
+    private GitHubApi Client(GitHubConfig config, string? token, ConnectorCredential? credential)
     {
-        var (token, credential) = await ResolveTokenAsync(source, config, cancellationToken);
         // An installation token GitHub refuses is minted again once before the credential counts as rejected.
         Func<string, CancellationToken, Task<string>>? renew =
             credential is not null && long.TryParse(credential.AccountId, out var installationId)
                 ? (refused, ct) => _appTokens.RenewAsync(installationId, config.Owner!.Trim(), config.Repo!.Trim(),
                     GitHubAppRepositories.RepositoryId(credential.Settings, config.Owner!, config.Repo!), refused, ct)
                 : null;
-        return new GitHubApi(_http, _options, string.IsNullOrWhiteSpace(token) ? null : token, renew);
+        return new GitHubApi(_http, _options, token, renew);
     }
 
     /// <summary>The repository's path under the API (<c>GitHub:ApiBaseUrl</c>).</summary>

@@ -109,6 +109,9 @@ server {
 
     # Backend routes when API_UPSTREAM is set (compose, or Kubernetes without
     # an Ingress/HTTPRoute). The chart's Ingress and HTTPRoute route /api only.
+    # The API answers its routes in any mix of upper and lower case, so the
+    # locations in here that set a limit or keep a secret out of the log match
+    # with ~*. A plain prefix would let /api/Public/ past it.
     location ^~ /api/ {
         # Uploads (files, imports); the backend enforces its own limits.
         client_max_body_size ${NGINX_API_MAX_BODY_SIZE};
@@ -117,38 +120,44 @@ server {
         # Zip imports (C48.2): up to Archives:MaxImportBytes, so their own body
         # limit (NGINX_ARCHIVE_MAX_BODY_SIZE), streamed to the backend as it
         # arrives rather than buffered to disk here.
-        location ~ ^/api/workspaces/[^/]+/projects/[^/]+/import$ {
+        location ~* ^/api/workspaces/[^/]+/projects/[^/]+/import/?$ {
             client_max_body_size ${NGINX_ARCHIVE_MAX_BODY_SIZE};
             proxy_request_buffering off;
             include /etc/nginx/snippets/api-proxy.conf;
         }
-    }
-    # The public pages' API (C21): anonymous, so limited per client address.
-    # Only reads; nothing there takes a body. Not logged: the path holds the
-    # page's token, which is all it takes to open the page.
-    location ^~ /api/public/ {
-        limit_req zone=arxtic_public_per_ip burst=60 nodelay;
-        limit_req_status 429;
-        client_max_body_size 1k;
-        include /etc/nginx/snippets/secret-path.conf;
-        include /etc/nginx/snippets/api-proxy.conf;
-    }
-    # Opening a document link (C16): not logged, since the path is the link.
-    location ^~ /api/links/ {
-        client_max_body_size 1k;
-        include /etc/nginx/snippets/secret-path.conf;
-        include /etc/nginx/snippets/api-proxy.conf;
-    }
-    # Source hooks (C34): anonymous, so limited per client address, with their
-    # own body limit (NGINX_HOOKS_MAX_BODY_SIZE; the API caps them at
-    # Sources:Hooks:MaxBodyBytes). Not logged: a hook's URL may carry its
-    # secret (/api/hooks/s/<id>/<token>, for senders that can only set a URL).
-    location ^~ /api/hooks/ {
-        limit_req zone=arxtic_hooks_per_ip burst=60 nodelay;
-        limit_req_status 429;
-        client_max_body_size ${NGINX_HOOKS_MAX_BODY_SIZE};
-        include /etc/nginx/snippets/secret-path.conf;
-        include /etc/nginx/snippets/api-proxy.conf;
+        # The public pages' API (C21): anonymous, so limited per client address.
+        # Only reads; nothing there takes a body. Not logged: the path holds the
+        # page's token, which is all it takes to open the page.
+        location ~* ^/api/public/ {
+            limit_req zone=arxtic_public_per_ip burst=60 nodelay;
+            limit_req_status 429;
+            client_max_body_size 1k;
+            include /etc/nginx/snippets/secret-path.conf;
+            include /etc/nginx/snippets/api-proxy.conf;
+        }
+        # Opening a document link (C16): not logged, since the path is the link.
+        location ~* ^/api/links/ {
+            client_max_body_size 1k;
+            include /etc/nginx/snippets/secret-path.conf;
+            include /etc/nginx/snippets/api-proxy.conf;
+        }
+        # Source hooks (C34): anonymous, so limited per client address, with their
+        # own body limit (NGINX_HOOKS_MAX_BODY_SIZE; the API caps them at
+        # Sources:Hooks:MaxBodyBytes). Not logged: a hook's URL may carry its
+        # secret (/api/hooks/s/<id>/<token>, for senders that can only set a URL).
+        location ~* ^/api/hooks/ {
+            limit_req zone=arxtic_hooks_per_ip burst=60 nodelay;
+            limit_req_status 429;
+            client_max_body_size ${NGINX_HOOKS_MAX_BODY_SIZE};
+            include /etc/nginx/snippets/secret-path.conf;
+            include /etc/nginx/snippets/api-proxy.conf;
+        }
+        # Files and archives behind a signed link (C22, C48.5). The access log has
+        # no queries, but the error log quotes the request with its signature.
+        location ~* ^/api/(?:files|archives)/ {
+            include /etc/nginx/snippets/secret-path.conf;
+            include /etc/nginx/snippets/api-proxy.conf;
+        }
     }
     # The MCP server (C27) and its OAuth protected-resource metadata (RFC 9728),
     # both in the backend. Streamed answers pass through unbuffered
@@ -181,8 +190,8 @@ server {
     # Public pages (C21): the app shell at /p/<token>, never indexed, never
     # cached (every visit asks again, so nothing outlives an unpublish), and
     # sending no referrer, so the token never leaves in a Referer header. Not
-    # logged, for the same reason.
-    location ^~ /p/ {
+    # logged, for the same reason, in upper case either.
+    location ~* ^/p/ {
         include /etc/nginx/snippets/secret-path.conf;
         root /tmp/instance-shell;
         try_files /index.html =404;
@@ -194,7 +203,7 @@ server {
 
     # Document links (C16): the app shell at /l/<token>. Not logged, since the
     # path is the link.
-    location ^~ /l/ {
+    location ~* ^/l/ {
         include /etc/nginx/snippets/secret-path.conf;
         root /tmp/instance-shell;
         try_files /index.html =404;

@@ -33,7 +33,9 @@ Deployment choices that matter for security:
 
 - Keep secrets (Accounts' client secret, database password, AI key) in
   a Secret or `.env` file, never in values files or images.
-- Per-project connector credentials, such as GitHub tokens, are stored in the
-  database. Protect database access and backups.
+- Credentials of connectors, such as GitHub tokens and the headers of an API
+  source, are encrypted in the database with keys made from
+  `App:SigningSecret`. Documents, notes and what was read from sources aren't:
+  use an encrypted disk, and protect the database, its backups and that secret.
 - The Helm chart runs every container as non-root with a read-only root
   filesystem and offers NetworkPolicies (`networkPolicy.enabled`).
