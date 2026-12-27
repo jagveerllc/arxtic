@@ -4,6 +4,11 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## 0.39.1 (2026-12-27)
+
+- **Connecting Gemini starts on its new page**, Customize → Connectors. The Connect page and the guide have the steps, and the
+  button opens that page.
+
 ## 0.39.0 (2026-12-27)
 
 - A note has at most 600,000 characters, the most that a check ever read of one, and notes count towards the workspace's storage as
