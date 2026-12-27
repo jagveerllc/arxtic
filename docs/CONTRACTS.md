@@ -139,7 +139,8 @@ patches, marks are folded through the schema's exclusion rules, and import never
 
 - Every block node has an `id`: a lower-case UUID v4. The editor's UniqueID extension assigns IDs for local edits
   (it ignores remote transactions); doc-core's `assignBlockIds` assigns them to everything created on the server, and
-  replaces missing, malformed and duplicated ones.
+  replaces missing, malformed and duplicated ones. Of blocks with the same ID the first keeps it, and one that a pending
+  suggestion adds keeps it only when no accepted block has it.
 - `liveSection`, and every direct child of `doc` or of a `liveSection`, also has
   `suggestion: null | {"id": "<uuid>", "op": "insert"|"delete"}`, marking a whole block inserted or deleted by a
   suggestion. Changes inside a block use the two suggestion marks.
@@ -2258,11 +2259,13 @@ write"):
 **Can suggest** (`suggest-only.ts`). Someone at Suggest writes to the document itself, so collab checks each of their
 updates before it is applied: the document has to read the same before and after it once their own suggestions are
 rejected (their insertions left out, their deletions unmarked; attributes, other people's marks and structure as they
-are). Typing, marking for removal, whole blocks added or replaced as a suggestion, and taking any of that back pass. An
-update that changes anything else, or one that depends on updates collab doesn't have, is refused unapplied and closes
-the connection with 4429 (`not-a-suggestion`). Yjs can't try an update out, so the check applies it to a copy of the
-document that follows the original's updates and reads only the top-level blocks a change touched again; the copy is
-there while someone at Suggest has the document open.
+are). It is compared as the Y.Doc holds it and as everybody reads it, after doc-core's repair (C3): what the schema
+doesn't allow in a place (a list item at the top, an unknown element, marks in a code block) loses its suggestion there
+and would be accepted text. A live section never counts as their insertion. Typing, marking for removal, whole blocks
+added or replaced as a suggestion, and taking any of that back pass. An update that changes anything else, or one that
+depends on updates collab doesn't have, is refused unapplied and closes the connection with 4429 (`not-a-suggestion`).
+Yjs can't try an update out, so the check applies it to a copy of the document that follows the original's updates and
+reads only the blocks a change touched again; the copy is there while someone at Suggest has the document open.
 
 Known limits: collab doesn't hear of a suggestion the API orphaned (people deleted all of its text) until the
 document is loaded again; marks an author's client writes under their resolved suggestion stay

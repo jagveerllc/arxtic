@@ -275,3 +275,8 @@ export function readYFragment(fragment: XmlFragment, schema: Schema): PMNode {
   }
   return repairDoc({ type: 'doc', content }, schema);
 }
+
+/** The blocks an element at the top of the document is read as (readYFragment), whatever stands beside it. */
+export function readYBlock(element: XmlElement, schema: Schema): readonly PMNode[] {
+  return repairDoc({ type: 'doc', content: readY(element, schema, 1) }, schema).content.content;
+}

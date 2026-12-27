@@ -1,5 +1,5 @@
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { BLOCK_ID_TYPES } from './types.js';
+import { BLOCK_ID_TYPES, blockSuggestion } from './types.js';
 
 const ID_TYPES: ReadonlySet<string> = new Set(BLOCK_ID_TYPES);
 
@@ -36,23 +36,34 @@ export interface AssignBlockIdsOptions {
 
 /**
  * Returns `node` with an ID on every block that should have one. Missing, malformed and duplicate IDs (a pasted
- * or copied block keeps its original's ID) get a new one; the first occurrence keeps its ID. Returns the same
- * node when nothing changes. UniqueID does this inside an editor; this is for documents and blocks built on the
- * server, where no editor runs. One pass over the document, whatever the number of repairs.
+ * or copied block keeps its original's ID) get a new one. Of blocks with the same ID the first keeps it, and one that
+ * a pending suggestion adds keeps it only when no accepted block has it. Returns the same node when nothing changes.
+ * UniqueID does this inside an editor; this is for documents and blocks built on the server, where no editor runs. Two
+ * passes over the document, whatever the number of repairs.
  */
 export function assignBlockIds(node: PMNode, generate: () => string = newId, opts: AssignBlockIdsOptions = {}): PMNode {
+  const isAdded = (n: PMNode) => blockSuggestion(n.attrs)?.op === 'insert';
+  const accepted = new Set<string>();
+  const collect = (n: PMNode): boolean => {
+    if (n.isText || isAdded(n)) return false;
+    const id: unknown = n.attrs['id'];
+    if (ID_TYPES.has(n.type.name) && isValidBlockId(id)) accepted.add(id);
+    return true;
+  };
+  if (collect(node)) node.descendants(collect);
   const seen = new Set<string>();
   let left = opts.limit ?? Infinity;
-  const visit = (n: PMNode): PMNode => {
+  const visit = (n: PMNode, inAdded: boolean): PMNode => {
     if (n.isText) return n;
+    const added = inAdded || isAdded(n);
     let attrs = n.attrs;
     if (ID_TYPES.has(n.type.name)) {
       const id: unknown = attrs['id'];
-      const current = typeof id === 'string' && VALID_ID.test(id) ? id : null;
-      if ((current === null || seen.has(current)) && left > 0) {
+      const current = isValidBlockId(id) ? id : null;
+      if ((current === null || seen.has(current) || (added && accepted.has(current))) && left > 0) {
         left--;
         let fresh = generate();
-        while (seen.has(fresh)) fresh = generate();
+        while (seen.has(fresh) || accepted.has(fresh)) fresh = generate();
         attrs = { ...attrs, id: fresh };
         seen.add(fresh);
       } else if (current !== null) {
@@ -62,11 +73,11 @@ export function assignBlockIds(node: PMNode, generate: () => string = newId, opt
     let changed = attrs !== n.attrs;
     const children: PMNode[] = [];
     n.content.forEach((child) => {
-      const next = visit(child);
+      const next = visit(child, added);
       if (next !== child) changed = true;
       children.push(next);
     });
     return changed ? n.type.create(attrs, children, n.marks) : n;
   };
-  return visit(node);
+  return visit(node, false);
 }

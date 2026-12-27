@@ -7,6 +7,7 @@ import {
   TOP_LEVEL_TYPES,
   arxticExtensions,
   assignBlockIds,
+  assignYBlockIds,
   getArxticSchema,
   hasBlockId,
   isAllowedHref,
@@ -20,7 +21,7 @@ import {
   yDocToNode,
 } from '../src/index.js';
 import * as Y from 'yjs';
-import { counter, doc, schema } from './helpers.js';
+import { SUGGESTION, counter, doc, schema } from './helpers.js';
 
 const attrs = (type: string) => Object.keys(schema.nodes[type]!.spec.attrs ?? {}).sort();
 
@@ -119,6 +120,21 @@ describe('assignBlockIds', () => {
     const ids: unknown[] = [];
     out.forEach((c) => ids.push(c.attrs['id']));
     expect(ids).toEqual(['keep', 'n1', 'n2', 'n3', 'n4']);
+  });
+
+  it('lets an accepted block keep its ID when a pending suggestion adds one with the same ID before it', () => {
+    const p = (id: string, op?: 'insert' | 'delete') => schema.nodes['paragraph']!.create({ id, suggestion: op ? { id: SUGGESTION, op } : null });
+    const quote = schema.nodes['blockquote']!.create({ id: 'q', suggestion: { id: SUGGESTION, op: 'insert' } }, [p('b')]);
+    const node = schema.nodes['doc']!.create(null, [p('a', 'insert'), quote, p('new', 'insert'), p('a', 'delete'), p('b')]);
+    const out = assignBlockIds(node, counter('n'));
+    const ids: unknown[] = [];
+    out.descendants((n) => void ids.push(n.attrs['id']));
+    expect(ids).toEqual(['n1', 'q', 'n2', 'new', 'a', 'b']);
+
+    const ydoc = new Y.Doc();
+    writeNodeToYDoc(ydoc, node);
+    ydoc.transact(() => expect(assignYBlockIds(ydoc, { generate: counter('n') })).toBe(2));
+    expect(yDocToNode(ydoc).toJSON()).toEqual(out.toJSON());
   });
 
   it('reaches nested blocks and leaves mentions alone', () => {

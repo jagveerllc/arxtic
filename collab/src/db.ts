@@ -392,7 +392,8 @@ export class Db {
 
   /**
    * One version, numbered max(number)+1 (CONTRACTS C4). A concurrent insert that took the number first (unique
-   * violation) is retried inside the caller's transaction, from a savepoint, with the number read again.
+   * violation) is retried inside the caller's transaction, from a savepoint, with the number read again. A version that
+   * is there already keeps its number: the store before this one was committed, and only its answer was lost.
    */
   private async insertVersion(c: pg.PoolClient, documentId: string, id: string, v: VersionRecord): Promise<number> {
     for (let attempt = 1; ; attempt++) {
@@ -403,6 +404,7 @@ export class Db {
              (id, document_id, number, state, content, markdown, reason, name, summary, editor_user_ids, suggestion_id, created_at)
            SELECT $1, $2, COALESCE(MAX(number), 0) + 1, $3, $4::jsonb, $5, $6, $7, $8, $9::uuid[], $10, clock_timestamp()
              FROM document_versions WHERE document_id = $2
+           ON CONFLICT (id) DO NOTHING
            RETURNING number`,
           [
             id,
@@ -418,7 +420,10 @@ export class Db {
           ],
         );
         await c.query('RELEASE SAVEPOINT version');
-        return rows[0]!.number;
+        if (rows[0]) return rows[0].number;
+        const stored = await c.query<{ number: number }>('SELECT number FROM document_versions WHERE id = $1 AND document_id = $2', [id, documentId]);
+        if (!stored.rows[0]) throw new Error('Another document has a version with this ID.');
+        return stored.rows[0].number;
       } catch (e) {
         await c.query('ROLLBACK TO SAVEPOINT version');
         if ((e as { code?: string }).code !== PG_UNIQUE_VIOLATION || attempt >= VERSION_NUMBER_ATTEMPTS) throw e;

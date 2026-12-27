@@ -16,6 +16,7 @@ import type * as Y from 'yjs';
 import { hasBlockId, isValidBlockId, newId } from './ids.js';
 import { readYFragment } from './repair.js';
 import { getArxticSchema } from './schema.js';
+import { blockSuggestion } from './types.js';
 import { applyWhiteboardOps, parseWhiteboard, serializeWhiteboard } from './whiteboard.js';
 
 /** The Y.Doc field holding the document, as Tiptap's Collaboration extension names it. */
@@ -52,8 +53,8 @@ export interface AssignYBlockIdsOptions {
 
 /**
  * Repairs block IDs in the Y.Doc itself: every element of a block type gets an `id` attribute, and a missing,
- * malformed or duplicate one (the first occurrence keeps its ID) a new one, by setting that attribute and nothing
- * else. Unlike writing a repaired document back, it never rewrites structure, so it is safe on any content a client
+ * malformed or duplicate one a new one, by setting that attribute and nothing else. Of blocks with the same ID the
+ * first keeps it, and one that a pending suggestion adds keeps it only when no accepted block has it. Unlike writing a repaired document back, it never rewrites structure, so it is safe on any content a client
  * wrote, however deep. One pass in document order, without recursion. Returns how many IDs it set; call it inside a
  * Yjs transaction. Blocks that only exist in the repaired document (yDocToNode wraps stray text in a paragraph, for
  * example) have no element to carry an ID: a server transaction writes them, with their IDs.
@@ -63,13 +64,21 @@ export function assignYBlockIds(ydoc: Y.Doc, opts: AssignYBlockIdsOptions = {}):
   let left = opts.limit ?? Infinity;
   const seen = new Set<string>();
   const repairs: XmlElement[] = [];
-  for (const node of ydoc.getXmlFragment(YFIELD).createTreeWalker((t) => t instanceof XmlElement)) {
-    const element = node as XmlElement;
-    if (!hasBlockId(element.nodeName)) continue;
+  const check = (element: XmlElement) => {
+    if (!hasBlockId(element.nodeName)) return;
     const id: unknown = element.getAttribute('id');
     if (isValidBlockId(id) && !seen.has(id)) seen.add(id);
     else if (left-- > 0) repairs.push(element);
+  };
+  /** The blocks pending suggestions add, and all they hold. */
+  const pending = new Set<unknown>();
+  for (const node of ydoc.getXmlFragment(YFIELD).createTreeWalker((t) => t instanceof XmlElement)) {
+    const element = node as XmlElement;
+    const suggestion: unknown = element.getAttribute('suggestion');
+    if (pending.has(element.parent) || (suggestion && blockSuggestion({ suggestion })?.op === 'insert')) pending.add(element);
+    else check(element);
   }
+  for (const element of pending) check(element as XmlElement);
   for (const element of repairs) {
     let fresh = generate();
     while (seen.has(fresh)) fresh = generate();

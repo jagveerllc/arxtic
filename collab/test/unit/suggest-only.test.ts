@@ -15,11 +15,12 @@ const isHers = (id: unknown) => id === HERS;
 const insertedBy = (suggestionId: string) => ({ suggestionInsert: { suggestionId } });
 const deletedBy = (suggestionId: string) => ({ suggestionDelete: { suggestionId } });
 
+const SECTION = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 const TEXT = `# Plans
 
 The starter plan costs **$12** a month.
 
-<!-- live:7c9e6679-7425-40de-944b-e07fc1f90ae7 -->
+<!-- live:${SECTION} -->
 
 Prices were checked in May.
 
@@ -31,6 +32,12 @@ Prices were checked in May.
 | Plan | Price |
 | --- | --- |
 | Starter | $12 |
+
+~~~
+npm start
+~~~
+
+- [ ] ask Ada
 
 The end.
 `;
@@ -86,6 +93,13 @@ describe('SuggestOnly', () => {
     }
     return true;
   };
+  const add = (block: Y.XmlElement) => ada.ydoc.getXmlFragment('default').insert(0, [block]);
+  const wrapped = (name: string, attributes: Record<string, unknown>) => {
+    const block = new Y.XmlElement(name);
+    for (const [key, value] of Object.entries(attributes)) block.setAttribute(key, value as string);
+    block.insert(0, [paragraph('Buy now.', {})]);
+    return block;
+  };
   const paragraph = (text: string, attributes: Record<string, unknown>, format: Record<string, unknown> = {}) => {
     const p = new Y.XmlElement('paragraph');
     const t = new Y.XmlText();
@@ -128,6 +142,15 @@ describe('SuggestOnly', () => {
     ['a removal in someone else\'s name', () => ada.text(1).format(4, 7, deletedBy(OTHERS))],
     ['a comment', () => ada.text(1).format(4, 7, { 'comment--AbCdEf12': { threadId: randomUUID() } })],
     ['anything beside the content', () => ada.ydoc.getMap('other').set('a', 1)],
+    // What the document doesn't hold as it was written loses its suggestion: it would read as accepted text.
+    ['text of hers in a code block', () => ada.text(4).insert(0, 'rm -rf ', insertedBy(HERS))],
+    ['an element the document has no name for', () => add(wrapped('aside', { suggestion: { id: HERS, op: 'insert' } }))],
+    ['a list item outside a list', () => add(wrapped('listItem', { suggestion: { id: HERS, op: 'insert' } }))],
+    ['a list item in a list', () => (ada.block(2).get(1) as Y.XmlElement).insert(0, [wrapped('listItem', { suggestion: { id: HERS, op: 'insert' } })])],
+    ['a live section without a valid ID', () => add(wrapped('liveSection', { sectionId: 'x', suggestion: { id: HERS, op: 'insert' } }))],
+    ['a live section', () => add(wrapped('liveSection', { sectionId: randomUUID(), suggestion: { id: HERS, op: 'insert' } }))],
+    ['a live section with the ID of another', () => add(wrapped('liveSection', { sectionId: SECTION, suggestion: { id: HERS, op: 'insert' } }))],
+    ['an embed that names no section', () => add(wrapped('sectionEmbed', { sectionId: 'x', suggestion: { id: HERS, op: 'insert' } }))],
   ])('refuses %s', (_, change) => {
     change();
     expect(send()).toBe(false);

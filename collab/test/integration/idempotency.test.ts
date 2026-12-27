@@ -4,6 +4,9 @@
 // request never applies it twice, also once the document has been stored and unloaded in between.
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Db } from '../../src/db.js';
+import { createLogger } from '../../src/log.js';
+import { databaseSettings } from '../../src/npgsql.js';
 import { collabToken, connect, eventually, typeInFirstParagraph, type Client } from '../support/clients.js';
 import { createDocument, MAX_DELETION_SHARE, projectionOf, SECTION, sectionBlock, suggestionBlocks, withSection } from '../support/documents.js';
 import { createTestDatabase, describeWithDb, insertDocument, versionsOf, type TestDatabase } from '../support/postgres.js';
@@ -359,6 +362,20 @@ describeWithDb('idempotent changes', () => {
     expect(created.projection.blocks.map((b) => b.text)).toEqual(['Retried']);
     expect((await versionsOf(db.pool, id)).map((v) => v.reason)).toEqual(['Created']);
     expect((await db.pool.query('SELECT 1 FROM document_states WHERE document_id = $1', [id])).rowCount).toBe(1);
+  });
+
+  it('stores again what was committed without an answer: the same version, once', async () => {
+    const id = await insertDocument(db.pool);
+    const collabDb = new Db(databaseSettings({ ConnectionStrings__Database: db.connectionString }), createLogger('error', () => undefined));
+    const record = { documentId: id, state: new Uint8Array(), projectionJson: '{}', stateHash: '', markdown: '', plainText: '', sectionIds: [], wordCount: 0, lastEdit: null };
+    const version = { id: randomUUID(), record: { reason: 'Named' as const, snapshot: { state: new Uint8Array(), content: {}, markdown: '' }, editors: [] } };
+    try {
+      expect(await collabDb.store(record, [version])).toEqual([{ id: version.id, number: 1 }]);
+      expect(await collabDb.store(record, [version, { ...version, id: randomUUID() }])).toEqual([{ id: version.id, number: 1 }, { id: expect.any(String), number: 2 }]);
+      expect(await versionsOf(db.pool, id)).toHaveLength(2);
+    } finally {
+      await collabDb.end();
+    }
   });
 
   it('retries a failed store at once on shutdown', async () => {

@@ -76,7 +76,7 @@ export { suggestTransaction, type SuggestRefusal, type SuggestResult } from './s
 export { changedHeadings, diffDocs, diffWords, type DocDiff, type DocDiffBlock, type WordChange } from './diff.js';
 export { alignItems, similarity, wordTokens, type AlignStep } from './tokens.js';
 export { YFIELD, assignYBlockIds, mergeWhiteboards, writeNodeToYDoc, writeTransactionToYDoc, yDocToNode, type AssignYBlockIdsOptions } from './yjs.js';
-export { MAX_DEPTH, readYFragment, repairDoc } from './repair.js';
+export { MAX_DEPTH, readYBlock, readYFragment, repairDoc } from './repair.js';
 export {
   WHITEBOARD_COLORS,
   WHITEBOARD_DEFAULT_HEIGHT,
