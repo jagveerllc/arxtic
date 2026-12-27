@@ -13,13 +13,31 @@ public static partial class SourceLinks
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
     /// <summary>A parameter that is there to let somebody in, by its name.</summary>
-    [GeneratedRegex("token|secret|signature|credential|passw|api-?key|access-?key|auth-?key|(^|[^a-z])(key|sig|auth|pwd|pass|jwt|sid|session|code)([^a-z]|$)|^x-(amz|goog)-",
+    [GeneratedRegex("token|secret|signature|credential|passw|api-?key|^app-?id$|access-?key|auth-?key|(^|[^a-z])(key|sig|auth|pwd|pass|jwt|sid|session|code)([^a-z]|$)|^x-(amz|goog)-",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecretName();
 
     /// <summary>Letters and digits mixed, too long to be a number or a word.</summary>
     [GeneratedRegex("^(?=.*[0-9])(?=.*[A-Za-z])[A-Za-z0-9+/=_.~-]{20,}$", RegexOptions.CultureInvariant)]
     private static partial Regex KeyLike();
+
+    /// <summary>
+    /// <paramref name="address"/>, as it was written, with <paramref name="change"/> made to the value of each parameter of the query that
+    /// is there to let somebody in, given the parameter's name.
+    /// </summary>
+    public static string ChangeKeys(string address, Func<string, string, string> change)
+    {
+        var end = address.IndexOf('#') is var fragment && fragment < 0 ? address.Length : fragment;
+        var start = address.IndexOf('?', 0, end) + 1;
+        if (start == 0)
+            return address;
+        var parameters = address[start..end].Split('&').Select(parameter =>
+        {
+            var (name, value) = parameter.Split('=', 2) is [var left, var right] ? (Uri.UnescapeDataString(left), right) : (parameter, "");
+            return value != "" && SecretName().IsMatch(name) ? $"{parameter[..^value.Length]}{change(name, value)}" : parameter;
+        });
+        return $"{address[..start]}{string.Join('&', parameters)}{address[end..]}";
+    }
 
     /// <summary>
     /// The page, feed, API or repository, for people of the workspace and for the model. Without a user name, a password or, when the

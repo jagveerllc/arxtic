@@ -1339,6 +1339,7 @@
     "7944777648309302794": "URL du flux",
     "8760613911667874723": "Chaque nouvelle entrée compte comme une nouveauté. L'adresse d'un centre d'aide Zendesk public, ou de l'une de ses sections, fonctionne aussi : ses articles sont les entrées.",
     "8876189385316732353": "Saisissez l'adresse du flux, commençant par https:// ou http://.",
+    "2616380919370852096": " La clé contenue dans l'adresse est enregistrée et masquée. Laissez *** tel quel pour la conserver, ou saisissez une nouvelle clé à la place. ",
     "3762785316268353665": "Saisissez le canal : son ID, son lien ou #nom.",
     "9171552472259204768": "Le canal peut compter {$max} caractères au plus.",
     "918360432510907921": "Les noms de canal Slack sont en minuscules : #{$name}.",

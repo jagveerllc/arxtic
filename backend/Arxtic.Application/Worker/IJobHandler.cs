@@ -26,6 +26,12 @@ public interface IJobHandler
     Task<Guid?> GetWorkspaceIdAsync(UpdateJob job, CancellationToken cancellationToken);
 
     /// <summary>
+    /// The document the job works on, for one that does: its progress is then only shown to people who may read the document, which
+    /// can be restricted (C16.8). Null (the default) for a job of the whole workspace or a project.
+    /// </summary>
+    Task<Guid?> GetDocumentIdAsync(UpdateJob job, CancellationToken cancellationToken) => Task.FromResult<Guid?>(null);
+
+    /// <summary>
     /// The job's worker stopped while running it, and recovery queued it again or failed it (<paramref name="job"/>
     /// shows which): the handler puts its target back in order. Nothing by default.
     /// </summary>

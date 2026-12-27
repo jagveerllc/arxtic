@@ -1860,6 +1860,7 @@
     "7944777648309302794": "Feed URL",
     "8760613911667874723": " Each new entry counts as a new item. The address of a public Zendesk help center, or of one of its sections, works too: its articles are the entries. ",
     "8876189385316732353": "Enter the feed's address, starting with https:// or http://.",
+    "2616380919370852096": " The key in the address is saved and hidden. Leave the *** as it is to keep it, or type a new key in its place. ",
     "3762785316268353665": "Enter the channel: its ID, its link, or #name.",
     "9171552472259204768": "The channel is at most {$max} characters.",
     "918360432510907921": "Slack channel names are lower case: #{$name}.",

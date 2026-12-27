@@ -473,7 +473,7 @@ public sealed class SuggestionsApiTests : IAsyncLifetime
     [Fact]
     public async Task TheJobStream_OfASectionRun_SaysWhatTheRunDid()
     {
-        var (_, section, _) = await SectionAsync();
+        var (document, section, _) = await SectionAsync();
         async Task<UpdateJob> FinishedAsync(string phase, SectionRunStatus status, string? message, Guid? suggestionId)
         {
             var job = new UpdateJob(JobKind.RunSection, section, TriggerType.Manual, DateTime.UtcNow, _h.Member.Id);
@@ -506,6 +506,9 @@ public sealed class SuggestionsApiTests : IAsyncLifetime
         (await (await _h.As(_h.Member).GetAsync($"/api/jobs/{failed.Id}/stream")).Content.ReadAsStringAsync())
             .Should().Contain("event: failed", "a run that ended Failed without throwing").And.NotContain("event: succeeded");
         (await _h.As(_h.Outsider).GetAsync($"/api/jobs/{made.Id}/stream")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+        (await _h.Documents.GetByIdAsync(document))!.SetRestricted(true);
+        (await _h.As(_h.Viewer).GetAsync($"/api/jobs/{made.Id}/stream")).StatusCode.Should().Be(HttpStatusCode.NotFound, "the document isn't shared with them");
     }
 
     // ---- helpers ----

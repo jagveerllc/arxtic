@@ -1339,6 +1339,7 @@
     "7944777648309302794": "URL del feed",
     "8760613911667874723": "Cada entrada nueva cuenta como un elemento nuevo. También sirve la dirección de un centro de ayuda público de Zendesk, o de una de sus secciones: sus artículos son las entradas.",
     "8876189385316732353": "Introduce la dirección del feed, que empiece por https:// o http://.",
+    "2616380919370852096": " La clave de la dirección está guardada y oculta. Deja *** como está para conservarla o escribe una clave nueva en su lugar. ",
     "3762785316268353665": "Introduce el canal: su ID, su enlace o #nombre.",
     "9171552472259204768": "El canal puede tener {$max} caracteres como máximo.",
     "918360432510907921": "Los nombres de canal de Slack van en minúsculas: #{$name}.",

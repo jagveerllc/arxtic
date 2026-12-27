@@ -116,8 +116,8 @@ public static class SameSource
 }
 
 /// <summary>
-/// Refuses a connector type the server has no connector for and settings with repeated or case-variant keys (400
-/// <c>invalid-config</c>), then asks the source's connector whether they are usable (a 400 validation error if not).
+/// Refuses a connector type the server has no connector for, and settings with repeated or case-variant keys or a
+/// hidden key in the address (400 <c>invalid-config</c>), then asks the source's connector whether they are usable (a 400 validation error if not).
 /// </summary>
 public static class SourceConfigValidation
 {
@@ -126,6 +126,8 @@ public static class SourceConfigValidation
         if (!connectors.Supports(type))
             throw new ValidationException([new ValidationFailure("ConnectorType", $"This server has no {type} connector.")]);
         ConnectionConfigRedactor.RequireDistinctKeys(connectionConfig);
+        if (!type.HoldsItsContent())
+            ConnectionConfigRedactor.RequireNoneHidden(connectionConfig);
         if (connectors.GetConnector(type).ValidateConfig(connectionConfig) is { } error)
             throw new ValidationException([new ValidationFailure("ConnectionConfig", error)]);
     }

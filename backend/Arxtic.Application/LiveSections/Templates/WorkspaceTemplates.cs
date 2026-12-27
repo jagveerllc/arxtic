@@ -201,6 +201,8 @@ public sealed class WorkspaceTemplates(
         }
         if (hadSecret)
             hint = $"{source.Name} has a token or headers that templates don't keep: choose it again, or add them to the new source's settings afterwards.";
+        else if (ConnectionConfigRedactor.HiddenKeys(config).Count > 0)
+            hint = $"{source.Name} has a key in its address that templates don't keep: choose it again, or enter the key instead of {ConnectionConfigRedactor.Hidden}.";
         return new TemplateInput(slot, source.Name, source.Name, source.ConnectorType, fields, defaults, source.CheckInterval, null,
             hint, null, source.Id);
     }

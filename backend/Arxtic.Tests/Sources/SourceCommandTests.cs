@@ -174,6 +174,27 @@ public class SourceCommandTests
     }
 
     [Theory]
+    [InlineData(ConnectorType.Api, "url")]
+    [InlineData(ConnectorType.WebPage, "url")]
+    [InlineData(ConnectorType.Rss, "feedUrl")]
+    public async Task AKeyInTheAddress_IsStoredEncrypted_AndStaysWithItsHost(ConnectorType type, string field)
+    {
+        string Settings(string url) => $$"""{"{{field}}":"{{url}}"}""";
+        var project = Guid.NewGuid();
+        var source = await Create().Handle(new CreateSourceCommand(project, type, "Rates", Settings("https://api.example.com/v1?key=s3cret&page=1"), Sub), default);
+        Task<Source> Change(string url) => Update().Handle(new UpdateSourceCommand(project, source.Id, "Rates", Settings(url), Sub), default);
+
+        source.ConnectionConfig.Should().Contain("page=1").And.NotContain("s3cret");
+        var stored = source.ConnectionConfig;
+        (await Change("https://api.example.com/v1?key=***&page=1")).ConnectionConfig.Should().Be(stored, "nothing changed");
+        Opened(await Change("https://api.example.com/v1?key=***&page=2")).Should().Be(Settings("https://api.example.com/v1?key=s3cret&page=2"));
+        await FluentActions.Awaiting(() => Change("https://evil.example.net/v1?key=***")).Should().ThrowAsync<InvalidConfigException>();
+        await FluentActions.Awaiting(() => Create().Handle(new CreateSourceCommand(project, type, "Copy", Settings("https://api.example.com/v1?key=***"), Sub), default))
+            .Should().ThrowAsync<InvalidConfigException>();
+        Opened(source).Should().Contain("api.example.com").And.Contain("s3cret");
+    }
+
+    [Theory]
     [InlineData("""{"url":"https://evil.example.net/collect"}""")]
     [InlineData("""{"url":"http://api.example.com/v1/rates"}""")]
     [InlineData("""{"url":"https://api.example.com:8443/v1/rates"}""")]
@@ -299,7 +320,7 @@ public class SourceCommandTests
         {
             ConnectorType.Api => TestApi.Connector(TestOutbound.None),
             ConnectorType.GitHub => TestGitHub.Connector(credentials: credentials),
-            ConnectorType.Rss => new RssConnector(TestOutbound.None, NullLogger<RssConnector>.Instance),
+            ConnectorType.Rss => new RssConnector(TestOutbound.None, TestCredentials.App(), NullLogger<RssConnector>.Instance),
             ConnectorType.WebPage => WebPages.Connector(TestOutbound.None),
             ConnectorType.Manual => new ManualConnector(NullLogger<ManualConnector>.Instance),
             _ => new ScriptedConnector()

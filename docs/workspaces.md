@@ -289,7 +289,7 @@ carries the links to Accounts that apply.
 | Status | `type` | When | Extra members |
 |---|---|---|---|
 | 400 | `invalid-request` | A field of the request is missing or wrong | `errors`: the messages for each field |
-| 400 | `invalid-config` | A source's connection settings repeat a key, or have keys that differ only in case (at any level, headers included), or a web page source's CSS selector is invalid or too complex ([configuration.md](configuration.md#sources)) | |
+| 400 | `invalid-config` | A source's connection settings repeat a key, or have keys that differ only in case (at any level, headers included), or its address has `***` in place of a key that isn't saved for that host, or a web page source's CSS selector is invalid or too complex ([configuration.md](configuration.md#sources)) | |
 | 400 | `secret-required` | A source's new settings point elsewhere (another host, or another GitHub repository) without sending the secrets they had again | `keys`: the secret settings to send again (or send empty to remove) |
 | 402 | `limit-reached` | A limit would be passed: a plan limit; `model_calls_per_day`, the server's daily cap on the model calls of a workspace's section runs and weekly checks (`LiveSections:MaxModelCallsPerWorkspacePerDay`, [configuration.md](configuration.md#live-sections)); or `assistant_model_calls_per_day`, the same for the assistant (`Assistant:MaxModelCallsPerWorkspacePerDay`, [configuration.md](configuration.md#assistant)). The two server caps have no upgrade link | `limit`, `max`, `links.upgrade` |
 | 402 | `feature-not-included` | The plan lacks a feature | `feature`, `links.upgrade` |

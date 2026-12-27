@@ -35,4 +35,7 @@ public sealed class RunSectionJobHandler(SectionRunner runner, ILiveSectionRepos
 
     public async Task<Guid?> GetWorkspaceIdAsync(UpdateJob job, CancellationToken cancellationToken) =>
         (await sections.GetByIdAsync(job.TargetId, cancellationToken))?.WorkspaceId;
+
+    public async Task<Guid?> GetDocumentIdAsync(UpdateJob job, CancellationToken cancellationToken) =>
+        (await sections.GetByIdAsync(job.TargetId, cancellationToken))?.DocumentId;
 }

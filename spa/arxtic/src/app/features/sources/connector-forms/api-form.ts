@@ -20,6 +20,7 @@ import {
   parseConfig,
   text,
 } from './connector-form';
+import { SavedKeyComponent } from './saved-key';
 import { listOf } from '@/shared/utils/words';
 
 /**
@@ -29,7 +30,7 @@ import { listOf } from '@/shared/utils/words';
 @Component({
   selector: 'app-api-form',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SavedKeyComponent],
   template: `
     <div class="space-y-4" data-testid="api-form">
       <div>
@@ -43,6 +44,7 @@ import { listOf } from '@/shared/utils/words';
           [attr.aria-invalid]="urlError() ? true : null"
           data-testid="api-url"
         />
+        <app-saved-key [address]="url()" />
         @if (urlError(); as error) {
           <p class="field-error" data-testid="api-url-error">{{ error }}</p>
         }
@@ -51,7 +53,7 @@ import { listOf } from '@/shared/utils/words';
         <label i18n class="label" [for]="idp() + 'source-field-8'">Method</label>
         <select [id]="idp() + 'source-field-8'" [(ngModel)]="method" class="select">
           <option value="GET">GET</option>
-          <option value="POST">POST</option>
+          <option value="HEAD">HEAD</option>
         </select>
       </div>
       <div>

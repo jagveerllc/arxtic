@@ -3,6 +3,7 @@ using Arxtic.Application.Connectors;
 using Arxtic.Application.Sources;
 using Arxtic.Domain.Sources;
 using Arxtic.Infrastructure.Connectors.Google;
+using Jagveer.Platform.Runtime;
 using Jagveer.Platform.Runtime.Outbound;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -21,7 +22,7 @@ namespace Arxtic.Infrastructure.Connectors;
 /// }
 /// </summary>
 public sealed class WebPageConnector(
-    OutboundHttp http, IOptions<SourcesOptions> options, WebPageExtractionGate gate, ILogger<WebPageConnector> logger) : ISourceConnector
+    OutboundHttp http, AppSecret app, IOptions<SourcesOptions> options, WebPageExtractionGate gate, ILogger<WebPageConnector> logger) : ISourceConnector
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
@@ -50,7 +51,7 @@ public sealed class WebPageConnector(
 
     public async Task<ConnectorFetch> FetchAsync(Source source, ConnectorValidators? previous, CancellationToken cancellationToken)
     {
-        var config = ParseConfig(source.ConnectionConfig)
+        var config = ParseConfig(app.OpenSettingsToRead(source))
                      ?? throw new SourceReadException("The web page source has no URL.");
         // A selector saved before the complexity cap fails the check, with the reason, before the page is fetched.
         if (WebPageExtractor.ValidateSelector(config.Selector) is { } selectorProblem)

@@ -999,6 +999,10 @@ public sealed record SourceItem(string Key, string? Title, string? Url, DateTime
 - **Secrets on update.** Hidden secret settings are restored only while the destination, as the connector parses it,
   is unchanged (same scheme, host and port; for GitHub the same `owner` and `repo`); otherwise 400 `secret-required`
   with `keys`. Settings whose keys repeat or differ only in case are 400 `invalid-config`.
+- **Keys in an address.** In the `url` or `feedUrl` of an API, web page or RSS source, the value of a query parameter that
+  lets somebody in, by its name (`key`, `api_key`, `token`, `sig`… : `SourceLinks.ChangeKeys`), is a secret too: stored
+  encrypted (C33.2) and returned as `***`. Sent back as `***`, the saved value stays under the same rule; without one,
+  400 `invalid-config` asks for it. The rest of the address stays readable.
 
 ## C11. Jobs, runs and progress
 
@@ -1151,8 +1155,9 @@ public sealed record SourceItem(string Key, string? Title, string? Url, DateTime
   each change until it ends (read every 1.5 s). Events: `queued`, `checking_sources`, `calling_llm`, `applying`
   (`running` for other kinds), then one of `succeeded`, `no_change`, `skipped`, `failed`. Data: `{jobId, kind, sectionId,
   runId, suggestionId, message, progress}`; `progress` is `{done, total}` for kinds that count (archives, C48.5), and a
-  changed count sends an event too. Only members of the job's workspace may follow it (404 otherwise). A person follows
-  at most 10 at once per API process, these and the assistant's answers together; the next is 429 `rate-limited`.
+  changed count sends an event too. Only members of the job's workspace may follow it, and for a section's run or a
+  document's check only those who can read the document (404 otherwise). A person follows at most 10 at once per API
+  process, these and the assistant's answers together; the next is 429 `rate-limited`.
 
 ## C12. Public API
 

@@ -39,7 +39,7 @@ public class ConnectorDestinationTests
     [Fact]
     public void Feeds_WebPages_GitHub_AndLocalSources()
     {
-        new RssConnector(NoNetwork, NullLogger<RssConnector>.Instance).Destination("""{"FeedUrl":"https://blog.example.com/feed"}""")
+        new RssConnector(NoNetwork, TestCredentials.App(), NullLogger<RssConnector>.Instance).Destination("""{"FeedUrl":"https://blog.example.com/feed"}""")
             .Should().Be("https://blog.example.com:443");
         WebPages.Connector(NoNetwork)
             .Destination("""{"url":"https://www.example.com/pricing","selector":"#plans"}""").Should().Be("https://www.example.com:443");

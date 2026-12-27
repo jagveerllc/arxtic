@@ -312,9 +312,9 @@ stored values are kept, but only while the settings point at the same place, as 
 API, feed or web page source's scheme, host and port; a GitHub source's owner and repository). Pointing them
 elsewhere without sending the secrets again is refused with 400 `secret-required`; send a secret empty to
 remove it. Settings with repeated keys, or keys that differ only in case (`url` and `URL`), are refused with 400
-`invalid-config`. Put credentials in headers, not in the
-URL; the URL is visible to every workspace member, Viewers included. Secret settings are stored encrypted, as
-[connector credentials](#connector-credentials) are.
+`invalid-config`. The URL is visible to every workspace member, Viewers included, but for a key in its query, which is
+returned as `***` and handled in the same way ([connectors.md](connectors.md)): put credentials in headers where you can.
+Secret settings are stored encrypted, as [connector credentials](#connector-credentials) are.
 
 **API and feed sources** are checked when they are saved and again on every read: an API source is read with GET or HEAD, and
 one with headers needs an `https` address (`http` only for a host in `Outbound:AllowedHosts`). It may have 20 headers with 16,000

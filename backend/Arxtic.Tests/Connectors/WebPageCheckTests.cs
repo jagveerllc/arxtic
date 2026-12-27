@@ -38,7 +38,7 @@ public class WebPageCheckTests
         var responses = new Queue<HttpContent>([content, new StringContent(page, Encoding.UTF8, "text/html")]);
         var connector = new WebPageConnector(
             TestOutbound.On(new FakeHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = responses.Dequeue() })),
-            Options.Create(new SourcesOptions()), gate, NullLogger<WebPageConnector>.Instance) { SlotWait = TimeSpan.FromSeconds(2) };
+            TestCredentials.App(), Options.Create(new SourcesOptions()), gate, NullLogger<WebPageConnector>.Instance) { SlotWait = TimeSpan.FromSeconds(2) };
         var check = new ConnectorCheck(connector, ConnectorType.WebPage, """{"url":"https://www.example.com/"}""");
         var dueBefore = check.Source.NextCheckAt;
 

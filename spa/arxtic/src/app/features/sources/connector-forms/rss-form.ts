@@ -10,12 +10,13 @@ import {
   parseConfig,
   text,
 } from './connector-form';
+import { SavedKeyComponent } from './saved-key';
 
 /** An RSS or Atom feed's address. */
 @Component({
   selector: 'app-rss-form',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SavedKeyComponent],
   template: `
     <div data-testid="rss-form">
       <label i18n class="label" [for]="idp() + 'source-field-10'">Feed URL</label>
@@ -32,6 +33,7 @@ import {
         Each new entry counts as a new item. The address of a public Zendesk help center, or of one
         of its sections, works too: its articles are the entries.
       </p>
+      <app-saved-key [address]="feedUrl()" />
       @if (error(); as error) {
         <p class="field-error" data-testid="rss-url-error">{{ error }}</p>
       }

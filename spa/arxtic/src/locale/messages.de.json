@@ -1339,6 +1339,7 @@
     "7944777648309302794": "Feed-URL",
     "8760613911667874723": "Jeder neue Eintrag zählt als neuer Eintrag. Auch die Adresse eines öffentlichen Zendesk-Hilfecenters oder eines seiner Bereiche funktioniert: Die Artikel sind dann die Einträge.",
     "8876189385316732353": "Geben Sie die Adresse des Feeds ein; sie beginnt mit https:// oder http://.",
+    "2616380919370852096": " Der Schlüssel in der Adresse ist gespeichert und verborgen. Lassen Sie *** stehen, um ihn zu behalten, oder geben Sie an dieser Stelle einen neuen Schlüssel ein. ",
     "3762785316268353665": "Geben Sie den Kanal ein: seine ID, seinen Link oder #name.",
     "9171552472259204768": "Der Kanal darf höchstens {$max} Zeichen lang sein.",
     "918360432510907921": "Slack-Kanalnamen werden kleingeschrieben: #{$name}.",

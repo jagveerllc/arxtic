@@ -197,6 +197,18 @@ describe('SourceSettingsDialogComponent settings', () => {
     retry.flush(api);
   });
 
+  it('says what stands for a saved key in the address, until a new one is typed', async () => {
+    const view = await render(
+      testSource({
+        connectorType: 'Rss',
+        connectionConfig: JSON.stringify({ feedUrl: 'https://blog.acme.example/feed?token=***' }),
+      })
+    );
+    expect(view.find('saved-key')!.textContent).toContain('saved and hidden');
+    await view.type('#edit-source-field-10', 'https://blog.acme.example/feed?token=new');
+    expect(view.find('saved-key')).toBeNull();
+  });
+
   it('says which secrets to enter again when the form has no field for them', async () => {
     const view = await render(testSource());
     await view.type('#edit-source-webpage-url', 'https://other.example/pricing');

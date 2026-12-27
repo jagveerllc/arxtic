@@ -326,7 +326,7 @@ public sealed class ArchiveExporter(
                 Connector = Name(source.ConnectorType),
                 CheckInterval = Name(source.CheckInterval),
                 Config = settings,
-                SecretsLeftOut = hasSecret
+                SecretsLeftOut = hasSecret || ConnectionConfigRedactor.HiddenKeys(config).Count > 0
             };
         }).ToList();
     }

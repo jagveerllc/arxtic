@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Arxtic.Application.Sources;
 using Arxtic.Domain.Sources;
 using FluentAssertions;
@@ -46,6 +47,39 @@ public class ConnectionConfigRedactorTests
         ConnectionConfigRedactor.Redact("""{"url":"https://example.com","parsedContent":"kept"}""", ConnectorType.WebPage).Config
             .Should().Be("""{"url":"https://example.com","parsedContent":"kept"}""");
         ConnectionConfigRedactor.Redact("plain text", ConnectorType.StaticDoc).Should().Be(("plain text", false));
+    }
+
+    [Theory]
+    [InlineData("""{"url":"https://api.example.com/v1?q=x&api_key=k%2B1&page=2#top"}""", """{"url":"https://api.example.com/v1?q=x&api_key=***&page=2#top"}""")]
+    [InlineData("""{"FeedUrl":"https://blog.example.com/feed?access%5Ftoken=a=b"}""", """{"FeedUrl":"https://blog.example.com/feed?access%5Ftoken=***"}""")]
+    [InlineData("""{"url":"https://api.example.com/v1?q=x&key=&token#key=1"}""", """{"url":"https://api.example.com/v1?q=x&key=&token#key=1"}""")]
+    [InlineData("""{"feedUrl":"https://www.example.com/feed?channel_id=UC9f8e7d6c5b4a39281706f5e4"}""", """{"feedUrl":"https://www.example.com/feed?channel_id=UC9f8e7d6c5b4a39281706f5e4"}""")]
+    [InlineData("""{"nested":{"url":"https://api.example.com/v1?key=1"}}""", """{"nested":{"url":"https://api.example.com/v1?key=1"}}""")]
+    public void Redact_HidesTheKeysInTheAddress(string raw, string shown)
+    {
+        var (config, hasToken) = ConnectionConfigRedactor.Redact(raw);
+
+        JsonNode.DeepEquals(JsonNode.Parse(config!), JsonNode.Parse(shown)).Should().BeTrue(config);
+        hasToken.Should().BeFalse("nothing is left out");
+        ConnectionConfigRedactor.HiddenKeys(config).Should().HaveCount(shown.Contains("***") ? 1 : 0);
+    }
+
+    [Fact]
+    public void KeepSecrets_PutsTheHiddenKeysBack_ForTheSameDestination()
+    {
+        const string stored = """{"url":"https://api.example.com/a?key=one&key=two&token=t"}""";
+
+        ConnectionConfigRedactor.KeepSecrets("""{"url":"https://api.example.com/b?key=***&key=***&page=2"}""", stored, Api, Api)
+            .Should().Be("""{"url":"https://api.example.com/b?key=one&key=two&page=2"}""");
+        ConnectionConfigRedactor.KeepSecrets("""{"url":"https://api.example.com/a?key=new&token=***"}""", stored, Api, Api)
+            .Should().Be("""{"url":"https://api.example.com/a?key=new&token=t"}""");
+
+        foreach (var (incoming, destination) in new[] { ("https://attacker.example/?token=***", "https://attacker.example:443"), ("https://api.example.com/a?sig=***", Api) })
+        {
+            var kept = ConnectionConfigRedactor.KeepSecrets($$"""{"url":"{{incoming}}"}""", stored, destination, Api);
+            kept.Should().Contain("***");
+            FluentActions.Invoking(() => ConnectionConfigRedactor.RequireNoneHidden(kept)).Should().Throw<InvalidConfigException>();
+        }
     }
 
     private const string Api = "https://api.example.com:443";

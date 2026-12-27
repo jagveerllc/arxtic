@@ -10,12 +10,13 @@ import {
   parseConfig,
   text,
 } from './connector-form';
+import { SavedKeyComponent } from './saved-key';
 
 /** A web page: its address, and optionally a CSS selector for the part to watch. */
 @Component({
   selector: 'app-web-page-form',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SavedKeyComponent],
   template: `
     <div class="space-y-4" data-testid="webpage-form">
       <div>
@@ -35,6 +36,7 @@ import {
           Sheet that anyone with the link can open. For part of a sheet, copy the link to that
           range.
         </p>
+        <app-saved-key [address]="url()" />
         @if (error(); as error) {
           <p class="field-error" data-testid="webpage-url-error">{{ error }}</p>
         }

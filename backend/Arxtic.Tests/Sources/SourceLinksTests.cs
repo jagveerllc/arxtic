@@ -14,6 +14,7 @@ public sealed class SourceLinksTests
     [InlineData("https://bot:pa55@example.com/news?id=1#top", "https://example.com/news?id=1")]
     [InlineData("https://api.example.com/v1?key=abc", "https://api.example.com/v1")]
     [InlineData("https://api.example.com/v1?q=x&API_KEY=abc", "https://api.example.com/v1")]
+    [InlineData("https://api.example.com/v1?appid=abc", "https://api.example.com/v1")]
     [InlineData("https://api.example.com/v1?access%5Ftoken=abc", "https://api.example.com/v1")]
     [InlineData("https://api.example.com/v1?X-Goog-Expires=60", "https://api.example.com/v1")]
     [InlineData("https://api.example.com/v1?u=9f8e7d6c5b4a39281706f5e4d3c2b1a0", "https://api.example.com/v1")]

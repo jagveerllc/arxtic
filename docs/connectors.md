@@ -166,10 +166,14 @@ browser (`https://support.example.com/hc/en-us`). Its newest articles are the en
 articles that anyone can read are read.
 
 **API.** `{"url": "https://api.example.com/v1/status", "method": "GET", "headers": {"Authorization": "Bearer …"}}`: the
-answer's text, `GET` or `HEAD` (a HEAD source's text is its validator and length headers). Put credentials in headers,
-never in the URL, which every workspace member can see: the API never returns header values, and headers are sent only
-to the first request, never to a redirect's target. Pointing the source at another host without sending the headers
-again is refused (400 `secret-required`).
+answer's text, `GET` or `HEAD` (a HEAD source's text is its validator and length headers). Put credentials in headers:
+the API never returns header values, and headers are sent only to the first request, never to a redirect's target.
+Pointing the source at another host without sending the headers again is refused (400 `secret-required`).
+
+**A key in the address** of a page, feed or API, as in `https://api.example.com/v1/status?api_key=…`, is stored encrypted
+and shown as `***`. Leave the `***` to keep it, or type a new key over it. It is recognized by the parameter's name
+(`key`, `token`, `secret`, `signature` and the like), so a key in the path, or under a name that says nothing, stays
+visible to every member of the workspace.
 
 ## Notes and uploaded documents
 

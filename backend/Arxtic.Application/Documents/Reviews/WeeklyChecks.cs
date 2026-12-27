@@ -73,6 +73,8 @@ public sealed class CheckDocumentJobHandler(
     public async Task<Guid?> GetWorkspaceIdAsync(UpdateJob job, CancellationToken cancellationToken) =>
         (await documents.GetByIdAsync(job.TargetId, cancellationToken))?.WorkspaceId;
 
+    public Task<Guid?> GetDocumentIdAsync(UpdateJob job, CancellationToken cancellationToken) => Task.FromResult<Guid?>(job.TargetId);
+
     private async Task<Guid> PayerAsync(Document document, CancellationToken cancellationToken)
     {
         try

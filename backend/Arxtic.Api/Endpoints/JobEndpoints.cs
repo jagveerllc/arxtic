@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using Arxtic.Api.SignIn;
 using Arxtic.Application.Authorization;
+using Arxtic.Application.Documents;
 using Arxtic.Application.Entitlements;
 using Arxtic.Application.Worker;
 using Arxtic.Domain.Pipeline;
@@ -29,14 +30,15 @@ public static class JobEndpoints
     private sealed record JobUpdate(Guid JobId, JobKind Kind, Guid? SectionId, Guid? RunId, Guid? SuggestionId, string? Message, JobProgress? Progress);
 
     /// <summary>
-    /// A job's progress (CONTRACTS C11), for the members of the workspace its target belongs to. A job no handler knows has
-    /// no workspace, so nobody sees it.
+    /// A job's progress (CONTRACTS C11), for the members of the workspace its target belongs to who may read the document it works on.
+    /// A job no handler knows has no workspace, so nobody sees it.
     /// </summary>
     private static async Task<IResult> Follow(
         Guid jobId, ClaimsPrincipal principal, IUserRepository users, IAccessControlService access, IUpdateJobRepository jobs,
-        IEnumerable<IJobHandler> handlers, IServiceScopeFactory scopes, TimeProvider clock, CancellationToken ct)
+        IEnumerable<IJobHandler> handlers, IDocumentAccessResolver documents, IServiceScopeFactory scopes, TimeProvider clock, CancellationToken ct)
     {
-        var user = await users.GetBySubAsync(principal.RequireSubject(), ct);
+        var sub = principal.RequireSubject();
+        var user = await users.GetBySubAsync(sub, ct);
         var job = await jobs.GetByIdAsync(jobId, ct);
         var handler = job is null ? null : handlers.FirstOrDefault(h => h.CanRun(job));
         var workspaceId = handler is null ? null : await handler.GetWorkspaceIdAsync(job!, ct);
@@ -44,6 +46,8 @@ public static class JobEndpoints
         if (membership is null)
             throw new RuleException(404, "Job not found.");
         membership.Workspace.PlanAt(clock).RequireIncluded();
+        if (await handler!.GetDocumentIdAsync(job!, ct) is { } document && await documents.ResolveAsync(sub, document, ct) is null)
+            throw new RuleException(404, "Job not found.");
         return new EventStream(UpdatesAsync(jobId, scopes, ct));
     }
 

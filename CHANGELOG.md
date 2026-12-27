@@ -4,6 +4,17 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## 0.40.0 (2026-12-27)
+
+- **A key in a source's address is stored encrypted** and shown as `***`, like `https://api.example.com/v1/status?api_key=***`
+  ([the guide](docs/connectors.md)). This is for pages, feeds and APIs. **Enter such keys again after the upgrade**: until then, those
+  sources say that the saved key can't be read. Older versions can't read the new ones.
+- The form of an API source offers GET and HEAD, the two that are read.
+- Editing with suggestions holds for code, lists and live sections as for all other text, and blocks of the accepted text keep their
+  IDs next to suggested ones. So links to them, their comments and citations stay where they were.
+- The progress of an update is open to those who can open its document.
+- A version whose saving was cut off and tried again is there once.
+
 ## 0.39.1 (2026-12-27)
 
 - **Connecting Gemini starts on its new page**, Customize → Connectors. The Connect page and the guide have the steps, and the

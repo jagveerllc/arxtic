@@ -4,6 +4,7 @@ using Arxtic.Application.Connectors;
 using Arxtic.Application.Documents;
 using Arxtic.Application.Sources;
 using Arxtic.Domain.Sources;
+using Jagveer.Platform.Runtime;
 using Jagveer.Platform.Runtime.Feeds;
 using Jagveer.Platform.Runtime.Outbound;
 using Microsoft.Extensions.Logging;
@@ -21,7 +22,7 @@ namespace Arxtic.Infrastructure.Connectors;
 ///   "maxItems": 25   // optional, defaults to 25, at most 100
 /// }
 /// </summary>
-public sealed class RssConnector(OutboundHttp http, ILogger<RssConnector> logger) : ISourceConnector
+public sealed class RssConnector(OutboundHttp http, AppSecret app, ILogger<RssConnector> logger) : ISourceConnector
 {
     public const int DefaultMaxItems = 25;
     public const int MaxItemsLimit = 100;
@@ -38,9 +39,10 @@ public sealed class RssConnector(OutboundHttp http, ILogger<RssConnector> logger
     {
         logger.LogDebug("Fetching RSS/Atom feed for source {SourceId}", source.Id);
 
-        if (ValidateConfig(source.ConnectionConfig) is { } wrong)
+        var settings = app.OpenSettingsToRead(source);
+        if (ValidateConfig(settings) is { } wrong)
             throw new SourceReadException(wrong);
-        var config = ParseConfig(source.ConnectionConfig)!;
+        var config = ParseConfig(settings)!;
 
         var maxItems = config.MaxItems ?? DefaultMaxItems;
         var articles = ZendeskHelpCenter.ArticlesOf(config.FeedUrl!, maxItems);

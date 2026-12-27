@@ -30,7 +30,7 @@ public class RssConnectorTests
     private const string Neither = """<item><title>Untitled note</title><pubDate>Sun, 01 Nov 2026 09:00:00 GMT</pubDate></item>""";
 
     private static RssConnector Connector(FakeHttpMessageHandler handler) =>
-        new(TestOutbound.On(() => handler), NullLogger<RssConnector>.Instance);
+        new(TestOutbound.On(() => handler), TestCredentials.App(), NullLogger<RssConnector>.Instance);
 
     [Theory]
     [InlineData("https://blog.example.com/feed.xml", "needs an address")]
@@ -62,6 +62,22 @@ public class RssConnectorTests
             new DateTimeOffset(2026, 11, 2, 9, 0, 0, TimeSpan.Zero), "Hello again"));
         result.NewItems[2].Key.Should().StartWith("sha256:");
         check.Latest.Text.Should().Contain("## Second post\n*2026-11-02 09:00 UTC*\nHello again\nLink: https://blog.example.com/2");
+    }
+
+    [Fact]
+    public async Task AKeyInTheAddress_IsSentAsItWasEntered()
+    {
+        Uri? asked = null;
+        var check = new ConnectorCheck(Connector(new FakeHttpMessageHandler(request =>
+            {
+                asked = request.RequestUri;
+                return Http.Ok(Feed(LinkOnly), "application/rss+xml");
+            })), ConnectorType.Rss, """{"feedUrl":"https://blog.example.com/feed.xml?tag=ai&token=s3cr%2Bt"}""");
+
+        (await check.CheckAsync()).Outcome.Should().Be(SourceCheckOutcome.Changed);
+
+        check.Source.ConnectionConfig.Should().Contain("?tag=ai&token=").And.NotContain("s3cr");
+        asked!.AbsoluteUri.Should().Be("https://blog.example.com/feed.xml?tag=ai&token=s3cr%2Bt");
     }
 
     [Fact]
