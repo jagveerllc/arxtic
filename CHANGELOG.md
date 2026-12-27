@@ -10,6 +10,7 @@ upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting
   uploaded documents do. A note that is longer already stays as it is and is still read; shorten it before you change it.
 - Guests and readers of public pages see a link to a GitHub repository only while anybody can read it. Disconnecting GitHub doesn't
   bring the link of a private one back. After the upgrade, a repository's link shows again once its source has been checked.
+- The guide to [connecting an assistant](docs/connect.md) has the steps of Gemini's new page.
 - For self-hosters:
   - The web server's rules for shared links, public pages, hooks and signed downloads hold for an address in any mix of upper and
     lower case, and the error log has none of them either.
