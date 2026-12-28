@@ -47,6 +47,27 @@ const hasOnly = (value: unknown, keys: string[]): boolean => typeof value === 'o
 
 const field = (value: unknown, key: string): unknown => (typeof value === 'object' && value !== null ? (value as Record<string, unknown>)[key] : undefined);
 
+const isCount = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+
+/** Sorts where stretches of characters start and end, each on its own. */
+function sorted(stretches: { starts: number[]; ends: number[] }): { starts: number[]; ends: number[] } {
+  stretches.starts.sort((a, b) => a - b);
+  stretches.ends.sort((a, b) => a - b);
+  return stretches;
+}
+
+/** Whether no character is in more than `limit` of the stretches, or none of those that are `within` others. */
+function atMost(limit: number, { starts, ends }: { starts: number[]; ends: number[] }, within = { starts, ends }): boolean {
+  let [ended, begunWithin, endedWithin] = [0, 0, 0];
+  // The most are where one starts.
+  return starts.every((at, i) => {
+    while (ends[ended]! <= at) ended++;
+    while (within.starts[begunWithin]! <= at) begunWithin++;
+    while (within.ends[endedWithin]! <= at) endedWithin++;
+    return begunWithin === endedWithin || i + 1 - ended <= limit;
+  });
+}
+
 /** Adds text to what an element holds; text on both sides of what was left out reads as one run again. */
 function addText(content: Read[], text: string, marks: string): void {
   const last = content.at(-1);
@@ -107,6 +128,48 @@ function blockWithoutOwn(node: PMNode, isOwn: OwnSuggestion): Read | null {
   return { name: node.type.name, attributes: Object.entries(own ? { ...node.attrs, suggestion: null } : node.attrs), content };
 }
 
+/** The characters that the records of MOVES name: where each stretch starts and ends, sorted, by client and boundary. */
+class Named {
+  private readonly stretches = new Map<string, { starts: number[]; ends: number[] }>();
+  private characters = 0;
+
+  /**
+   * Counts more records, all of an update at once: the work is what the update brings and one pass over what is known.
+   * Whether they stay few enough with these. To place a caret, an editor compares all that name its character with
+   * each other, and an undo goes through every character they name. A structural change names one once or twice, an
+   * undo those that earlier changes moved.
+   */
+  add(records: unknown[]): boolean {
+    const fresh = new Map<string, { starts: number[]; ends: number[] }>();
+    let sparing = true;
+    for (const record of records) {
+      const own = new Map<string, { starts: number[]; ends: number[] }>();
+      const transfers = field(record, 'transfers');
+      for (const transfer of Array.isArray(transfers) ? (transfers as unknown[]) : []) {
+        const source = field(transfer, 'source');
+        const [start, length] = [field(source, 'clock'), field(source, 'length')];
+        if (!isCount(start) || !isCount(length)) continue;
+        this.characters += length;
+        const kind = `${String(field(source, 'client'))} ${String(field(source, 'boundary'))}`;
+        for (const of of [own, fresh]) {
+          let stretches = of.get(kind);
+          if (!stretches) of.set(kind, (stretches = { starts: [], ends: [] }));
+          stretches.starts.push(start);
+          stretches.ends.push(start + length);
+        }
+      }
+      for (const stretches of own.values()) sparing &&= atMost(MAX_NAMED, sorted(stretches));
+    }
+    for (const [kind, added] of fresh) {
+      const known = this.stretches.get(kind);
+      const all = sorted(known ? { starts: known.starts.concat(added.starts), ends: known.ends.concat(added.ends) } : { starts: [...added.starts], ends: [...added.ends] });
+      this.stretches.set(kind, all);
+      sparing &&= atMost(MAX_NAMED_BY_ALL, all, sorted(added));
+    }
+    return sparing && this.characters <= MAX_NAMES;
+  }
+}
+
 /** Checks the updates of a document's connections that can only suggest. */
 export class SuggestOnly {
   private readonly copy = new Y.Doc();
@@ -117,6 +180,8 @@ export class SuggestOnly {
   private readonly nodes = new WeakMap<object, readonly PMNode[]>();
   private readonly fitting = new WeakMap<object, boolean>();
   private readonly moves = this.copy.getMap(MOVES);
+  /** What the records in `moves` name, once somebody who can only suggest adds one; null again when it has to be read anew. */
+  private named: Named | null = null;
   /** An update is being tried, and changed something no suggestion does. */
   private trying = false;
   private elsewhere = false;
@@ -135,8 +200,11 @@ export class SuggestOnly {
           this.fitting.delete(type);
           type = type._item.parent as Y.AbstractType<unknown>;
         }
-        if (!this.trying) continue;
-        if (type === (this.moves as unknown)) this.elsewhere ||= ![...keys].every((key) => this.recordsMoves(key));
+        if (!this.trying) {
+          if (type === (this.moves as unknown)) this.followMoves(keys);
+          continue;
+        }
+        if (type === (this.moves as unknown)) this.elsewhere ||= !this.addsMoves(keys);
         // Only elements have attributes.
         else if (type !== this.fragment || (!(changed instanceof Y.XmlElement) && [...keys].some((key) => key !== null))) this.elsewhere = true;
       }
@@ -188,6 +256,26 @@ export class SuggestOnly {
     return nodes;
   }
 
+  /** Whether changed entries of MOVES are all new records, and all of them together stay few enough. */
+  private addsMoves(keys: Set<string | null>): boolean {
+    if (![...keys].every((key) => this.recordsMoves(key))) return false;
+    if (!this.named) {
+      this.named = new Named();
+      this.named.add([...this.moves.entries()].flatMap(([key, record]) => (keys.has(key) ? [] : [record])));
+    }
+    return this.named.add([...keys].map((key) => this.moves.get(key!)));
+  }
+
+  /** The document took changed entries of MOVES (anyone's). */
+  private followMoves(keys: Set<string | null>): void {
+    const added = [...keys].every((key) => {
+      const item = key === null ? undefined : this.moves._map.get(key);
+      return item && !item.deleted && !item.left;
+    });
+    if (added) this.named?.add([...keys].map((key) => this.moves.get(key!)));
+    else this.named = null;
+  }
+
   /**
    * Whether a new entry of MOVES is a record as y-tiptap writes it, about what the document holds. Every editor reads
    * them all, and trusts what they say.
@@ -199,10 +287,9 @@ export class SuggestOnly {
     const record: unknown = item.content.getContent()[0];
     if (!hasOnly(record, ['version', 'client', 'clock', 'seen', 'transfers'])) return false;
     const { store } = this.copy;
-    const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
     const holds = (id: unknown, length = 1): boolean => {
       const [client, clock] = [field(id, 'client'), field(id, 'clock')];
-      return count(client) && count(clock) && clock + length <= Y.getState(store, client);
+      return isCount(client) && isCount(clock) && clock + length <= Y.getState(store, client);
     };
     const end = (of: unknown) => [undefined, 'start', 'end'].includes(field(of, 'boundary') as string | undefined);
     const [seen, transfers] = [field(record, 'seen'), field(record, 'transfers')];
@@ -211,14 +298,14 @@ export class SuggestOnly {
     if (!Array.isArray(seen) || new Set(seen.map((entry) => field(entry, '0'))).size !== seen.length) return false;
     const had = (entry: unknown) => {
       const [client, clock] = [field(entry, '0'), field(entry, '1')];
-      return Array.isArray(entry) && entry.length === 2 && count(client) && count(clock) && clock <= Y.getState(store, client);
+      return Array.isArray(entry) && entry.length === 2 && isCount(client) && isCount(clock) && clock <= Y.getState(store, client);
     };
     if (!seen.every(had)) return false;
     if (!Array.isArray(transfers)) return false;
     for (const transfer of transfers as unknown[]) {
       const [source, target] = [field(transfer, 'source'), field(transfer, 'target')];
       const length = field(source, 'length');
-      if (!count(length) || !length || !holds(source, length) || !end(source)) return false;
+      if (!isCount(length) || !length || !holds(source, length) || !end(source)) return false;
       if (!hasOnly(transfer, ['source', 'target']) || !hasOnly(source, ['client', 'clock', 'length', 'boundary'])) return false;
       if (target === null) continue;
       const [type, root, assoc] = [field(target, 'type'), field(target, 'tname'), field(target, 'assoc')];
@@ -226,39 +313,7 @@ export class SuggestOnly {
       if (!(root === undefined || root === 'default') || !(assoc === undefined || Number.isSafeInteger(assoc))) return false;
       if (!hasOnly(target, ['client', 'clock', 'type', 'tname', 'assoc', 'boundary'])) return false;
     }
-    return this.namesSparingly(record);
-  }
-
-  /**
-   * Whether the records stay few enough with this one. To place a caret, an editor compares all that name its
-   * character with each other, and an undo goes through every character they name. A structural change names one once
-   * or twice, an undo those that earlier changes moved.
-   */
-  private namesSparingly(record: unknown): boolean {
-    const named = new Map<string, [at: number, own: number, all: number][]>();
-    let names = 0;
-    const add = (from: unknown, own: 0 | 1) => {
-      const transfers = field(from, 'transfers');
-      for (const transfer of Array.isArray(transfers) ? (transfers as unknown[]) : []) {
-        const source = field(transfer, 'source');
-        const kind = `${String(field(source, 'client'))} ${String(field(source, 'boundary'))}`;
-        const [start, length] = [Number(field(source, 'clock')), Number(field(source, 'length'))];
-        names += length;
-        let ends = named.get(kind);
-        if (!ends && !own) continue;
-        if (!ends) named.set(kind, (ends = []));
-        ends.push([start, own, 1], [start + length, -own, -1]);
-      }
-    };
-    add(record, 1);
-    for (const other of this.moves.values()) if (other !== record) add(other, 0);
-    if (names > MAX_NAMES) return false;
-    return [...named.values()].every((ends) => {
-      let [own, all] = [0, 0];
-      return ends
-        .sort((a, b) => a[0] - b[0] || a[2] - b[2])
-        .every(([, mine, more]) => ((own += mine), (all += more), !own || (own <= MAX_NAMED && all <= MAX_NAMED_BY_ALL)));
-    });
+    return true;
   }
 
   private read(userId: string, isOwn: OwnSuggestion): string[] {

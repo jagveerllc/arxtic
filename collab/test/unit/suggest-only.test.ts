@@ -302,6 +302,30 @@ describe('SuggestOnly', () => {
       expect(send()).toBe(false);
     });
 
+    it('counts the ones other people write and take away', () => {
+      const id = (ada.text(1)._start as Y.Item).id;
+      const record = (doc: Y.Doc) => {
+        const { clientID: client, store } = doc;
+        const clock = Y.getState(store, client);
+        const source = { client: id.client, clock: id.clock, length: 1 };
+        doc.getMap(MOVES).set(`${client}:${clock}`, { version: 1, client, clock, seen: [], transfers: [{ source, target: null }] });
+        return `${client}:${clock}`;
+      };
+      const edit = (change: () => void) => {
+        server.transact(change);
+        ada.receive(server);
+      };
+      record(ada.ydoc);
+      expect(send()).toBe(true);
+      let last = '';
+      edit(() => Array.from({ length: 4999 }, () => (last = record(server))));
+      edit(() => server.getMap(MOVES).delete(last));
+      record(ada.ydoc);
+      expect(send()).toBe(true);
+      record(ada.ydoc);
+      expect(send()).toBe(false);
+    });
+
     it('refuses replacing or removing one', () => {
       move();
       expect(send()).toBe(true);
