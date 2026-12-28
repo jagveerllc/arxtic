@@ -302,6 +302,22 @@ describe('SuggestOnly', () => {
       expect(send()).toBe(false);
     });
 
+    it('checks thousands of them in one update in a short time', () => {
+      const id = (ada.text(1)._start as Y.Item).id;
+      const { clientID: client, store } = ada.ydoc;
+      ada.ydoc.transact(() => {
+        for (let i = 0; i < 5000; i++) {
+          const clock = Y.getState(store, client);
+          const source = { client: id.client, clock: id.clock + (i % 4), length: 1 };
+          ada.ydoc.getMap(MOVES).set(`${client}:${clock}`, { version: 1, client, clock, seen: [], transfers: [{ source, target: null }] });
+        }
+      });
+      const start = performance.now();
+      expect(send()).toBe(true);
+      // About 50 ms. Comparing each with all the others took half a minute, and nobody could write meanwhile.
+      expect(performance.now() - start).toBeLessThan(5000);
+    });
+
     it('counts the ones other people write and take away', () => {
       const id = (ada.text(1)._start as Y.Item).id;
       const record = (doc: Y.Doc) => {
