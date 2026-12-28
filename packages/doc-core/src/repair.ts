@@ -276,6 +276,33 @@ export function readYFragment(fragment: XmlFragment, schema: Schema): PMNode {
   return repairDoc({ type: 'doc', content }, schema);
 }
 
+/** The node an element is as it is written, as y-tiptap makes it for an editor. Throws when the schema doesn't hold it. */
+function writtenNode(element: XmlElement, schema: Schema): PMNode {
+  const content = element.toArray().flatMap((child): PMNode | PMNode[] => {
+    if (child instanceof XmlElement) return writtenNode(child, schema);
+    if (!(child instanceof XmlText) || !schema.nodes[element.nodeName]?.inlineContent) throw new TypeError('Nothing an editor writes here');
+    return child.toDelta().map((d: { insert?: unknown; attributes?: Json }) => {
+      if (typeof d.insert !== 'string') throw new TypeError('Not text');
+      return schema.text(d.insert, Object.entries(d.attributes ?? {}).map(([key, attrs]) => schema.mark(markName(key), attrs as Json)));
+    });
+  });
+  return schema.node(element.nodeName, element.getAttributes(), content);
+}
+
+/**
+ * Whether an element of the document, standing in `parent`, is as it is written what it is read as (`read`, from
+ * readYBlock), with nothing to repair. An editor (y-tiptap) shows elements as they are written, and removes those the
+ * schema doesn't hold.
+ */
+export function fitsYBlock(element: XmlElement, parent: NodeType, read = readYBlock(element, parent.schema)): boolean {
+  try {
+    const written = writtenNode(element, parent.schema);
+    return parent.contentMatch.matchType(written.type) !== null && read.length === 1 && read[0]!.eq(written);
+  } catch {
+    return false;
+  }
+}
+
 /** The blocks an element at the top of the document is read as (readYFragment), whatever stands beside it. */
 export function readYBlock(element: XmlElement, schema: Schema): readonly PMNode[] {
   return repairDoc({ type: 'doc', content: readY(element, schema, 1) }, schema).content.content;

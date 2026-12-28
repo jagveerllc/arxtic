@@ -9,6 +9,7 @@ import { blockText } from './block-text.js';
 import { hasBlockId, newId } from './ids.js';
 import { blockToMarkdown, markdownToBlocks } from './markdown.js';
 import { blockHash } from './projection.js';
+import { findLiveSection, type LocatedNode } from './sections.js';
 import { suggestionIdsIn } from './suggestions.js';
 import { normalizeText, str } from './text.js';
 import { MAX_EDIT_LENGTH, alignItems, wordTokens, type AlignStep } from './tokens.js';
@@ -99,11 +100,6 @@ interface PatchState {
   filler: string | null;
 }
 
-interface Located {
-  node: PMNode;
-  pos: number;
-}
-
 /**
  * Applies a patch to one live section, or in document scope (`sectionId: null`, for the assistant and agents) to the
  * top-level blocks outside live sections, where an insert next to a liveSection or sectionEmbed node is allowed but
@@ -152,7 +148,7 @@ export function applyBlockPatch(state: EditorState, input: PatchInput): PatchRes
 function applyEdit(ctx: Ctx, patch: PatchState, sectionId: string | null, edit: PatchEdit): string[] {
   const { tr } = ctx;
   // The scope's container: the section, or the document itself (its content starts at 0, so "pos" is -1).
-  const section = sectionId === null ? { node: tr.doc, pos: -1 } : findSection(tr.doc, sectionId);
+  const section = sectionId === null ? { node: tr.doc, pos: -1 } : findLiveSection(tr.doc, sectionId);
   if (!section) throw new EditConflict('missing-block');
   const target = findChild(section, edit.block);
   if (!target) {
@@ -214,16 +210,8 @@ function parse(ctx: Ctx, markdown: string | undefined): PMNode[] {
 
 // ---- Finding blocks ---------------------------------------------------------------------------------------
 
-function findSection(doc: PMNode, sectionId: string): Located | null {
-  let found: Located | null = null;
-  doc.forEach((child, offset) => {
-    if (!found && child.type.name === 'liveSection' && child.attrs['sectionId'] === sectionId) found = { node: child, pos: offset };
-  });
-  return found;
-}
-
-function findChild(section: Located, id: string): Located | null {
-  let found: Located | null = null;
+function findChild(section: LocatedNode, id: string): LocatedNode | null {
+  let found: LocatedNode | null = null;
   section.node.forEach((child, offset) => {
     if (!found && child.attrs['id'] === id) found = { node: child, pos: section.pos + 1 + offset };
   });
@@ -256,7 +244,7 @@ const withSuggestion = (node: PMNode, s: { id: string; op: 'insert' | 'delete' }
 const inserted = (ctx: Ctx, blocks: PMNode[]) =>
   ctx.suggest ? blocks.map((b) => withSuggestion(b, { id: ctx.suggestionId, op: 'insert' })) : blocks;
 
-function deleteBlock(ctx: Ctx, patch: PatchState, section: Located, target: Located): void {
+function deleteBlock(ctx: Ctx, patch: PatchState, section: LocatedNode, target: LocatedNode): void {
   const { tr } = ctx;
   const end = target.pos + target.node.nodeSize;
   if (ctx.suggest) {
@@ -279,7 +267,7 @@ function deleteBlock(ctx: Ctx, patch: PatchState, section: Located, target: Loca
  * An insert next to a block deleted earlier in this (direct) patch: after the block that preceded it, or in
  * place of the empty paragraph that kept the section non-empty (as accepting the same suggestion would leave it).
  */
-function insertWhereDeleted(ctx: Ctx, patch: PatchState, section: Located, before: string | null, blocks: PMNode[]): void {
+function insertWhereDeleted(ctx: Ctx, patch: PatchState, section: LocatedNode, before: string | null, blocks: PMNode[]): void {
   const filler = patch.filler ? findChild(section, patch.filler) : null;
   if (filler && section.node.childCount === 1 && filler.node.content.size === 0) {
     ctx.tr.replaceWith(filler.pos, filler.pos + filler.node.nodeSize, inserted(ctx, blocks));
@@ -291,7 +279,7 @@ function insertWhereDeleted(ctx: Ctx, patch: PatchState, section: Located, befor
 }
 
 /** Inserts next to `target`; returns the new blocks, or the list or table they merged into. */
-function insertBlocks(ctx: Ctx, patch: PatchState, section: Located, target: Located, blocks: PMNode[], before: boolean, markdown: string): string[] {
+function insertBlocks(ctx: Ctx, patch: PatchState, section: LocatedNode, target: LocatedNode, blocks: PMNode[], before: boolean, markdown: string): string[] {
   const id = str(target.node.attrs['id']);
   // After a block this patch replaced, an insert goes after its replacement, as it would in direct mode.
   const last = !before && patch.replacedBy.has(id) ? findChild(section, patch.replacedBy.get(id)!) : null;
@@ -310,7 +298,7 @@ const idsOf = (blocks: PMNode[]): string[] => blocks.map((b) => str(b.attrs['id'
  * that holds no pending suggestion of another kind (a block pending deletion would lose them on accept). Returns
  * false when the blocks don't fit the neighbour, so they are inserted as blocks of their own.
  */
-function mergeIntoNeighbour(ctx: Ctx, target: Located, blocks: PMNode[], before: boolean, markdown: string): boolean {
+function mergeIntoNeighbour(ctx: Ctx, target: LocatedNode, blocks: PMNode[], before: boolean, markdown: string): boolean {
   const anchor = target.node;
   if (blockSuggestion(anchor.attrs) || suggestionIdsIn(anchor).some((id) => id !== ctx.suggestionId)) return false;
   const contentStart = target.pos + 1;
@@ -387,7 +375,7 @@ function asBodyRow(ctx: Ctx, row: PMNode): PMNode {
 }
 
 /** Replaces `target`; returns the blocks holding the change (none when nothing changes). */
-function replaceBlock(ctx: Ctx, patch: PatchState, target: Located, blocks: PMNode[]): string[] {
+function replaceBlock(ctx: Ctx, patch: PatchState, target: LocatedNode, blocks: PMNode[]): string[] {
   const [first, ...rest] = blocks as [PMNode, ...PMNode[]];
   const old = acc(ctx, target.node);
   if (!rest.length && first.type === old.type && normalizeText(blockToMarkdown(first)) === normalizeText(blockToMarkdown(old))) {
@@ -411,7 +399,7 @@ function replaceBlock(ctx: Ctx, patch: PatchState, target: Located, blocks: PMNo
  * The old block replaced as a whole: marked deleted with the new blocks inserted after it, or replaced directly.
  * Returns the old block and the new ones.
  */
-function structuralReplace(ctx: Ctx, patch: PatchState, target: Located, blocks: PMNode[]): string[] {
+function structuralReplace(ctx: Ctx, patch: PatchState, target: LocatedNode, blocks: PMNode[]): string[] {
   const [first, ...rest] = blocks as [PMNode, ...PMNode[]];
   const id = str(target.node.attrs['id']);
   const end = target.pos + target.node.nodeSize;

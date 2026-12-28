@@ -125,6 +125,9 @@ export const TRY_AGAIN_CODE = 1013;
 const CLOSE_GRACE_MS = 1000;
 /** A document that can't be stored is a warning in the log until this long has passed, then an error. */
 const UNSTORED_PATIENCE_MS = 10 * 60_000;
+
+/** Of how many documents, open or not, the service remembers who writes under which Yjs client ID. */
+const MAX_WRITERS_KEPT = 2000;
 /**
  * The stateless message every connection to a document over a size cap gets (C7 "Document size caps"): the
  * document is read-only for everyone until it is under the caps again.
@@ -241,6 +244,8 @@ export class CollabService {
   private readonly forged = new WeakMap<Connection<CollabContext>, Forged[]>();
   /** Checks what people who can only suggest send, for each loaded document one of them has open (C20.3). */
   private readonly suggestOnly = new Map<string, SuggestOnly>();
+  /** Who writes under which Yjs client ID, by document, the last unloaded last (MAX_WRITERS_KEPT). */
+  private readonly writers = new Map<string, Map<number, string>>();
   private readonly repairs = new WeakMap<Connection<CollabContext>, RepairCount>();
   private readonly connections: ConnectionCounts;
   /** Authentications and SyncStep1, per user and document across connections. */
@@ -471,6 +476,9 @@ export class CollabService {
           const id = documentIdOf(payload.documentName);
           const kind = kindOf(payload.documentName);
           guardAwareness(payload, id && kind ? this.readers.mirroredInto(kind, id) : undefined);
+          // An ID the document has changes of belongs to whoever wrote them, not to who names it first.
+          const fresh = [...payload.states.keys()].filter((client) => !Y.getState(payload.document.store, client));
+          if (id && kind === 'doc' && payload.connection) this.noteWriter(id, fresh, payload.context?.userId);
         } catch (e) {
           this.log.error('an awareness update could not be checked; dropped', errorFields(e));
           payload.states.clear();
@@ -503,12 +511,13 @@ export class CollabService {
         const id = mainIdOf(name);
         if (!id) return;
         this.dirty.delete(id);
-        this.deleted.delete(id);
+        const erased = this.deleted.delete(id);
         this.storeFailures.delete(id);
         this.storeRetries.delete(id);
         this.applied.delete(id);
         this.registries.delete(id);
         this.forgetSuggestOnly(id);
+        this.keepWriters(id, erased);
         this.sizes.forget(id);
         this.log.debug('unloaded', { documentId: id });
       },
@@ -808,7 +817,7 @@ export class CollabService {
   /**
    * Why a client's update must be refused before it is applied, with the close code, or null: it would nest types
    * past the depth cap, or take the document past a size cap, or grow it while the heap is nearly full, or change
-   * more than the person's own suggestions when they can only suggest. In the same pass, the marks it sets that the
+   * more than the person's own suggestions when they can only suggest, or can't be read. In the same pass, the marks it sets that the
    * mark policy disallows (C20.3), which a repair removes once it is applied.
    */
   private admitUpdate(
@@ -818,18 +827,19 @@ export class CollabService {
     context: CollabContext | undefined,
   ): { refusal: { code: number; reason: string; detail?: string } | null; forged: Forged[] } {
     const shape = inspectUpdate(document, update);
-    // Undecodable: Yjs refuses it itself.
-    if (!shape) return { refusal: null, forged: [] };
+    // Never left to Yjs: an update is taken whole or not at all.
+    if (!shape) return { refusal: { code: LIMIT_CODE, reason: 'malformed-text', detail: 'an update that ends early or is damaged' }, forged: [] };
     if (shape.depth > MAX_DOCUMENT_DEPTH) return { refusal: { code: LIMIT_CODE, reason: 'too-deep', detail: `more than ${MAX_DOCUMENT_DEPTH} levels` }, forged: [] };
-    if (shape.malformedText) return { refusal: { code: LIMIT_CODE, reason: 'malformed-text', detail: 'NUL or a lone UTF-16 surrogate' }, forged: [] };
+    if (shape.malformedText) return { refusal: { code: LIMIT_CODE, reason: 'malformed-text', detail: 'NUL, a lone UTF-16 surrogate or a __proto__ key' }, forged: [] };
     const cap = this.sizes.admit(id, document, shape, update.byteLength);
     if (cap) return { refusal: { code: TOO_LARGE_CODE, reason: 'too-large', detail: cap }, forged: [] };
     if (shape.structs > 0 && this.heapUnderPressure()) return { refusal: { code: TRY_AGAIN_CODE, reason: 'try-again' }, forged: [] };
     const registry = this.registries.get(id) ?? new Registry();
     const userId = context?.userId;
-    if (context?.access === 'suggest' && !this.onlySuggests(document, id, update, userId ?? '', registry)) {
+    if (context?.access === 'suggest' && !(shape.plain && this.writesAs(id, shape.clients, userId) && this.onlySuggests(document, id, update, userId ?? '', registry))) {
       return { refusal: { code: LIMIT_CODE, reason: 'not-a-suggestion' }, forged: [] };
     }
+    this.noteWriter(id, shape.clients, userId);
     // The fast path: no suggestion or comment mark set (ordinary typing).
     if (!shape.guarded.length) return { refusal: null, forged: [] };
     return { refusal: null, forged: forgedMarks(document, shape.guarded, registry, userId) };
@@ -839,9 +849,41 @@ export class CollabService {
   private onlySuggests(document: Document, id: string, update: Uint8Array, userId: string, registry: Registry): boolean {
     let check = this.suggestOnly.get(id);
     if (!check) this.suggestOnly.set(id, (check = new SuggestOnly(document)));
-    if (check.allows(update, userId, (suggestion) => typeof suggestion === 'string' && registry.personOf(suggestion) === userId)) return true;
-    this.forgetSuggestOnly(id);
-    return false;
+    let allowed = false;
+    try {
+      allowed = check.allows(update, userId, (suggestion) => typeof suggestion === 'string' && registry.personOf(suggestion) === userId);
+    } catch (e) {
+      this.log.warn('an update could not be checked; refused', { documentId: id, userId, ...errorFields(e) });
+    }
+    // The check's copy has the update now, and the document won't.
+    if (!allowed) this.forgetSuggestOnly(id);
+    return allowed;
+  }
+
+  /**
+   * Whether none of the Yjs client IDs is somebody else's: a client ID numbers one client's changes, also those it
+   * hasn't sent yet.
+   */
+  private writesAs(documentId: string, clients: Iterable<number>, userId: string | undefined): boolean {
+    const writers = this.writers.get(documentId);
+    return !writers || [...clients].every((client) => (writers.get(client) ?? userId) === userId);
+  }
+
+  /** Remembers who writes under a Yjs client ID, from the first time they announce it or write with it. */
+  private noteWriter(documentId: string, clients: Iterable<number>, userId: string | undefined): void {
+    let writers = this.writers.get(documentId);
+    if (!writers) this.writers.set(documentId, (writers = new Map()));
+    for (const client of clients) if (userId && !writers.has(client)) writers.set(client, userId);
+  }
+
+  /** Somebody can still be away with changes to send when the document unloads: the last ones' writers are kept. */
+  private keepWriters(documentId: string, erased: boolean): void {
+    const writers = this.writers.get(documentId);
+    this.writers.delete(documentId);
+    if (writers && !erased) this.writers.set(documentId, writers);
+    if (this.writers.size <= MAX_WRITERS_KEPT) return;
+    const unloaded = [...this.writers.keys()].find((id) => !this.hocuspocus.documents.has(documentName(id)));
+    if (unloaded) this.writers.delete(unloaded);
   }
 
   private forgetSuggestOnly(id: string): void {

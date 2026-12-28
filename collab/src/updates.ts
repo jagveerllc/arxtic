@@ -7,7 +7,7 @@
 // comment marks it sets, for the mark policy (marks.ts, C20.3).
 import * as Y from 'yjs';
 import { MAX_DEPTH } from '@arxtic/doc-core';
-import { malformedText } from './storage-text.js';
+import { isJson, malformedText } from './storage-text.js';
 
 /** Types nest at most this deep (the top level is 1), as doc-core reads them. */
 export const MAX_DOCUMENT_DEPTH = MAX_DEPTH;
@@ -48,8 +48,12 @@ export interface UpdateShape {
   depth: number;
   /** The suggestion and comment marks it sets (C20.3); empty for ordinary typing. */
   guarded: GuardedSet[];
-  /** Text or a value that PostgreSQL would refuse, failing every store of the document. */
+  /** Text or a value that PostgreSQL would refuse, failing every store of the document, or a `__proto__` key. */
   malformedText: boolean;
+  /** The update itself writes only what an editor does: text and its formats, elements, and attributes that are JSON. */
+  plain: boolean;
+  /** The Yjs client IDs the update itself writes under. */
+  clients: Set<number>;
 }
 
 /** A type's place: its depth (0 for a root type) and its element name. */
@@ -89,17 +93,20 @@ export function countStructs(doc: Y.Doc): number {
 }
 
 /**
- * What `update` would add to `doc`, or null when it can't be decoded (Yjs then refuses it itself). Updates the
+ * What `update` would add to `doc`, or null when it can't be decoded. Updates the
  * document holds back for a missing dependency are counted in: they may apply together with this one.
  */
 export function inspectUpdate(doc: Y.Doc, update: Uint8Array): UpdateShape | null {
   const structs: Struct[] = [];
+  /** How many of them the update itself brings; those held back come after them. */
+  let sent: number;
   // What the document holds already (a client can send something twice, as a reply to a SyncStep1 the server sent
   // before the update arrived) adds nothing: it isn't counted, nor checked again. Its children still find it, in the
   // document's store.
   const held = (s: Struct) => s.id.clock + s.length <= Y.getState(doc.store, s.id.client);
   try {
     for (const s of Y.decodeUpdate(update).structs) if (!(s instanceof Y.Skip) && !held(s)) structs.push(s);
+    sent = structs.length;
     const pending = doc.store.pendingStructs;
     if (pending) for (const s of Y.decodeUpdateV2(pending.update).structs) if (!(s instanceof Y.Skip)) structs.push(s);
   } catch {
@@ -196,7 +203,40 @@ export function inspectUpdate(doc: Y.Doc, update: Uint8Array): UpdateShape | nul
     return info;
   };
 
-  const shape: UpdateShape = { structs: structs.length, elements: 0, blocks: 0, depth: 0, guarded: [], malformedText: false };
+  // The attribute an item sets: an update names it only for the first value, a later one has it from its neighbour.
+  const attributes = new Map<Y.Item, string | null>();
+  const attributeOf = (start: Y.Item): string | null => {
+    const chain: Y.Item[] = [];
+    let at: Y.Item | undefined = start;
+    let key: string | null = null;
+    while (at && chain.length <= structs.length) {
+      const memo = attributes.get(at);
+      if (memo !== undefined) {
+        key = memo;
+        break;
+      }
+      chain.push(at);
+      if (at.parent !== null) {
+        key = at.parentSub;
+        break;
+      }
+      const neighbours: Y.ID[] = [at.origin, at.rightOrigin].filter((id) => id !== null);
+      const known = neighbours.map((id) => inStore(id) ?? inUpdate(id)).find((item) => item !== undefined);
+      if (known && known.parent instanceof Y.AbstractType) {
+        key = known.parentSub;
+        break;
+      }
+      at = known;
+    }
+    for (const item of chain) attributes.set(item, key);
+    return key;
+  };
+
+  const shape: UpdateShape = { structs: structs.length, elements: 0, blocks: 0, depth: 0, guarded: [], malformedText: false, plain: true, clients: new Set() };
+  for (const s of structs.slice(0, sent)) {
+    shape.clients.add(s.id.client);
+    if (s instanceof Y.Item && !isPlain(s, attributeOf(s))) shape.plain = false;
+  }
   for (const s of structs) {
     if (!(s instanceof Y.Item) || !(s.content instanceof Y.ContentType)) continue;
     const type = s.content.type;
@@ -239,12 +279,22 @@ export function inspectUpdate(doc: Y.Doc, update: Uint8Array): UpdateShape | nul
 
 /** Check an item's text, key and nested values before the update can change the shared document. */
 function holdsMalformedText(item: Y.Item): boolean {
-  if (item.parentSub !== null && malformedText(item.parentSub)) return true;
   const c = item.content;
+  if (item.parentSub === '__proto__' || (c instanceof Y.ContentFormat && c.key === '__proto__')) return true;
+  if (item.parentSub !== null && malformedText(item.parentSub)) return true;
   if (c instanceof Y.ContentString) return malformedText(c.str);
   if (c instanceof Y.ContentFormat) return malformedText(c.key) || malformedText(c.value);
   if (c instanceof Y.ContentAny || c instanceof Y.ContentJSON || c instanceof Y.ContentEmbed) return malformedText(c.getContent());
   return false;
+}
+
+/** Whether an item, in the content or as the value of an attribute, is one that an editor writes. Yjs can hold more. */
+function isPlain(item: Y.Item, attribute: string | null): boolean {
+  const c = item.content;
+  if (c instanceof Y.ContentDeleted) return true;
+  if (attribute !== null) return c instanceof Y.ContentAny && item.length === 1 && isJson(c.getContent());
+  if (c instanceof Y.ContentType) return c.type.constructor === Y.XmlElement || c.type.constructor === Y.XmlText;
+  return c instanceof Y.ContentString || (c instanceof Y.ContentFormat && isJson(c.value));
 }
 
 const idIn = (value: unknown, key: string): string | null => {

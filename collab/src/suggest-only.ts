@@ -10,13 +10,25 @@
 //
 // A block is read twice: as the Y.Doc holds it, and as the document everybody reads, which doc-core repairs into its
 // schema. What the schema doesn't know or doesn't allow in a place loses its suggestion there and would read as
-// accepted text: a list item at the top, an unknown element, marked text in a code block.
-import { blockSuggestion, readYBlock } from '@arxtic/doc-core';
+// accepted text: a list item at the top, an unknown element, marked text in a code block. What their update leaves
+// must also fit the schema as it is written, which all that the web app writes does.
+//
+// The service looks at an update's own items first: they are of the kinds an editor writes (`plain` in updates.ts),
+// under a client ID that is nobody else's.
+import { INLINE_SUGGESTION_TYPES, blockSuggestion, fitsYBlock, mergeWhiteboards, readYBlock } from '@arxtic/doc-core';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import * as Y from 'yjs';
 import { schema } from './content.js';
 import { encodedState } from './encoding.js';
 import { markName, SUGGESTION_ATTRIBUTE } from './updates.js';
+
+/** Where the web app's editor (y-tiptap) records what its structural changes moved, for carets to stay on their text. */
+const MOVES = '__tiptap_position_migrations:root:default';
+
+/** How often one of these records may name the same character, how often all of them together, and how many they name. */
+const MAX_NAMED = 8;
+const MAX_NAMED_BY_ALL = 5000;
+const MAX_NAMES = 2_000_000;
 
 /** Whether a suggestion ID is the person's own. */
 export type OwnSuggestion = (id: unknown) => boolean;
@@ -30,6 +42,9 @@ const setEntries = (of: Record<string, unknown>) =>
     .filter(([, value]) => value !== null && value !== undefined)
     .sort((a, b) => (a[0] < b[0] ? -1 : 1));
 
+/** Whether a value is an object of these keys at most. */
+const hasOnly = (value: unknown, keys: string[]): boolean => typeof value === 'object' && value !== null && Object.keys(value).every((key) => keys.includes(key));
+
 const field = (value: unknown, key: string): unknown => (typeof value === 'object' && value !== null ? (value as Record<string, unknown>)[key] : undefined);
 
 /** Adds text to what an element holds; text on both sides of what was left out reads as one run again. */
@@ -42,11 +57,12 @@ function addText(content: Read[], text: string, marks: string): void {
 /**
  * An element as it reads with the person's suggestions rejected: what they added is gone (null for an element added as
  * a whole), what they marked for removal stays unmarked. Structure is kept as it is: an empty list item they typed in
- * is an empty list item.
+ * is an empty list item. Only a whole block and an inline atom are suggested by attribute: `nested` for the rest.
  */
-function withoutOwn(element: Y.XmlElement, isOwn: OwnSuggestion): Read | null {
+function withoutOwn(element: Y.XmlElement, isOwn: OwnSuggestion, nested = false): Read | null {
   const attributes = setEntries(element.getAttributes() as Record<string, unknown>);
-  const suggestion = attributes.findIndex(([key, value]) => key === SUGGESTION_ATTRIBUTE && isOwn(field(value, 'id')));
+  const marked = !nested || (INLINE_SUGGESTION_TYPES as readonly string[]).includes(element.nodeName);
+  const suggestion = marked ? attributes.findIndex(([key, value]) => key === SUGGESTION_ATTRIBUTE && isOwn(field(value, 'id'))) : -1;
   if (suggestion >= 0) {
     if (field(attributes[suggestion]![1], 'op') === 'insert') return null;
     attributes.splice(suggestion, 1);
@@ -54,7 +70,7 @@ function withoutOwn(element: Y.XmlElement, isOwn: OwnSuggestion): Read | null {
   const content: Read[] = [];
   for (const child of element.toArray()) {
     if (child instanceof Y.XmlElement) {
-      const read = withoutOwn(child, isOwn);
+      const read = withoutOwn(child, isOwn, true);
       if (read) content.push(read);
     } else if (child instanceof Y.XmlText) {
       for (const run of child.toDelta() as { insert: unknown; attributes?: Record<string, unknown> }[]) {
@@ -74,7 +90,8 @@ function withoutOwn(element: Y.XmlElement, isOwn: OwnSuggestion): Read | null {
 function blockWithoutOwn(node: PMNode, isOwn: OwnSuggestion): Read | null {
   const suggestion = blockSuggestion(node.attrs);
   const own = suggestion && isOwn(suggestion.id);
-  if (own && suggestion.op === 'insert') return null;
+  // Nobody suggests a new live section (SuggestOnly.section).
+  if (own && suggestion.op === 'insert' && node.type.name !== 'liveSection') return null;
   const content: Read[] = [];
   node.forEach((child) => {
     if (child.isText) {
@@ -96,7 +113,12 @@ export class SuggestOnly {
   private readonly fragment = this.copy.getXmlFragment('default');
   /** Each person's reading of the blocks (JSON; `null` for one they added), until a block changes. */
   private readonly readings = new Map<string, WeakMap<object, string>>();
-  /** The last update changed something outside the document's content. */
+  /** What a block is read as, and whether it fits where it stands as it is written, until it changes. */
+  private readonly nodes = new WeakMap<object, readonly PMNode[]>();
+  private readonly fitting = new WeakMap<object, boolean>();
+  private readonly moves = this.copy.getMap(MOVES);
+  /** An update is being tried, and changed something no suggestion does. */
+  private trying = false;
   private elsewhere = false;
 
   constructor(document: Y.Doc) {
@@ -105,14 +127,21 @@ export class SuggestOnly {
     this.copy.store.pendingStructs = null;
     this.copy.store.pendingDs = null;
     this.copy.on('afterTransaction', (transaction: Y.Transaction) => {
-      for (const changed of transaction.changed.keys()) {
+      for (const [changed, keys] of transaction.changed) {
         let type = changed as Y.AbstractType<unknown>;
         while (type._item) {
           for (const known of this.readings.values()) known.delete(type);
+          this.nodes.delete(type);
+          this.fitting.delete(type);
           type = type._item.parent as Y.AbstractType<unknown>;
         }
-        if (type !== this.fragment) this.elsewhere = true;
+        if (!this.trying) continue;
+        if (type === (this.moves as unknown)) this.elsewhere ||= ![...keys].every((key) => this.recordsMoves(key));
+        // Only elements have attributes.
+        else if (type !== this.fragment || (!(changed instanceof Y.XmlElement) && [...keys].some((key) => key !== null))) this.elsewhere = true;
       }
+      // As the service does after each update (service.ts).
+      if (this.trying && mergeWhiteboards(transaction, null)) this.elsewhere = true;
     });
   }
 
@@ -123,15 +152,113 @@ export class SuggestOnly {
 
   /**
    * Whether an update of `userId`'s, not applied to the document yet, changes only their own suggestions. After a
-   * false, the copy holds what the document doesn't: it is of no more use.
+   * false or an error, the copy holds what the document doesn't: it is of no more use.
    */
   allows(update: Uint8Array, userId: string, isOwn: OwnSuggestion): boolean {
     const before = this.read(userId, isOwn);
-    this.elsewhere = false;
+    const unfit = this.unfit();
+    this.trying = true;
     Y.applyUpdate(this.copy, update);
+    this.trying = false;
     if (this.elsewhere || this.copy.store.pendingStructs || this.copy.store.pendingDs) return false;
     const after = this.read(userId, isOwn);
-    return before.length === after.length && before.every((block, i) => block === after[i]);
+    if (before.length !== after.length || !before.every((block, i) => block === after[i])) return false;
+    // Two changes made at once can leave a block that doesn't fit: that one isn't this person's.
+    return [...this.unfit()].every((block) => unfit.has(block));
+  }
+
+  /** The blocks that don't fit the schema as they are written. */
+  private unfit(parent: Y.XmlFragment = this.fragment, type = schema.topNodeType, found = new Set<Y.XmlElement>()): Set<Y.XmlElement> {
+    for (const child of parent.toArray()) {
+      if (!(child instanceof Y.XmlElement)) continue;
+      if (child.nodeName === 'liveSection' && parent === this.fragment) {
+        this.unfit(child, schema.nodes['liveSection'], found);
+        continue;
+      }
+      let fits = this.fitting.get(child);
+      if (fits === undefined) this.fitting.set(child, (fits = fitsYBlock(child, type, this.nodesOf(child))));
+      if (!fits) found.add(child);
+    }
+    return found;
+  }
+
+  private nodesOf(block: Y.XmlElement): readonly PMNode[] {
+    let nodes = this.nodes.get(block);
+    if (!nodes) this.nodes.set(block, (nodes = readYBlock(block, schema)));
+    return nodes;
+  }
+
+  /**
+   * Whether a new entry of MOVES is a record as y-tiptap writes it, about what the document holds. Every editor reads
+   * them all, and trusts what they say.
+   */
+  private recordsMoves(key: string | null): boolean {
+    const item = key === null ? undefined : this.moves._map.get(key);
+    // They are only ever added, each under the ID of its own item.
+    if (!item || item.deleted || item.left || item.length !== 1 || key !== `${item.id.client}:${item.id.clock}`) return false;
+    const record: unknown = item.content.getContent()[0];
+    if (!hasOnly(record, ['version', 'client', 'clock', 'seen', 'transfers'])) return false;
+    const { store } = this.copy;
+    const count = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0;
+    const holds = (id: unknown, length = 1): boolean => {
+      const [client, clock] = [field(id, 'client'), field(id, 'clock')];
+      return count(client) && count(clock) && clock + length <= Y.getState(store, client);
+    };
+    const end = (of: unknown) => [undefined, 'start', 'end'].includes(field(of, 'boundary') as string | undefined);
+    const [seen, transfers] = [field(record, 'seen'), field(record, 'transfers')];
+    if (field(record, 'version') !== 1 || field(record, 'client') !== item.id.client || field(record, 'clock') !== item.id.clock) return false;
+    // What its writer had of each client's changes.
+    if (!Array.isArray(seen) || new Set(seen.map((entry) => field(entry, '0'))).size !== seen.length) return false;
+    const had = (entry: unknown) => {
+      const [client, clock] = [field(entry, '0'), field(entry, '1')];
+      return Array.isArray(entry) && entry.length === 2 && count(client) && count(clock) && clock <= Y.getState(store, client);
+    };
+    if (!seen.every(had)) return false;
+    if (!Array.isArray(transfers)) return false;
+    for (const transfer of transfers as unknown[]) {
+      const [source, target] = [field(transfer, 'source'), field(transfer, 'target')];
+      const length = field(source, 'length');
+      if (!count(length) || !length || !holds(source, length) || !end(source)) return false;
+      if (!hasOnly(transfer, ['source', 'target']) || !hasOnly(source, ['client', 'clock', 'length', 'boundary'])) return false;
+      if (target === null) continue;
+      const [type, root, assoc] = [field(target, 'type'), field(target, 'tname'), field(target, 'assoc')];
+      if (!holds(target, length) || !end(target) || !(type === null || holds(type))) return false;
+      if (!(root === undefined || root === 'default') || !(assoc === undefined || Number.isSafeInteger(assoc))) return false;
+      if (!hasOnly(target, ['client', 'clock', 'type', 'tname', 'assoc', 'boundary'])) return false;
+    }
+    return this.namesSparingly(record);
+  }
+
+  /**
+   * Whether the records stay few enough with this one. To place a caret, an editor compares all that name its
+   * character with each other, and an undo goes through every character they name. A structural change names one once
+   * or twice, an undo those that earlier changes moved.
+   */
+  private namesSparingly(record: unknown): boolean {
+    const named = new Map<string, [at: number, own: number, all: number][]>();
+    let names = 0;
+    const add = (from: unknown, own: 0 | 1) => {
+      const transfers = field(from, 'transfers');
+      for (const transfer of Array.isArray(transfers) ? (transfers as unknown[]) : []) {
+        const source = field(transfer, 'source');
+        const kind = `${String(field(source, 'client'))} ${String(field(source, 'boundary'))}`;
+        const [start, length] = [Number(field(source, 'clock')), Number(field(source, 'length'))];
+        names += length;
+        let ends = named.get(kind);
+        if (!ends && !own) continue;
+        if (!ends) named.set(kind, (ends = []));
+        ends.push([start, own, 1], [start + length, -own, -1]);
+      }
+    };
+    add(record, 1);
+    for (const other of this.moves.values()) if (other !== record) add(other, 0);
+    if (names > MAX_NAMES) return false;
+    return [...named.values()].every((ends) => {
+      let [own, all] = [0, 0];
+      return ends
+        .sort((a, b) => a[0] - b[0] || a[2] - b[2])
+        .every(([, mine, more]) => ((own += mine), (all += more), !own || (own <= MAX_NAMED && all <= MAX_NAMED_BY_ALL)));
+    });
   }
 
   private read(userId: string, isOwn: OwnSuggestion): string[] {
@@ -150,7 +277,7 @@ export class SuggestOnly {
         else if (child.nodeName === 'liveSection') block = this.section(child, known, isOwn);
         else {
           const stored = withoutOwn(child, isOwn);
-          const read = readYBlock(child, schema).flatMap((node) => blockWithoutOwn(node, isOwn) ?? []);
+          const read = this.nodesOf(child).flatMap((node) => blockWithoutOwn(node, isOwn) ?? []);
           block = stored || read.length ? JSON.stringify([stored, read]) : 'null';
         }
         known.set(child, block);

@@ -5,6 +5,7 @@
 import type { JSONContent } from '@tiptap/core';
 import { Fragment, type Mark, type Node as PMNode } from '@tiptap/pm/model';
 import { COMMENT_MARKS, SUGGESTION_MARK_TYPES, acceptedView } from './accepted.js';
+import { findLiveSection } from './sections.js';
 import { canonicalJson, isAllowedHref, sha256Hex } from './text.js';
 import { mentionAsText } from './values.js';
 
@@ -106,14 +107,10 @@ export function documentRender(doc: PMNode, view: RenderView): { content: JSONCo
  * duplicate it), the first in the view.
  */
 export function sectionRender(doc: PMNode, sectionId: string, view: RenderView): { content: JSONContent[]; renderHash: string } | null {
-  let found: PMNode | null = null;
-  doc.forEach((child) => {
-    if (found || child.type.name !== 'liveSection' || child.attrs['sectionId'] !== sectionId) return;
-    // The view of a document of just this section: each top-level node's view depends on that node alone.
-    const cut = viewOf(doc.type.create(null, child), view).firstChild;
-    if (cut?.type.name === 'liveSection') found = cut;
-  });
-  if (!found) return null;
-  const content = ((found as PMNode).content.toJSON() ?? []) as JSONContent[];
+  const section = findLiveSection(doc, sectionId)?.node;
+  // The view of a document of just this section: each top-level node's view depends on that node alone.
+  const cut = section && viewOf(doc.type.create(null, section), view).firstChild;
+  if (cut?.type.name !== 'liveSection') return null;
+  const content = (cut.content.toJSON() ?? []) as JSONContent[];
   return { content, renderHash: sha256Hex(canonicalJson(content)) };
 }

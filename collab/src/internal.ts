@@ -12,6 +12,7 @@ import {
   buildProjection,
   changedHeadings,
   docHash,
+  findLiveSection,
   listCommentThreads,
   listSuggestions,
   MAX_COMMENT_BLOCKS,
@@ -293,14 +294,10 @@ function supersede(
   suggestionId: string,
   ids: ReadonlySet<string>,
 ): { tr: Transaction; state: EditorState; superseded: string[] } {
-  let section: PMNode | null = null;
-  state.doc.forEach((n) => {
-    if (!section && n.type.name === 'liveSection' && n.attrs['sectionId'] === sectionId) section = n;
-  });
+  const section = findLiveSection(state.doc, sectionId)?.node;
   const tr = state.tr;
   if (!section) return { tr, state, superseded: [] };
-  const own = new Set<unknown>([(section as PMNode).attrs['id']]);
-  (section as PMNode).forEach((c) => own.add(c.attrs['id']));
+  const own = new Set<unknown>([section.attrs['id'], ...section.children.map((c) => c.attrs['id'])]);
   const targets = listSuggestions(state.doc)
     .filter((s) => s.id !== suggestionId && ids.has(s.id))
     .map((s) => ({ id: s.id, blocks: s.blocks.filter((b) => own.has(b)) }))
@@ -742,12 +739,9 @@ async function removeLiveSection(svc: CollabService, id: string, sectionId: stri
   const projection = await svc.locks.run(id, async () => {
     await svc.requireDocument(id, { forChange: true });
     const outcome = await svc.transact(id, {}, (state) => {
-      let found: { pos: number; node: PMNode } | null = null;
-      state.doc.forEach((node, pos) => {
-        if (!found && node.type.name === 'liveSection' && node.attrs['sectionId'] === sectionId) found = { pos, node };
-      });
+      const found = findLiveSection(state.doc, sectionId);
       if (!found) throw new HttpError(404, 'not-found', 'The document has no live section with this ID.');
-      const { pos, node } = found as { pos: number; node: PMNode };
+      const { pos, node } = found;
       return { tr: state.tr.replaceWith(pos, pos + node.nodeSize, node.content), value: null };
     });
     svc.log.info('removed a live section', { documentId: id, sectionId, stored: outcome.stored });

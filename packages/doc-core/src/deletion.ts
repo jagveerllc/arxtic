@@ -2,6 +2,7 @@
 import { Fragment, type Node as PMNode } from '@tiptap/pm/model';
 import { acceptedFragment } from './accepted.js';
 import { blockToMarkdown } from './markdown.js';
+import { findLiveSection } from './sections.js';
 import { normalizeText } from './text.js';
 import { mentionText } from './values.js';
 
@@ -56,15 +57,7 @@ export function visibleWords(block: PMNode): string[] {
  * document), or with `null` the document's outside live sections.
  */
 function sectionWords(doc: PMNode, sectionId: string | null): string[] {
-  let content: Fragment | null = null;
-  const outside: PMNode[] = [];
-  for (let k = 0; k < doc.childCount && !content; k++) {
-    const child = doc.child(k);
-    const section = child.type.name === 'liveSection';
-    if (sectionId === null && !section) outside.push(child);
-    else if (sectionId !== null && section && child.attrs['sectionId'] === sectionId) content = child.content;
-  }
-  if (sectionId === null) content = Fragment.from(outside);
+  const content = sectionId === null ? Fragment.from(doc.children.filter((child) => child.type.name !== 'liveSection')) : findLiveSection(doc, sectionId)?.node.content;
   if (!content) return [];
   const words: string[] = [];
   acceptedFragment(content, doc.type.schema).forEach((block) => {

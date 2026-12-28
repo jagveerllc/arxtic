@@ -1,6 +1,7 @@
 // Taking back an accept or a reject: the blocks it resolved, as they were before and after it.
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
+import { isLiveSection } from './sections.js';
 
 /** One block a resolve changed. */
 export interface ResolvedBlock {
@@ -25,7 +26,7 @@ interface Container {
 function containers(doc: PMNode): Container[] {
   const list: Container[] = [{ sectionId: null, node: doc, start: 0 }];
   doc.forEach((child, offset) => {
-    if (child.type.name === 'liveSection') list.push({ sectionId: String(child.attrs['sectionId']), node: child, start: offset + 1 });
+    if (isLiveSection(child)) list.push({ sectionId: String(child.attrs['sectionId']), node: child, start: offset + 1 });
   });
   return list;
 }

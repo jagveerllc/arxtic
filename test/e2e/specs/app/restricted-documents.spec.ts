@@ -2,6 +2,7 @@
 // - the owner restricts a document from the share dialog: a Member's open editor closes, and the document is gone for them
 //   from the lists, search and their inputs; an Admin still opens it; the Member edits it again once they are added;
 // - a guest at Suggest opens the document in Suggesting, writes, and withdraws one suggestion; the owner accepts another;
+// - they add a line break, press Enter and make text bold, and all of it is a suggestion too;
 // - a direct change written from the guest's console never reaches the document, and their editor stops and says so.
 //
 // Users: nora (the owner), omar (a Member), petra (an Admin), quin (a guest).
@@ -118,6 +119,39 @@ test('a guest who can suggest writes suggestions, withdraws one and has one acce
   await expect(inserted(guest.page)).toHaveCount(0);
   expect(await editorText(guest.page)).toBe('Payment is due in 30 days. Late fees apply.');
   await expect.poll(() => nora.markdown(team, doc.id)).toContain('Payment is due in 30 days. Late fees apply.');
+  await guest.context.close();
+});
+
+test('a guest who can suggest changes structure and format as suggestions', async ({ browser }) => {
+  const doc = await nora.createDocument(team, projectId, `Annex ${RUN}`, 'Payment is due in 30 days.');
+  await nora.post(`/workspaces/${team}/documents/${doc.id}/shares`, { userId: await quin.userId(), access: 'Suggest' });
+  const guest = await signIn(browser, 'quin', { path: `/shared/d/${doc.id}` });
+  await settle(guest.page);
+  await expect(guest.page.getByTestId('mode-switch')).toHaveAttribute('aria-label', 'Mode: Suggesting');
+  const owner = await signIn(browser, 'nora');
+  await openEditor(owner.page, team, doc.id);
+  const both = [guest.page, owner.page];
+  const accepted = await nora.markdown(team, doc.id);
+
+  await guest.page.locator('.ProseMirror p').click();
+  await guest.page.keyboard.press('End');
+  await guest.page.keyboard.type(' By card.');
+  await guest.page.keyboard.press('Shift+Enter');
+  await guest.page.keyboard.type('Or cash.');
+  for (const page of both) await expect(inserted(page).last()).toHaveText('Or cash.');
+  await guest.page.keyboard.press('Enter');
+  await guest.page.keyboard.type('Late fees apply.');
+  const added = (page: Page) => page.locator('.ProseMirror > p[data-suggestion-op="insert"]').last();
+  for (const page of both) await expect(added(page)).toContainText('Late fees apply.');
+  await guest.page.keyboard.press('Shift+Home');
+  await expect(guest.page.getByRole('button', { name: 'Bold' })).toHaveCount(2);
+  await guest.page.getByRole('button', { name: 'Bold' }).first().click();
+  for (const page of both) await expect(added(page).locator('strong')).toContainText('Late fees apply.');
+
+  await expect.poll(() => suggestions(nora, team, doc.id, 'Pending')).toHaveLength(1);
+  expect(await nora.markdown(team, doc.id)).toBe(accepted);
+  await expect(guest.page.getByText("your last change wasn't a suggestion")).toHaveCount(0);
+  await owner.context.close();
   await guest.context.close();
 });
 

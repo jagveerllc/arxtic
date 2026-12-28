@@ -4,6 +4,14 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## 0.40.1 (2026-12-28)
+
+- Editing with suggestions is checked more strictly. **We recommend this upgrade** to everyone who shares documents with Can suggest.
+- People who can only suggest can press Enter within a paragraph, make text bold, and add line breaks, lists, headings and mentions.
+  Such suggestions closed their connection.
+- With the keyboard, everything in Report a bug can be reached.
+- When Gemini's safety rules stop an answer, the update ends there instead of asking the model once more.
+
 ## 0.40.0 (2026-12-27)
 
 - **A key in a source's address is stored encrypted** and shown as `***`, like `https://api.example.com/v1/status?api_key=***`

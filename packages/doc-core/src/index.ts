@@ -36,6 +36,7 @@ export { IMPORT_REF_PREFIX, MAX_IMPORT_REFS, isRelativeTarget, type ExportPaths,
 export { acceptedFragment, acceptedView, isPendingInsertedItem } from './accepted.js';
 export { blockText } from './block-text.js';
 export { suggestionChanges, type SuggestionChange } from './changes.js';
+export { findLiveSection, type LocatedNode } from './sections.js';
 export { listSuggestions, type SuggestionListing } from './suggestions.js';
 export { PLACEHOLDER_MARKDOWN, isPlaceholderBlock, sectionDeletion, visibleWords } from './deletion.js';
 export {
@@ -76,7 +77,7 @@ export { suggestTransaction, type SuggestRefusal, type SuggestResult } from './s
 export { changedHeadings, diffDocs, diffWords, type DocDiff, type DocDiffBlock, type WordChange } from './diff.js';
 export { alignItems, similarity, wordTokens, type AlignStep } from './tokens.js';
 export { YFIELD, assignYBlockIds, mergeWhiteboards, writeNodeToYDoc, writeTransactionToYDoc, yDocToNode, type AssignYBlockIdsOptions } from './yjs.js';
-export { MAX_DEPTH, readYBlock, readYFragment, repairDoc } from './repair.js';
+export { MAX_DEPTH, fitsYBlock, readYBlock, readYFragment, repairDoc } from './repair.js';
 export {
   WHITEBOARD_COLORS,
   WHITEBOARD_DEFAULT_HEIGHT,
