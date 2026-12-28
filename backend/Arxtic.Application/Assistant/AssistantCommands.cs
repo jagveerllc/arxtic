@@ -1,6 +1,7 @@
 using Arxtic.Application.Authorization;
 using Arxtic.Application.Common;
 using Arxtic.Application.Documents;
+using Arxtic.Application.Entitlements;
 using Arxtic.Application.LiveSections;
 using Arxtic.Application.Pipeline.Services;
 using Arxtic.Application.Usage;
@@ -130,7 +131,7 @@ public sealed class StartAssistantRunCommandHandler(
 /// <summary>
 /// What every assistant request goes through once the caller's access is settled (C28.5, C49.4): the gates (the
 /// <c>ai</c> feature and who is charged, the workspace's daily cap), the person's limits (<c>Assistant:RequestsPerHour</c>,
-/// one running request), then this process's queue.
+/// one running request), then this process's queue. The caps don't hold where usage is unlimited.
 /// </summary>
 public sealed class AssistantAdmission(
     Purchases purchases,
@@ -148,12 +149,13 @@ public sealed class AssistantAdmission(
     public async Task AdmitAsync(Guid workspaceId, Guid userId, string accountSub, string purpose, CancellationToken cancellationToken)
     {
         // The ai feature and the product (402), and who is charged: the person asking.
-        await gate.AuthorizeAsync(workspaceId, purpose, userId, cancellationToken);
-        await modelCalls.RequireBelowAsync(workspaceId, ModelCaller.Assistant, cancellationToken);
+        var workspace = (await gate.AuthorizeAsync(workspaceId, purpose, userId, cancellationToken)).Workspace;
+        await modelCalls.RequireBelowAsync(workspace, ModelCaller.Assistant, cancellationToken);
         await purchases.RequireAsync(PurchasedPart, accountSub, cancellationToken);
 
         var now = time.GetUtcNow().UtcDateTime;
-        if (await runs.CountStartedSinceAsync(userId, now.AddHours(-1), cancellationToken) >= options.Value.RequestsPerHour)
+        if (!workspace.PlanAt(time).UsageUnlimited
+            && await runs.CountStartedSinceAsync(userId, now.AddHours(-1), cancellationToken) >= options.Value.RequestsPerHour)
             throw new AssistantRateLimitedException(
                 $"You've made {options.Value.RequestsPerHour} assistant requests in the last hour, the most this server allows. Try again later.", 600);
         if (await runs.FindRunningAsync(userId, now - AssistantOptions.StaleAfter, cancellationToken) is { } running)

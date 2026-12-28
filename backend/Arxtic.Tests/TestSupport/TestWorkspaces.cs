@@ -10,6 +10,9 @@ public static class TestWorkspaces
         {"tier":"team","features":["agents","ai","public_pages","source_hooks"],"limits":{},"unlimited":["guests","live_sections","members","min_check_interval","monthly_delivery_mb","projects","storage_mb"]}
         """;
 
+    /// <summary><see cref="Everything"/>, in a workspace of who runs the installation.</summary>
+    public static readonly string UnlimitedUsage = Everything.Replace("\"storage_mb\"]", "\"storage_mb\",\"usage\"]");
+
     /// <summary>No features and no limits.</summary>
     public const string NoFeatures = """
         {"tier":"free","features":[],"limits":{},"unlimited":["guests","live_sections","members","min_check_interval","monthly_delivery_mb","projects","storage_mb"]}

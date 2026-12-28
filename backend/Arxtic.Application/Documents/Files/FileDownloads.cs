@@ -14,7 +14,7 @@ namespace Arxtic.Application.Documents.Files;
 public sealed class FileDownloads(FileStore store, IWorkspaceRepository workspaces, DownloadMeter downloads, TimeProvider clock)
 {
     /// <param name="member">Whether the person is in the file's workspace: false for a guest, a visitor and who only has a link.</param>
-    /// <exception cref="DownloadLimitException">429 <c>download-limit</c></exception>
+    /// <exception cref="ProblemException">429: the month's downloads are used up, or this visitor's share of what has no limit.</exception>
     public async Task<FileDownload> OpenAsync(DocumentFile file, bool member, CancellationToken cancellationToken)
     {
         var workspace = await workspaces.GetByIdAsync(file.WorkspaceId, cancellationToken) ?? throw new RuleException(404, "File not found.");

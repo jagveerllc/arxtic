@@ -62,6 +62,7 @@ public sealed class SectionWriter(
     IAiClient ai,
     IPatchValidator validator,
     AiModels models,
+    TimeProvider clock,
     IOptions<LiveSectionsOptions> options)
 {
     private readonly int _sourceTokenBudget = options.Value.SourceTokenBudget;
@@ -88,9 +89,9 @@ public sealed class SectionWriter(
         {
             return new ModelAccess(null, ex.Message);
         }
-        if (await modelCalls.ReachedAsync(section.WorkspaceId, ModelCaller.LiveSections, cancellationToken))
+        if (await modelCalls.ReachedAsync(scope.Workspace, ModelCaller.LiveSections, cancellationToken))
             return new ModelAccess(null, $"{modelCalls.Sentence(ModelCaller.LiveSections)} The update waits until after midnight UTC.", Later: true);
-        if (!await rateLimit.CanGenerateAsync(requestedByUserId, section.Id, cancellationToken))
+        if (!scope.Workspace.PlanAt(clock).UsageUnlimited && !await rateLimit.CanGenerateAsync(requestedByUserId, section.Id, cancellationToken))
             throw new RuleException(429, requestedByUserId is null
                 ? "Today's limit of scheduled AI updates of this section was reached (counted per section, per day)."
                 : "Today's limit of AI updates of this section by the person who asked was reached (counted per person, per section, per day).");

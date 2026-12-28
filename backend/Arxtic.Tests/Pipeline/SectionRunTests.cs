@@ -594,13 +594,22 @@ public sealed class SectionRunTests : IAsyncLifetime
         _h.Ai.Requests.Should().HaveCount(1);
     }
 
-    [Fact]
-    public async Task WithNoDailyCap_ModelRunsGoOn()
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    public async Task WithNoDailyCap_OrUnlimitedUsage_ModelRunsGoOn(int cap, bool unlimited)
     {
-        _h.Options.MaxModelCallsPerWorkspacePerDay = 0;
+        _h.Options.MaxModelCallsPerWorkspacePerDay = cap;
         for (var call = 0; call < 3; call++)
             await _h.ModelCalls.AddAsync(_h.Workspace.Id, ModelCaller.LiveSections, DateOnly.FromDateTime(DateTime.UtcNow), default);
         var section = _h.AddSection([Table], reads: _h.AddSource(Raised));
+        if (unlimited)
+        {
+            TestWorkspaces.SetPlan(_h.Workspace, TestWorkspaces.UnlimitedUsage);
+            // Nor does this section have a limit of its own.
+            for (var run = 0; run < 50; run++)
+                await _h.RateLimit.IncrementAsync(null, section.Id);
+        }
         _h.Ai.Then(_ => Patch("Starter rose.", Replace(_h.Blocks(section)[0], NewTable, "Starter costs $15 per month")));
 
         await _h.RunAsync(section);

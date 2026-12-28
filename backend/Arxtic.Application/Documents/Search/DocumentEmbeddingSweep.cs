@@ -58,7 +58,7 @@ public sealed class DocumentEmbeddingSweep(
             foreach (var due in await passages.ListDueAsync(
                          workspaceId, embeddings.Model, embeddings.Dimensions, now, DocumentsPerWorkspace, cancellationToken))
             {
-                if (await calls.ReachedAsync(workspaceId, ModelCaller.Search, cancellationToken))
+                if (await calls.ReachedAsync(workspace, ModelCaller.Search, cancellationToken))
                     break;
                 if (time.GetElapsedTime(start) > Round)
                     return;

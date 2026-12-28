@@ -191,6 +191,19 @@ public sealed class SweepTests
     }
 
     [Fact]
+    public async Task WhereUsageIsUnlimited_TheDailyCapStopsNothing()
+    {
+        _live.MaxModelCallsPerWorkspacePerDay = 1;
+        TestWorkspaces.SetPlan(_workspace, TestWorkspaces.UnlimitedUsage);
+        var keep = Pending(SectionRhythm.OnChange(), TimeSpan.FromMinutes(5));
+        await _calls.AddAsync(_workspace.Id, ModelCaller.LiveSections, DateOnly.FromDateTime(Start.UtcDateTime), default);
+
+        await RhythmSweep(ai: true).SweepAsync(default);
+
+        _jobs.Jobs.Select(j => j.TargetId).Should().Contain(keep.Id);
+    }
+
+    [Fact]
     public async Task ThousandsOfSectionsThatCantRun_DontHideOneThatCan()
     {
         // 5,000 Keep current sections wait for AI, and are due long before the Watch section, which needs no model.

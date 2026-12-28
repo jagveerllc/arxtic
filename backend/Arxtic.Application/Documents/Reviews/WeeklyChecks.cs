@@ -39,7 +39,7 @@ public sealed class WeeklyCheckSweep(
         {
             if (await workspaces.GetByIdAsync(due.WorkspaceId, cancellationToken) is { } workspace
                 && workspace.PlanAt(time).HasFeature(EntitlementKeys.Features.Ai)
-                && !await modelCalls.ReachedAsync(workspace.Id, ModelCaller.LiveSections, cancellationToken))
+                && !await modelCalls.ReachedAsync(workspace, ModelCaller.LiveSections, cancellationToken))
                 await jobs.EnqueueAsync(new UpdateJob(JobKind.CheckDocument, due.DocumentId, TriggerType.Schedule, now), cancellationToken);
         }
     }

@@ -345,6 +345,22 @@ public sealed class AssistantApiTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task WhereUsageIsUnlimited_NeitherTheHourNorTheDayIsCapped()
+    {
+        await using var h = new AssistantApiHarness(new()
+        {
+            ["Assistant:RequestsPerHour"] = "1", ["Assistant:MaxModelCallsPerWorkspacePerDay"] = "1"
+        });
+        TestWorkspaces.SetPlan(h.Live.Acme, TestWorkspaces.UnlimitedUsage);
+        var document = await h.DocumentAsync();
+        foreach (var prompt in new[] { "Hi", "Again" })
+        {
+            h.Ai.Then(new { kind = "answer", answer = "Fine." });
+            (await h.RunAsync(h.Member, document, new { prompt })).GetProperty("status").GetString().Should().Be("Succeeded");
+        }
+    }
+
+    [Fact]
     public async Task OneRunningRequestPerPerson_AndCancelStopsIt_ForFree()
     {
         var gate = new TaskCompletionSource();

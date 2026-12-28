@@ -1,7 +1,10 @@
 using Arxtic.Application.Assistant;
+using Arxtic.Application.Entitlements;
 using Arxtic.Application.LiveSections;
 using Arxtic.Domain.Pipeline;
+using Arxtic.Domain.Workspaces;
 using Jagveer.Platform.Contracts.Problems;
+using Jagveer.Platform.Runtime.Workspaces;
 using Microsoft.Extensions.Options;
 
 namespace Arxtic.Application.Usage;
@@ -9,7 +12,8 @@ namespace Arxtic.Application.Usage;
 /// <summary>
 /// How often a workspace may call the AI model in a day (UTC): <c>LiveSections:MaxModelCallsPerWorkspacePerDay</c> and
 /// <c>Assistant:MaxModelCallsPerWorkspacePerDay</c>, 0 for no cap, and <see cref="SearchCap"/>. Every call counts, also
-/// one that fails and so costs nothing, which keeps failures from being free work.
+/// one that fails and so costs nothing, which keeps failures from being free work. A workspace of who runs the
+/// installation has no cap (<see cref="WorkspaceEntitlements.UsageUnlimited"/>).
 /// </summary>
 public sealed class ModelCallCaps(
     IModelCallCounter counter, IOptions<LiveSectionsOptions> sections, IOptions<AssistantOptions> assistant, TimeProvider clock)
@@ -19,7 +23,7 @@ public sealed class ModelCallCaps(
     /// </summary>
     public const int SearchCap = 500;
 
-    /// <summary>The cap, or null when there is none.</summary>
+    /// <summary>The server's cap, or null when there is none.</summary>
     public int? Cap(ModelCaller caller) => caller switch
     {
         ModelCaller.Assistant => assistant.Value.MaxModelCallsPerWorkspacePerDay,
@@ -27,13 +31,14 @@ public sealed class ModelCallCaps(
         _ => SearchCap
     } is > 0 and var cap ? cap : null;
 
-    public async Task<bool> ReachedAsync(Guid workspaceId, ModelCaller caller, CancellationToken cancellationToken) =>
-        Cap(caller) is { } cap && await counter.CountAsync(workspaceId, caller, Today, cancellationToken) >= cap;
+    public async Task<bool> ReachedAsync(Workspace workspace, ModelCaller caller, CancellationToken cancellationToken) =>
+        Cap(caller) is { } cap && !workspace.PlanAt(clock).UsageUnlimited
+        && await counter.CountAsync(workspace.Id, caller, Today, cancellationToken) >= cap;
 
     /// <summary>402 <c>limit-reached</c> at the cap. It is the server's, so the problem doesn't link to an upgrade.</summary>
-    public async Task RequireBelowAsync(Guid workspaceId, ModelCaller caller, CancellationToken cancellationToken)
+    public async Task RequireBelowAsync(Workspace workspace, ModelCaller caller, CancellationToken cancellationToken)
     {
-        if (await ReachedAsync(workspaceId, caller, cancellationToken))
+        if (await ReachedAsync(workspace, caller, cancellationToken))
             throw new LimitReachedException(
                 caller == ModelCaller.Assistant ? "assistant_model_calls_per_day" : "model_calls_per_day", Cap(caller)!.Value,
                 $"{Sentence(caller)} Try again after midnight UTC.") { LinkKeys = [] };

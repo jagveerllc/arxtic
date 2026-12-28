@@ -45,7 +45,7 @@ public sealed class SectionRhythmSweep(
             {
                 var workspace = await workspaces.GetByIdAsync(workspaceId, cancellationToken);
                 if (workspace is null || !workspace.PlanAt(time).HasFeature(EntitlementKeys.Features.Ai)
-                    || await modelCalls.ReachedAsync(workspaceId, ModelCaller.LiveSections, cancellationToken))
+                    || await modelCalls.ReachedAsync(workspace, ModelCaller.LiveSections, cancellationToken))
                     withoutAi.Add(workspaceId);
             }
         }

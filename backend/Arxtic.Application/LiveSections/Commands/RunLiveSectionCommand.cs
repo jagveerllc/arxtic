@@ -83,7 +83,7 @@ public sealed class RunLiveSectionCommandHandler(
             if (!models.Enabled)
                 throw new FeatureDisabledException("ai");
             caller.Workspace.PlanAt(time).Require(EntitlementKeys.Features.Ai);
-            await modelCalls.RequireBelowAsync(caller.Workspace.Id, ModelCaller.LiveSections, cancellationToken);
+            await modelCalls.RequireBelowAsync(caller.Workspace, ModelCaller.LiveSections, cancellationToken);
         }
 
         var now = time.GetUtcNow().UtcDateTime;

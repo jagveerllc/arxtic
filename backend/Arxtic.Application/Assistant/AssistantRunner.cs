@@ -413,7 +413,7 @@ public sealed class AssistantRunner(
 
         public async Task<AiAnswer> AskAsync(AiRequest request, CancellationToken cancellationToken)
         {
-            await modelCalls.RequireBelowAsync(workspace.Id, caller, cancellationToken);
+            await modelCalls.RequireBelowAsync(workspace, caller, cancellationToken);
             var prompt = AiTokenEstimate.Of(request.Instruction.Length + request.Prompt.Length);
             var expected = model.Reserve(prompt, request.MaxOutput);
             _holds.Add(await usage.ReserveTokensAsync(

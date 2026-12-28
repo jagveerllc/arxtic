@@ -4,6 +4,15 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## 0.41.0 (2026-12-28)
+
+- **AI has no hourly or daily cap in a workspace without limits.** These are the workspaces of the people whom Accounts 0.34.0 names in
+  `Operator:Unlimited`: the assistant, live sections, weekly checks and search by meaning run there without a count. Everybody else keeps the
+  caps.
+- **A workspace without a download limit can be protected from a single visitor.** `RateLimits:VisitorDownloadsMb` (chart
+  `config.rateLimits.visitorDownloadsMb`) is what one visitor may download at once of such a workspace, and again over 15 days. It is off by
+  default, and the same in every app that keeps files ([the settings](docs/shared-settings.md)).
+
 ## 0.40.2 (2026-12-28)
 
 - What people with Can suggest send is checked in a short time, however much it is. **We recommend this upgrade** to everyone who
