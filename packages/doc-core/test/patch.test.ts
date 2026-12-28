@@ -8,12 +8,16 @@ import {
   buildProjection,
   docToMarkdown,
   resolveSuggestion,
+  resolvedBlocks,
+  sectionDeletion,
+  sectionRender,
+  undoResolve,
   writeNodeToYDoc,
   writeTransactionToYDoc,
   yDocToNode,
   type PatchEdit,
 } from '../src/index.js';
-import { SECTION, SECTION_2, SUGGESTION, doc, find, stateOf, suggestionMarks } from './helpers.js';
+import { SECTION, SECTION_2, SUGGESTION, doc, find, schema, stateOf, suggestionMarks } from './helpers.js';
 
 const OTHER = 'b7c1d2e3-2222-4c3a-8d7e-000000000002';
 
@@ -577,6 +581,28 @@ describe('applyBlockPatch: edit blocks (C3)', () => {
     const r = patch(d, [{ op: 'insert_after', block: heading(d), markdown: 'Direct paragraph.' }], { mode: 'direct' });
     expect(r.editBlocks[0]).toHaveLength(1);
     expect(buildProjection(r.doc).blocks.map((b) => b.id)).toContain(r.editBlocks[0]![0]);
+  });
+});
+
+describe('a section that is itself a pending insertion', () => {
+  it('is not the section with its ID: patches, renders and the deletion count take the one of the document', () => {
+    const d = base();
+    const pending = schema.nodes['liveSection']!.create({ id: 'copy', sectionId: SECTION, suggestion: { id: OTHER, op: 'insert' } }, schema.nodes['paragraph']!.create({ id: 'copied' }, schema.text('Copied.')));
+    const both = d.copy(d.content.addToStart(pending));
+    const p = idOf(d, 'paragraph');
+    const edits = [replace(both, p, 'The Starter plan costs **$15** per month for 3 seats.')];
+    const [alone, beside] = [d, both].map((of) => patch(of, edits, { mode: 'direct' }));
+    expect(beside).toMatchObject({ applied: [0], conflicts: [] });
+    expect(beside!.doc.child(0).eq(pending)).toBe(true);
+    expect(sectionDeletion(both, beside!.doc, SECTION)).toEqual(sectionDeletion(d, alone!.doc, SECTION));
+    expect(sectionRender(both, SECTION, 'reader')).toEqual(sectionRender(d, SECTION, 'reader'));
+    expect(patch(both, [{ op: 'insert_after', block: 'copied', markdown: 'More.' }]).conflicts).toEqual([{ edit: 0, reason: 'outside-section' }]);
+
+    // Taking back an accept puts the block into that section too.
+    const suggested = patch(both, edits).doc;
+    const accepted = resolve(suggested, 'accept', [p]).doc;
+    const undone = undoResolve(stateOf(accepted), resolvedBlocks(suggested, accepted, [p]));
+    expect(undone?.doc.eq(suggested)).toBe(true);
   });
 });
 

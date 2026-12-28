@@ -1,8 +1,9 @@
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { Transaction } from '@tiptap/pm/state';
 import { describe, expect, it, vi } from 'vitest';
+import { initProseMirrorDoc } from '@tiptap/y-tiptap';
 import * as Y from 'yjs';
-import { YFIELD, assignYBlockIds, buildProjection, docToMarkdown, mergeWhiteboards, parseWhiteboard, writeNodeToYDoc, writeTransactionToYDoc, yDocToNode } from '../src/index.js';
+import { YFIELD, assignYBlockIds, buildProjection, docToMarkdown, fitsYBlock, mergeWhiteboards, parseWhiteboard, writeNodeToYDoc, writeTransactionToYDoc, yDocToNode } from '../src/index.js';
 import { SECTION, SUGGESTION, doc, find, rangeOf, schema, stateOf } from './helpers.js';
 import { scaledBudget } from './yardstick.js';
 
@@ -464,5 +465,60 @@ describe('mergeWhiteboards', () => {
     sync(ada, server);
     sync(bob, server);
     expect(items(server)).toEqual([]);
+  });
+});
+
+describe('fitsYBlock', () => {
+  const element = (name: string, ...content: (Y.XmlElement | Y.XmlText)[]) => {
+    const e = new Y.XmlElement(name);
+    e.insert(0, content);
+    return e;
+  };
+  const text = (value = 'words', format = {}) => {
+    const t = new Y.XmlText();
+    t.insert(0, value, format);
+    return t;
+  };
+  const link = { href: 'https://x.example' };
+
+  it.each<[string, Y.XmlElement, boolean]>([
+    ['a paragraph', element('paragraph', text(), element('hardBreak'), text('more', { bold: {}, 'comment--AbCdEf12': { threadId: SECTION }, link })), true],
+    ['an empty paragraph', element('paragraph'), true],
+    ['a list', element('bulletList', element('listItem', element('paragraph', text()), element('bulletList', element('listItem', element('paragraph'))))), true],
+    ['a table', element('table', element('tableRow', element('tableHeader', element('paragraph')), element('tableCell', element('paragraph')))), true],
+    ['a rule', element('horizontalRule'), true],
+    ['an unknown element', element('aside', element('paragraph', text())), false],
+    ['an unknown element in a quote', element('blockquote', element('paragraph', text()), element('aside')), false],
+    ['a block in a paragraph', element('paragraph', text(), element('horizontalRule')), false],
+    ['an unknown mark', element('paragraph', text(), text('more', { blink: {} })), false],
+    ['a mark in code', element('codeBlock', text('npm start', { bold: {} })), false],
+    ['a list without items', element('bulletList'), false],
+    ['text in a list', element('bulletList', text()), false],
+    ['a live section in a quote', element('blockquote', element('liveSection', element('paragraph'))), false],
+  ])('%s: what it says is what an editor keeps', (_, block, fits) => {
+    const ydoc = new Y.Doc();
+    const fragment = ydoc.getXmlFragment(YFIELD);
+    fragment.insert(0, [block]);
+    expect(fitsYBlock(block, schema.topNodeType)).toBe(fits);
+    let removed = false;
+    ydoc.on('update', () => (removed = true));
+    initProseMirrorDoc(fragment, schema);
+    expect(removed).toBe(!fits);
+  });
+
+  it('is false for what is read as something else', () => {
+    const block = element('paragraph', text('more', { link: { href: 'javascript:1' } }));
+    new Y.Doc().getXmlFragment(YFIELD).insert(0, [block]);
+    expect(fitsYBlock(block, schema.topNodeType)).toBe(false);
+  });
+
+  it('asks where the block stands', () => {
+    const ydoc = new Y.Doc();
+    const embed = element('sectionEmbed');
+    embed.setAttribute('sectionId', SECTION);
+    const item = element('listItem', element('paragraph'));
+    ydoc.getXmlFragment(YFIELD).insert(0, [embed, item]);
+    expect([embed, item].map((e) => fitsYBlock(e, schema.topNodeType))).toEqual([true, false]);
+    expect(fitsYBlock(embed, schema.nodes['liveSection']!)).toBe(false);
   });
 });

@@ -90,6 +90,41 @@ describeWithDb('patches (C25)', () => {
       expect(listSuggestions(editor.node()).map((s) => s.id).sort()).toEqual([newer, person].sort());
     });
 
+    it('patches and removes the section of the document, not one that is itself a pending insertion', async () => {
+      const { id, projection } = await createDocument(svc, db, markdown);
+      const { first, second } = blocksOf(projection);
+      const older = randomUUID();
+      await patch(id, { sectionId: SECTION, suggestionId: older, mode: 'suggest', edits: [{ op: 'replace', ...first, markdown: 'First paragraph, older run.' }] });
+      const ada = newUserId();
+      const person = randomUUID();
+      expect((await svc.internal('POST', `/internal/documents/${id}/suggestions/register`, { suggestionId: person, userId: ada })).status).toBe(204);
+      const editor = await connect(svc.wsUrl, id, () => collabToken({ doc: id, sub: ada }));
+      clients.push(editor);
+      const fragment = editor.ydoc.getXmlFragment('default');
+      editor.ydoc.transact(() => {
+        const copy = new Y.XmlElement('liveSection');
+        copy.setAttribute('sectionId', SECTION);
+        copy.setAttribute('suggestion', { id: person, op: 'insert' } as unknown as string);
+        const p = new Y.XmlElement('paragraph');
+        p.insert(0, [new Y.XmlText('Another section.')]);
+        copy.insert(0, [p]);
+        fragment.insert(0, [copy]);
+      });
+      await eventually(async () => {
+        const res = await svc.internal('GET', `/internal/documents/${id}/projection`);
+        expect(((await res.json()) as { projection: Projection }).projection.suggestions.map((s) => s.id).sort()).toEqual([older, person].sort());
+      });
+
+      const r = await patch(id, { sectionId: SECTION, suggestionId: randomUUID(), mode: 'direct', maxDeletionShare: MAX_DELETION_SHARE, supersedeIds: [older], edits: [{ op: 'insert_after', block: second.block, markdown: 'Third paragraph in the section.' }] });
+      expect(r).toMatchObject({ applied: [0], conflicts: [], superseded: [older] });
+      expect(r.projection.sections).toHaveLength(1);
+      expect(r.projection.blocks.filter((b) => b.sectionId === SECTION).map((b) => b.text)).toEqual(['First paragraph in the section.', 'Second paragraph in the section.', 'Third paragraph in the section.']);
+
+      expect((await svc.internal('DELETE', `/internal/documents/${id}/live-sections/${SECTION}`)).status).toBe(200);
+      await eventually(() => expect(editor.node().children.map((n) => n.type.name)).toEqual(['liveSection', 'paragraph', 'paragraph', 'paragraph', 'paragraph']));
+      expect((await svc.internal('DELETE', `/internal/documents/${id}/live-sections/${SECTION}`)).status).toBe(404);
+    });
+
     it('refuses the older supersede: true (400, nothing applied), both at once, or a malformed list', async () => {
       const { id, projection } = await createDocument(svc, db, markdown);
       const { first } = blocksOf(projection);

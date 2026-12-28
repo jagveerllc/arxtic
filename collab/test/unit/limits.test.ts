@@ -196,8 +196,67 @@ describe('update inspection', () => {
     expect(countStructs(server)).toBeLessThan(10);
   });
 
-  it('returns null for what it cannot decode', () => {
+  it('returns null for what it cannot decode, also when only the end is missing', () => {
     expect(inspectUpdate(new Y.Doc(), new Uint8Array([200, 1, 2]))).toBeNull();
+    const client = new Y.Doc();
+    updateOf(client, (root) => root.insert(0, [el('paragraph', [new Y.XmlText('Hello.')])]));
+    const removal = updateOf(client, (root) => {
+      root.insert(1, [el('paragraph')]);
+      root.delete(0, 1);
+    });
+    expect(inspectUpdate(client, removal)).not.toBeNull();
+    expect(inspectUpdate(client, removal.slice(0, -1))).toBeNull();
+  });
+
+  describe('the kinds of values', () => {
+    const base = new Y.Doc();
+    base.getXmlFragment('default').insert(0, [el('paragraph', [new Y.XmlText('Hello.')])]);
+    const shapeOf = (change: (text: Y.XmlText, block: Y.XmlElement) => void) => {
+      const client = new Y.Doc();
+      Y.applyUpdate(client, Y.encodeStateAsUpdate(base));
+      const update = updateOf(client, (root) => {
+        const block = root.get(0) as Y.XmlElement;
+        change(block.get(0) as Y.XmlText, block);
+      });
+      const shape = inspectUpdate(base, update)!;
+      expect([...shape.clients]).toEqual([client.clientID]);
+      return shape;
+    };
+    const prototypeKey = (value: unknown) => Object.fromEntries([['__proto__', value]]) as Record<string, never>;
+
+    it("finds an editor's own plain", () => {
+      const shape = shapeOf((text, block) => {
+        text.insert(2, 'new ', { bold: {}, link: { href: 'https://x.example', title: null } });
+        text.delete(0, 1);
+        block.setAttribute('colwidth', [100, 200] as never);
+        // The update names an attribute only for its first value.
+        for (const op of ['insert', 'delete']) block.setAttribute('suggestion', { id: 'x', op } as never);
+        block.insert(1, [el('hardBreak'), new Y.XmlText('More.')]);
+      });
+      expect(shape).toMatchObject({ plain: true, malformedText: false });
+    });
+
+    it.each<[string, (text: Y.XmlText, block: Y.XmlElement) => void]>([
+      ['an embed in text', (text) => text.insertEmbed(0, { a: 1 })],
+      ['a map in an element', (_, block) => (block as unknown as Y.Array<unknown>).insert(0, [new Y.Map()])],
+      ['a fragment in an element', (_, block) => block.insert(0, [new Y.XmlFragment() as never])],
+      ['a value in an element', (_, block) => (block as unknown as Y.Array<unknown>).insert(0, ['text'])],
+      ['a shared type as an attribute', (_, block) => block.setAttribute('id', new Y.Text('x') as never)],
+      ['a shared type as an attribute that was set', (_, block) => ['x', new Y.Text('x')].forEach((value) => block.setAttribute('id', value as never))],
+      ['bytes as an attribute', (_, block) => block.setAttribute('id', new Uint8Array(2) as never)],
+      ['a BigInt in an attribute', (_, block) => block.setAttribute('suggestion', { id: 1n } as never)],
+    ])('finds %s not plain', (_, change) => {
+      expect(shapeOf(change).plain).toBe(false);
+    });
+
+    it.each<[string, (text: Y.XmlText, block: Y.XmlElement) => void]>([
+      ['a format', (text) => text.format(0, 2, prototypeKey({ link: { href: 'https://x.example' } }))],
+      ['the value of a format', (text) => text.format(0, 2, { link: prototypeKey({ href: 'https://x.example' }) })],
+      ['an attribute', (_, block) => block.setAttribute('__proto__', { id: 'x' } as never)],
+      ['the value of an attribute', (_, block) => block.setAttribute('suggestion', { of: prototypeKey({ id: 'x' }) } as never)],
+    ])('refuses a __proto__ key as or in %s', (_, change) => {
+      expect(shapeOf(change).malformedText).toBe(true);
+    });
   });
 });
 

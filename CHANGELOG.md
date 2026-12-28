@@ -4,6 +4,11 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## Unreleased
+
+- A large file has the time to be sent to an S3-compatible store: 30 seconds, and more for its size. It was stopped after 30 seconds.
+- Profile pictures load faster: the server keeps them in memory for ten minutes.
+
 ## 0.40.1 (2026-12-28)
 
 - Editing with suggestions is checked more strictly. **We recommend this upgrade** to everyone who shares documents with Can suggest.

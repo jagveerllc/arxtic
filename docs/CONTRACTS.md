@@ -425,6 +425,8 @@ The collab service stores a projection of every document on each store, and answ
   80 unchanged characters around it. Only the review page reads it (C12), for people who can edit.
 - `duplicateSectionIds` and `duplicateBlockIds` report IDs clients duplicated; the collab service repairs them on its
   next server transaction. A run on a duplicated section is skipped.
+- A live section that is itself a pending insertion isn't in the document yet: patches, removal and the deletion count
+  (`findLiveSection`) pass it over.
 - Plain text for search is the blocks' `text` joined by newlines.
 - `buildProjection` never throws on anything `yDocToNode` returns. Table Markdown is padded, but normalization makes
   hashes independent of the padding.
@@ -2266,17 +2268,30 @@ updates before it is applied: the document has to read the same before and after
 rejected (their insertions left out, their deletions unmarked; attributes, other people's marks and structure as they
 are). It is compared as the Y.Doc holds it and as everybody reads it, after doc-core's repair (C3): what the schema
 doesn't allow in a place (a list item at the top, an unknown element, marks in a code block) loses its suggestion there
-and would be accepted text. A live section never counts as their insertion. Typing, marking for removal, whole blocks
-added or replaced as a suggestion, and taking any of that back pass. An update that changes anything else, or one that
-depends on updates collab doesn't have, is refused unapplied and closes the connection with 4429 (`not-a-suggestion`).
-Yjs can't try an update out, so the check applies it to a copy of the document that follows the original's updates and
-reads only the blocks a change touched again; the copy is there while someone at Suggest has the document open.
+and would be accepted text. A live section never counts as their insertion, wherever it stands. And no block may stop
+fitting the schema as it is written (`fitsYBlock`), since an editor shows only blocks that do. Typing, marking for
+removal, whole blocks added or replaced as a suggestion, and taking any of that back pass. An update that changes
+anything else, or one that depends on updates collab doesn't have, is refused unapplied and closes the connection with
+4429 (`not-a-suggestion`). Yjs can't try an update out, so the check applies it to a copy of the document that follows
+the original's updates and reads only the blocks a change touched again; the copy is there while someone at Suggest has
+the document open.
+
+Three things about the update itself come first. It must decode whole (anyone's: a damaged one, or one with a
+`__proto__` key, is refused as `malformed-text`), hold only what an editor writes (text, its formats, elements and one
+JSON value for each attribute), and be written under Yjs client IDs that are nobody else's. Collab learns whose an ID is
+from who first writes with it, or announces one the document has no changes of, and remembers it for the documents
+opened last, also while they are unloaded. The one place beside the content that such an update may touch is where
+y-tiptap records what a structural change (Enter, bold, a new list) moved, `__tiptap_position_migrations:root:default`:
+only new records, in y-tiptap's form, about positions the document has, and not more than editors can go through.
 
 Known limits: collab doesn't hear of a suggestion the API orphaned (people deleted all of its text) until the
 document is loaded again; marks an author's client writes under their resolved suggestion stay
 until the web app moves them to their next one; any editor can write a pending `Patch` ID on any text, which
-`acceptedView` then hides from readers (they could change the text anyway; someone at Suggest can't); and
-deleting all of another person's pending suggestion in a block, then undoing, brings the text back as plain text.
+`acceptedView` then hides from readers (they could change the text anyway; someone at Suggest can't);
+deleting all of another person's pending suggestion in a block, then undoing, brings the text back as plain text;
+someone at Suggest may replace a block by an equal one, as y-tiptap itself does for Enter or bold, which loses what
+somebody else types in the old one at that moment; and their own Enter or bold in a paragraph in which somebody has
+just typed is refused, since it would delete those words.
 
 ### C20.4 Person suggestions
 
