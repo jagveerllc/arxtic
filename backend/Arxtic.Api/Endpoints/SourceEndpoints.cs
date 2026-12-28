@@ -12,6 +12,7 @@ using Arxtic.Domain.Sources;
 using Arxtic.Domain.Users;
 using Arxtic.Domain.Workspaces;
 using Jagveer.Platform.Contracts.Problems;
+using Jagveer.Platform.Runtime.Measurement;
 using Jagveer.Platform.Runtime.RateLimits;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -24,7 +25,7 @@ public static class SourceEndpoints
 {
     public static void MapSourceEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/sources", CreateSource)
+        app.MapPost("/sources", CreateSource).MeasureOnSuccess("source_connected")
            .RequireAuthorization();
 
         app.MapGet("/sources", ListSources)
@@ -39,7 +40,7 @@ public static class SourceEndpoints
         app.MapDelete("/sources/{sourceId:guid}", DeleteSource)
            .RequireAuthorization();
 
-        app.MapPost("/sources/upload", UploadDocumentSource)
+        app.MapPost("/sources/upload", UploadDocumentSource).MeasureOnSuccess("source_connected")
            .RequireAuthorization()
            .LimitSensitive()
            .DisableAntiforgery();

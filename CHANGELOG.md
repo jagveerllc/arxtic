@@ -4,6 +4,14 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## 0.42.0 (2026-12-29)
+
+- **An installation with a website of its own can count a few actions with Google Analytics**, for people who accepted it there. It is off
+  by default, and then nothing goes to Google. The actions are a new document, a connected source and a share. The app never loads a script
+  of Google's, and API keys and assistants never count ([the settings](docs/shared-settings.md#google-analytics)).
+- Search engines leave the app's pages out, and links to them have a clearer description. There are icons in 48 and 96 pixels too.
+- The shared packages are 0.1.6.
+
 ## 0.41.0 (2026-12-28)
 
 - **AI has no hourly or daily cap in a workspace without limits.** These are the workspaces of the people whom Accounts 0.34.0 names in

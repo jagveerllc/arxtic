@@ -1,3 +1,4 @@
+using Jagveer.Platform.Runtime.Measurement;
 using System.Security.Claims;
 using Arxtic.Api.SignIn;
 using Arxtic.Application.Documents;
@@ -25,7 +26,7 @@ public static class SharingEndpoints
         documents.MapPost("/share-candidates", ShareCandidates)
             .Limit("share-candidates", 30);
         documents.MapPut("/restricted", SetRestricted);
-        documents.MapPost("/shares", CreateShare);
+        documents.MapPost("/shares", CreateShare).MeasureOnSuccess("collaboration_enabled");
         documents.MapPost("/invitations", Invite).Limit("invitations", 30);
         workspace.MapDelete("/document-invitations/{invitationId:guid}", WithdrawInvitation);
         documents.MapPut("/link", SetLink);
@@ -38,7 +39,7 @@ public static class SharingEndpoints
         shares.MapDelete("/{shareId:guid}", DeleteShare);
 
         // Groups (C16.8): Members and above read them and share with them; Owners and Admins manage them.
-        documents.MapPost("/group-shares", CreateGroupShare);
+        documents.MapPost("/group-shares", CreateGroupShare).MeasureOnSuccess("collaboration_enabled");
         var groupShares = workspace.MapGroup("/document-group-shares");
         groupShares.MapPut("/{groupShareId:guid}", UpdateGroupShare);
         groupShares.MapDelete("/{groupShareId:guid}", DeleteGroupShare);

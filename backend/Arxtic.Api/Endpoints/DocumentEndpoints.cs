@@ -16,6 +16,7 @@ using Arxtic.Application.Tools;
 using Arxtic.Domain.Users;
 using Arxtic.Domain.Workspaces;
 using Jagveer.Platform.Contracts.Problems;
+using Jagveer.Platform.Runtime.Measurement;
 using Jagveer.Platform.Runtime.RateLimits;
 using Jagveer.Platform.Runtime.SignIn;
 using Jagveer.Platform.Runtime.Storage;
@@ -38,7 +39,7 @@ public static class DocumentEndpoints
     {
         var documents = workspace.MapGroup("/documents");
         documents.MapGet("", ListDocuments).AllowKeys(AgentScopes.Read);
-        documents.MapPost("", CreateDocument).AllowKeys(AgentScopes.Apply);
+        documents.MapPost("", CreateDocument).MeasureOnSuccess("document_created").AllowKeys(AgentScopes.Apply);
         // The caller's own lists (C12.1).
         documents.MapGet("/starred", ListStarredDocuments);
         documents.MapGet("/recent", ListRecentDocuments);
