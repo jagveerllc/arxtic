@@ -17,5 +17,14 @@
   ],
   "meters": [
     "arxtic.ai_tokens"
-  ]
+  ],
+  "limitRules": {
+    "min_check_interval": {
+      "lowerIsBetter": true,
+      "unit": "minute"
+    }
+  },
+  "meterUnits": {
+    "arxtic.ai_tokens": "token"
+  }
 }
