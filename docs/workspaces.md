@@ -168,9 +168,13 @@ Below the workspace's name:
 
 ## Report a bug
 
-**Report a bug** in the account menu writes to the people who run this instance. Say what went wrong. A screenshot of
-the page and the browser's logs come with it unless you leave them out, and you see both before you send them. An answer
-comes to your email address. If the menu doesn't have it, this instance takes reports in another way.
+Choose **Report a bug** in the account menu and say what went wrong. Leave out passwords and private data.
+On an installation with [Support](self-hosting.md#operator-cutover), the report includes your description,
+account identifier and app version. The app skips screenshots and browser logs. Check Support for replies.
+
+On the default Accounts route, review the screenshot and browser logs before sending. You can leave either
+out. Replies go to your email address.
+If the menu has no reporting option, use the installation's support contact.
 
 ## What comes from Accounts
 
@@ -426,7 +430,7 @@ over its rate is 429 ([configuration.md](configuration.md#agents-and-mcp)).
 | `PUT /api/workspaces/{slug}/documents/{id}/link` `{access, expiresAt?, rotate?}`, `DELETE .../link` | Members and above | Turn the link on or change it (`expiresAt` left out means no expiry; `rotate` makes a new token and takes back what the old one gave), turn it off |
 | `PUT /api/workspaces/{slug}/documents/{id}/public-page` `{showCitations?, showWaiting?, expiresAt?}`, `DELETE .../public-page` | Owners and Admins | Publish (needs `public_pages`; outside the trash) or change the public page (`url`, `showCitations`, `showWaiting`, `expiresAt`, `indexable: false`), unpublish |
 | `GET /api/public/{token}` | anyone | The public page: `{title, updatedAt, content, sections, citations, pollSeconds}` with no names, ids or workspace. `ETag` (the render, the settings version and a hash of everything else the answer says; a 304 when it matches `If-None-Match`), `Cache-Control: no-cache`, `Referrer-Policy: no-referrer`, `X-Robots-Tag: noindex, nofollow`. `Public:RequestsPerMinutePerIp` per address. 404 `link-not-found` for an unknown, unpublished or expired page, a document in the trash, a deleted workspace or one that doesn't include Arxtic, a plan without `public_pages` today, and a page or a publisher that a moderator hid |
-| `POST /api/reports` `{kind: "page", id, category, reason?}` | any signed-in account | Report a public page to the moderators in Accounts, by the token in its address (204). 404 when it doesn't open |
+| `POST /api/reports` `{kind: "page", id, category, reason?}` | any signed-in account | Report a public page using its address token (204). The [configured queue](self-hosting.md#operator-cutover) receives a stable page ID. 404 when it doesn't open |
 | `GET /api/public/{token}/files/{fileId}` | anyone | An image the page's current content shows (PNG, JPEG, GIF or WebP of the document's workspace), revalidated on every request. Disabled and unpublished pages return 404 |
 | `POST /api/links/{token}/redeem` | any signed-in account | Open a link: `{documentId, access, url, workspaceSlug}` (the slug for members only); members whose role is enough get no share |
 | `POST /api/shared/documents/{id}/accept-invitation` | any signed-in account | Accept the invitation to the caller's verified address: answers like opening a link, also for someone who can open the document already; for everyone else 404 `link-not-found` |

@@ -1453,7 +1453,8 @@ variables with the backend's `Section__Key` names.
 
 `GET /api/config` (anonymous) tells the web app what it needs before it starts: `app {name, version}`, `signIn
 {authority, clientId}`, `account` (links to the account center), `customization` (look, menus, links, features),
-`bugReports` (whether Accounts has an address for them) and Arxtic's own `settings: {ai: {models}, assistant, answers,
+`bugReports` (whether bug reports are open), `textOnlyBugReports` (skip screenshots, logs and page details)
+and Arxtic's own `settings: {ai: {models}, assistant, answers,
 hooks, connectors: {available, githubApp}}`.
 
 ## C14. Templates
