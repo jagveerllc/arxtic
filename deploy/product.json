@@ -26,5 +26,35 @@
   },
   "meterUnits": {
     "arxtic.ai_tokens": "token"
-  }
+  },
+  "connectorScopes": [
+    {
+      "scope": "arxtic.read",
+      "label": "Read documents and comments",
+      "detail": "Includes document history and source names.",
+      "viewers": true,
+      "feature": "agents"
+    },
+    {
+      "scope": "arxtic.comment",
+      "label": "Add comments",
+      "feature": "agents"
+    },
+    {
+      "scope": "arxtic.suggest",
+      "label": "Suggest edits and draft new documents",
+      "feature": "agents"
+    },
+    {
+      "scope": "arxtic.apply",
+      "label": "Create projects and documents, edit directly and resolve suggestions",
+      "feature": "agents"
+    },
+    {
+      "scope": "arxtic.manage",
+      "label": "Manage web sources, feeds and live sections",
+      "detail": "Running live sections can use the workspace's included AI usage.",
+      "feature": "agents"
+    }
+  ]
 }
