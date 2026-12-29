@@ -252,6 +252,66 @@ public sealed class PostgresSharingTests
     }
 
     [PostgresFact]
+    public async Task OnlySupportCanVerifyAPageByDocumentId_AndOnlyWhileItIsPublic()
+    {
+        await using var database = TemporaryDatabase.Create();
+        var collab = new FakeCollabClient();
+        var key = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+        await using var factory = new ArxticApiFactory(new()
+        {
+            ["ConnectionStrings:Database"] = database.ConnectionString,
+            ["Database:Migrate"] = "startup",
+            ["App:Role"] = "api",
+            ["Collab:TokenSecret"] = TokenSecret,
+            ["App:SigningSecret"] = TestCredentials.Secret,
+            ["AdministrationSupport:Enabled"] = "true",
+            ["AdministrationSupport:Origin"] = "https://support.example.test",
+            ["AdministrationSupport:ServiceKey"] = key,
+            ["AdministrationSupport:ItemKinds:0"] = "page"
+        }, services => services.AddSingleton<ICollabClient>(collab), inMemoryUsers: false);
+        factory.Accounts.Independent = input => input.GetProperty("subject").GetString() == "user|reviewer" &&
+            input.GetProperty("workspaceId").GetString() == "ws_acme";
+
+        var owner = Client(factory, "user|olivia", "Olivia", $"[{Acme}]");
+        var document = await CreateDocumentAsync(owner, "acme");
+        collab.Renders[document] = new CollabRender(JsonDocument.Parse("""
+            {"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Private test marker"}]}]}
+            """).RootElement, "render-1");
+        const string route = "/internal/support/v1/arxtic/verify-item";
+        var page = $"/api/workspaces/acme/documents/{document}/public-page";
+        var body = new { kind = "page", itemId = document, reviewer = "user|reviewer" };
+        using var support = factory.CreateClient();
+        support.DefaultRequestHeaders.Add("X-Instance-Key", key);
+        async Task<HttpStatusCode> VerifyAsync() => (await support.PostAsJsonAsync(route, body)).StatusCode;
+
+        (await VerifyAsync()).Should().Be(HttpStatusCode.NotFound);
+        await LinkTokenAsync(owner, "acme", document, "View");
+        (await VerifyAsync()).Should().Be(HttpStatusCode.NotFound, "an invitation link does not publish a page");
+        var token = (await JsonAsync(await owner.PutAsJsonAsync(page, new { }), HttpStatusCode.OK))
+            .GetProperty("url").GetString()!.Split('/').Last();
+        using var reader = Client(factory, body.reviewer, "Reviewer");
+        (await reader.PostAsJsonAsync(route, body)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await reader.PostAsJsonAsync("/api/reports", new { kind = "page", id = document, category = "spam" }))
+            .StatusCode.Should().Be(HttpStatusCode.NotFound, "public reports still require a live page token");
+        (await support.PostAsJsonAsync(route, body with { reviewer = "user|olivia" }))
+            .StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+        var result = await JsonAsync(await support.PostAsJsonAsync(route, body), HttpStatusCode.OK);
+        result.EnumerateObject().Select(p => p.Name).Should().BeEquivalentTo("kind", "itemId", "version", "author");
+        result.GetProperty("itemId").GetGuid().Should().Be(document);
+        result.GetProperty("version").GetString().Should().NotBeNullOrWhiteSpace();
+        result.GetProperty("author").GetString().Should().Be("workspace/ws_acme");
+        result.GetRawText().Should().NotContain(token).And.NotContain("Private test marker");
+
+        await database.ExecuteAsync($"UPDATE documents SET page_hidden_at = now() WHERE id = '{document}'");
+        (await VerifyAsync()).Should().Be(HttpStatusCode.NotFound);
+        await database.ExecuteAsync($"UPDATE documents SET page_hidden_at = NULL WHERE id = '{document}'");
+        (await VerifyAsync()).Should().Be(HttpStatusCode.OK);
+        (await owner.DeleteAsync(page)).EnsureSuccessStatusCode();
+        (await VerifyAsync()).Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [PostgresFact]
     public async Task AReportedPage_IsCopiedForTheModerators_AndStaysClosedUntilTheyShowItAgain()
     {
         await using var database = TemporaryDatabase.Create();

@@ -36,6 +36,8 @@ public sealed class FakeAccounts : HttpMessageHandler
     /// <summary>The people and Teams, by their workspace's ID, whose profile a moderator hid.</summary>
     public HashSet<string> Hidden { get; } = [];
 
+    public Func<JsonElement, bool>? Independent { get; set; }
+
     /// <summary>It answers nothing but its sign-in.</summary>
     public bool Away { get; set; }
 
@@ -80,6 +82,7 @@ public sealed class FakeAccounts : HttpMessageHandler
                 ? Json(new { code = Email, detail = "Too many invitations today." }, HttpStatusCode.TooManyRequests)
                 : Json(new { status = Email }, HttpStatusCode.Accepted),
             "/v1/reports" => Json(new { id = "rep_1" }, HttpStatusCode.Created),
+            "/v1/workspaces/independence" when Independent != null => Json(new { independent = Independent(body) }),
             "/v1/profiles" => Json(new
             {
                 profiles = body.GetProperty("ids").EnumerateArray().Select(id => id.GetString()!).Select((id, i) => new

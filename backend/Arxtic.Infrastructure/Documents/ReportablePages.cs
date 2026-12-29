@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using Arxtic.Application.Common;
 using Arxtic.Application.Documents.Embeds;
 using Arxtic.Application.Documents.Files;
 using Arxtic.Application.Documents.PublicPages;
@@ -8,6 +9,7 @@ using Arxtic.Domain.Documents;
 using Arxtic.Domain.Workspaces;
 using Arxtic.Infrastructure.Users;
 using Jagveer.Platform.Contracts.Accounts;
+using Jagveer.Platform.Runtime;
 using Jagveer.Platform.Runtime.Accounts;
 
 namespace Arxtic.Infrastructure.Documents;
@@ -19,12 +21,24 @@ namespace Arxtic.Infrastructure.Documents;
 /// </summary>
 public sealed class ReportablePages(
     UsersDbContext users, PublicPageReader reader, SectionEmbedResolver embeds,
-    IWorkspaceRepository publishers, IDocumentFileRepository files, FileStore store, AppInstance app) : IReportableContent
+    IWorkspaceRepository publishers, IDocumentFileRepository files, FileStore store, AppInstance app,
+    IDocumentSharingRepository sharing, AppSecret secret) : IReportableContent
 {
     private const string PageKind = "page";
     private const string ProfileKind = "profile";
     private const int MaxImages = 4;
     private const int MaxImageBytes = 300 * 1024;
+
+    // Only the authenticated Support handler can start with a document ID. Reopen the current
+    // public link through the normal reader so expiry, withdrawal, holds and plan checks still apply.
+    async Task<ReportedItem?> IReportableContent.CopyForReviewAsync(string kind, string id, string reviewer, CancellationToken ct)
+    {
+        if (kind != PageKind || !Guid.TryParseExact(id, "D", out var document) ||
+            await sharing.GetLiveLinkAsync(document, LinkKind.Public, ct) is not { } link ||
+            secret.Open(StoredSecrets.DocumentLink, link.Id, link.StoredToken) is not { } token)
+            return null;
+        return await CopyAsync(kind, token, reviewer, ct);
+    }
 
     public async Task<ReportedItem?> CopyAsync(string kind, string id, string reporterSub, CancellationToken ct)
     {

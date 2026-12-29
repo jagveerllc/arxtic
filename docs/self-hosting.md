@@ -377,6 +377,11 @@ before changing authority. Keep an independent urgent contact open.
   `AdministrationSupport__Enabled=true`, `AdministrationSupport__Origin` and
   `AdministrationSupport__ItemKinds__0=page` on the backend and worker. Use a private HTTPS origin and inject
   `AdministrationSupport__ServiceKey` from a dedicated Secret. Keep the key out of collab, the browser and logs.
+- Allow only the private Administration service to call `POST /internal/support/v1/{instance}/verify-item`.
+  Deny `/internal/` to public traffic. The service must authenticate its reviewer and obtain the document ID
+  independently. Arxtic checks the current public link and Accounts checks reviewer independence. Unpublished,
+  expired, invitation-only and hidden pages cannot be verified. Neither a link token nor page content leaves
+  Arxtic during verification. People reporting a page still need its public address.
 - Keep direct `profile` decisions on the Accounts feed. The worker applies them to the matching external workspace
   ID without a profile directory. Verify the matched version still emits them for this instance. Scope the projection
   to the workspaces the installation serves and omit unrelated identity fields.
