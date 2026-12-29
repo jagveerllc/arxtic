@@ -6,10 +6,9 @@ using Arxtic.Application.Documents.PublicPages;
 using Arxtic.Application.Documents.Sharing;
 using Arxtic.Domain.Documents;
 using Arxtic.Domain.Workspaces;
-using Arxtic.Infrastructure.Workspaces;
+using Arxtic.Infrastructure.Users;
 using Jagveer.Platform.Contracts.Accounts;
 using Jagveer.Platform.Runtime.Accounts;
-using Microsoft.EntityFrameworkCore;
 
 namespace Arxtic.Infrastructure.Documents;
 
@@ -19,7 +18,7 @@ namespace Arxtic.Infrastructure.Documents;
 /// Team closes all of their pages. A page doesn't say whose it is, so the app has no profiles.
 /// </summary>
 public sealed class ReportablePages(
-    DocumentsDbContext documents, WorkspacesDbContext workspaces, PublicPageReader reader, SectionEmbedResolver embeds,
+    UsersDbContext users, PublicPageReader reader, SectionEmbedResolver embeds,
     IWorkspaceRepository publishers, IDocumentFileRepository files, FileStore store, AppInstance app) : IReportableContent
 {
     private const string PageKind = "page";
@@ -37,11 +36,11 @@ public sealed class ReportablePages(
             var render = await reader.RenderAsync(document, ct);
             var embedded = await embeds.ForPublicPageAsync(document, id, render.Content, ct);
             var workspace = await publishers.GetByIdAsync(document.WorkspaceId, ct);
-            return new ReportedItem(PageKind, $"{document.Id:D}", Version(document.Title, render.RenderHash, embedded.Hash), app.PublicUrl + SharingUrls.PublicPage(id))
+            return new ReportedItem(PageKind, $"{document.Id:D}", Version(document.Title, render.RenderHash, embedded.Hash), app.PublicUrl)
             {
                 Author = new ReportedAuthor(WorkspaceId: workspace!.ExternalId),
-                Title = document.Title,
-                Text = PublicPageText.Of(render.Content, embedded.Views),
+                Title = document.Title.Replace(id, "[page]", StringComparison.Ordinal),
+                Text = PublicPageText.Of(render.Content, embedded.Views).Replace(id, "[page]", StringComparison.Ordinal),
                 Images = await ImagesAsync(document, PublicPageReader.ImageFileIds(render.Content), embedded.FileIds, ct)
             };
         }
@@ -51,13 +50,15 @@ public sealed class ReportablePages(
         }
     }
 
-    public async Task SetHiddenAsync(ReportDecision decision, CancellationToken ct)
+    public Task SetHiddenAsync(ReportDecision decision, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         DateTime? at = decision.Hidden ? decision.DecidedAt.UtcDateTime : null;
         if (decision.Kind == PageKind && Guid.TryParseExact(decision.ItemId, "D", out var id))
-            await documents.Documents.Where(d => d.Id == id).ExecuteUpdateAsync(set => set.SetProperty(d => d.PageHiddenAt, at), ct);
+            users.SetPageVisibility(id, at);
         else if (decision.Kind == ProfileKind)
-            await workspaces.Workspaces.Where(w => w.ExternalId == decision.ItemId).ExecuteUpdateAsync(set => set.SetProperty(w => w.HiddenAtUtc, at), ct);
+            users.SetPublisherVisibility(decision.ItemId, at);
+        return Task.CompletedTask;
     }
 
     private async Task<IReadOnlyList<ReportedImage>> ImagesAsync(Document document, IEnumerable<Guid> ids, IReadOnlySet<Guid> embedded, CancellationToken ct)

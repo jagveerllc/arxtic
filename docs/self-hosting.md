@@ -356,6 +356,26 @@ Set its name with `database.migrationJob.serviceAccount.name`. With `serviceAcco
 the app's service account unless you give it a separate name. Grant the Job's account access if the database
 requires a cloud identity.
 
+## Operator cutover
+
+This version uses Accounts for reports. Before switching page decisions, prepare a matched release of Accounts,
+Administration and the shared runtime with `AdministrationSupport`. Preserve and reconcile the document, workspace
+and feed tables in **one PostgreSQL database**. Freeze old writers, drain notices and verify every restriction
+before changing authority. Keep an independent urgent contact open.
+
+- Configure `page` as the only item kind for this instance's private Support queue. Set
+  `AdministrationSupport__Enabled=true`, `AdministrationSupport__Origin` and
+  `AdministrationSupport__ItemKinds__0=page` on the backend and worker. Use a private HTTPS origin and inject
+  `AdministrationSupport__ServiceKey` from a dedicated Secret. Keep the key out of collab, the browser and logs.
+- Keep direct `profile` decisions on the Accounts feed. The worker applies them to the matching external workspace
+  ID without a profile directory. Verify the matched version still emits them for this instance. Scope the projection
+  to the workspaces the installation serves and omit unrelated identity fields.
+- Hide a synthetic page, rotate its token and retry the page, embedded section, file URL and old ETag. Repeat with
+  a publisher hold. Releasing the page alone must leave a restricted publisher offline. Confirm an unhidden page
+  requires an active link, valid plan and eligible publisher. Do not copy bearer links into test records or logs.
+- Replay a stale release, restore the backup under an access freeze, then reconcile cursor and restriction receipts
+  before serving. After the first new decision, reconcile all newer writes before any rollback.
+
 ## Google Analytics
 
 Google Analytics 4 (GA4) is **off by default**. To count the actions below, use your own web stream and

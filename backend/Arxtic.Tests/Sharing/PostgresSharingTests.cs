@@ -7,6 +7,7 @@ using Arxtic.Application.Documents.Sharing;
 using Arxtic.Application.Worker;
 using Arxtic.Domain.Documents;
 using Arxtic.Infrastructure.Documents;
+using Arxtic.Infrastructure.Users;
 using Arxtic.Tests.Fakes;
 using Arxtic.Tests.TestSupport;
 using FluentAssertions;
@@ -268,7 +269,7 @@ public sealed class PostgresSharingTests
               {"type":"heading","content":[{"type":"text","text":"Your account is locked"}]},
               {"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[
                 {"type":"text","text":"Ask "},{"type":"mention","attrs":{"kind":"user","id":"1","label":"Olivia"}},{"type":"text","text":" or "},
-                {"type":"text","text":"sign in","marks":[{"type":"link","attrs":{"href":"https://bank.example.net"}}]}]}]}]},
+                {"type":"text","text":"sign in","marks":[{"type":"link","attrs":{"href":"https://bank.example.net/p/hidden-link?access=private#secret"}}]}]}]}]},
               {"type":"mermaid","attrs":{"source":"graph TD"}},
               {"type":"whiteboard","attrs":{"scene":"{\"v\":1,\"h\":300,\"items\":[{\"id\":\"a\",\"k\":\"note\",\"t\":\"Hurry\"},{\"id\":\"b\",\"k\":\"rect\"}]}"}},
               {"type":"image","attrs":{"fileId":"{{{file}}}","alt":"The bank"}}]}
@@ -281,6 +282,7 @@ public sealed class PostgresSharingTests
             await using var scope = factory.Services.CreateAsyncScope();
             await scope.ServiceProvider.GetRequiredService<IReportableContent>()
                 .SetHiddenAsync(new ReportDecision(1, kind, id, null, hidden, DateTimeOffset.UtcNow), CancellationToken.None);
+            await scope.ServiceProvider.GetRequiredService<UsersDbContext>().SaveChangesAsync();
         }
         var token = await PublishAsync();
         var visitor = factory.CreateClient();
@@ -294,14 +296,19 @@ public sealed class PostgresSharingTests
         (await reader.PostAsJsonAsync("/api/reports", report)).StatusCode.Should().Be(HttpStatusCode.NoContent);
         var item = factory.Accounts.Requests.Single(r => r.Line == "POST /v1/reports").Body.GetProperty("item");
         item.GetProperty("id").GetString().Should().Be(document.ToString(), "the page keeps it when it is published again");
-        item.GetProperty("url").GetString().Should().Be($"https://arxtic.example.com/p/{token}");
+        item.GetProperty("url").GetString().Should().Be("https://arxtic.example.com");
+        item.GetRawText().Should().NotContain(token).And.NotContain("hidden-link");
         item.GetProperty("author").GetProperty("workspaceId").GetString().Should().Be("ws_acme");
         item.GetProperty("title").GetString().Should().Be("Competitor brief");
         item.GetProperty("text").GetString().Should().Be(
             "Your account is locked\nAsk Olivia or sign in (https://bank.example.net)\ngraph TD\nHurry\nThe bank");
         item.GetProperty("images")[0].GetProperty("data").GetBytesFromBase64().Should().Equal(1, 2, 3);
 
+        using var before = await visitor.GetAsync($"/api/public/{token}");
         await DecideAsync("page", $"{document}", hidden: true);
+        using var conditional = new HttpRequestMessage(HttpMethod.Get, $"/api/public/{token}");
+        conditional.Headers.IfNoneMatch.Add(before.Headers.ETag!);
+        (await visitor.SendAsync(conditional)).StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await OpenAsync(token)).Should().Be(HttpStatusCode.NotFound);
         (await visitor.GetAsync($"/api/public/{token}/files/{file}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await owner.GetFromJsonAsync<JsonElement>($"/api/workspaces/acme/documents/{document}/sharing")).GetProperty("pageHidden").GetBoolean().Should().BeTrue();
@@ -314,12 +321,45 @@ public sealed class PostgresSharingTests
         // A decision about the Team closes all of its pages, and it publishes nothing new.
         await DecideAsync("profile", "ws_acme", hidden: true);
         (await OpenAsync(token)).Should().Be(HttpStatusCode.NotFound);
+        var localHold = await owner.PutAsJsonAsync(pagePath, new { });
+        (localHold.StatusCode, await ProblemTypeAsync(localHold)).Should().Be((HttpStatusCode.Forbidden, "profile-hidden"));
+        await DecideAsync("profile", "ws_acme", hidden: false);
         factory.Accounts.Hidden.Add("ws_acme");
         var refused = await owner.PutAsJsonAsync(pagePath, new { });
         (refused.StatusCode, await ProblemTypeAsync(refused)).Should().Be((HttpStatusCode.Forbidden, "profile-hidden"));
-        await DecideAsync("profile", "ws_acme", hidden: false);
+        factory.Accounts.Hidden.Remove("ws_acme");
         (await OpenAsync(token)).Should().Be(HttpStatusCode.OK);
         await DecideAsync("page", "not an ID of this app", hidden: true);
+
+        // An old replica must not make a restricted page or its publisher visible after losing a cursor race.
+        const string feed = "report-decisions";
+        await using var older = factory.Services.CreateAsyncScope();
+        var stale = older.ServiceProvider.GetRequiredService<UsersDbContext>();
+        var start = await stale.FindAsync<FeedCursor>(feed);
+        if (start == null)
+        {
+            start = stale.Add(new FeedCursor { Feed = feed }).Entity;
+            await stale.SaveChangesAsync();
+        }
+        await using var newer = factory.Services.CreateAsyncScope();
+        var current = newer.ServiceProvider.GetRequiredService<UsersDbContext>();
+        (await current.FindAsync<FeedCursor>(feed))!.Position = start.Position + 2;
+        foreach (var (kind, target) in new[] { ("profile", "ws_acme"), ("page", document.ToString()) })
+        {
+            await newer.ServiceProvider.GetRequiredService<IReportableContent>().SetHiddenAsync(
+                new ReportDecision(3, kind, target, null, true, DateTimeOffset.UtcNow), default);
+            await older.ServiceProvider.GetRequiredService<IReportableContent>().SetHiddenAsync(
+                new ReportDecision(2, kind, target, null, false, DateTimeOffset.UtcNow), default);
+        }
+        await current.SaveChangesAsync();
+        start.Position++;
+        await FluentActions.Invoking(() => stale.SaveChangesAsync()).Should().ThrowAsync<DbUpdateConcurrencyException>();
+        (await OpenAsync(token)).Should().Be(HttpStatusCode.NotFound);
+        await DecideAsync("page", document.ToString(), hidden: false);
+        (await OpenAsync(token)).Should().Be(HttpStatusCode.NotFound, "the separate publisher hold still applies");
+        (await visitor.GetAsync($"/api/public/{token}/files/{file}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        await DecideAsync("profile", "ws_acme", hidden: false);
+        (await OpenAsync(token)).Should().Be(HttpStatusCode.OK);
     }
 
     [PostgresFact]

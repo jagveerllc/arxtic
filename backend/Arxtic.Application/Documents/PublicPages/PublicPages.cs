@@ -396,8 +396,9 @@ public sealed class SetPublicPageCommandHandler(
         if (!settings.Value.PublicPages)
             throw new RuleException(404, "Public pages are disabled on this instance.");
         caller.Workspace.PlanAt(time).Require(EntitlementKeys.Features.PublicPages);
-        // Asked each time: the decision can be older than their first visit here.
-        if ((await profiles.KnowAsync([caller.Workspace.ExternalId], cancellationToken)).Any(profile => profile.Hidden))
+        // A direct hold wins during propagation. Ask Accounts too, including for holds older than the first visit.
+        if (caller.Workspace.HiddenAtUtc != null ||
+            (await profiles.KnowAsync([caller.Workspace.ExternalId], cancellationToken)).Any(profile => profile.Hidden))
             throw new ProfileHiddenException();
 
         DocumentLink? page = null;

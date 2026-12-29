@@ -2343,14 +2343,17 @@ just typed is refused, since it would delete those words.
   (Owners and Admins; the body is the whole page: a `show…` left out is false, `expiresAt` left out is none) answers
   `PublicPage` (C16.4) and creates the page when there is none; an expired page is replaced by a new token. Refusals in
   this order: 403 (role), 409 `document-in-trash`, 402 `feature-not-included` (`public_pages`), 403 `profile-hidden` (a
-  moderator hid the person or Team, in whichever app; Accounts is asked each time). `DELETE` unpublishes (204). Every
+  moderator hid the person or Team, either in the local projection or in the current Accounts response). `DELETE` unpublishes (204). Every
   change raises `settings_version`.
 - **Reports.** `POST /api/reports {kind: 'page', id: <token>, category, reason?}` (signed in) is the shared packages' route
-  for every app. `ReportablePages` sends Accounts a copy: the title, the text with where its links go, and up to 4 images.
-  Accounts knows the page by its document's ID, so a decision outlives the token: `documents.page_hidden_at` closes every
-  page of the document. A decision about the person or Team sets `Workspaces.HiddenAtUtc`, which closes all of theirs.
-  Both come with the worker's next round of Accounts and go away when a moderator shows it again. The share dialog
-  says so (`pageHidden`) and links to the decision. A page names nobody, so there are no profiles here.
+  for every app. `ReportablePages` resolves the active link locally. The report references the document ID and app
+  origin. The legacy Accounts copy contains its public title, rendered text and up to four images. Link annotations
+  include only HTTP(S) origins. The reported token is removed from title and text.
+  `documents.page_hidden_at` closes every public link to that document across republication. A decision about the
+  person or Team sets `Workspaces.HiddenAtUtc`, which independently closes all of theirs. The worker commits the
+  visibility changes with the feed cursor in one transaction. A stale replica cannot release either hold.
+  The share dialog exposes `pageHidden` and links to the decision. Arxtic consumes direct profile decisions by
+  workspace ID because the app has no profile directory.
 - **Render.** The API asks collab for `GET /internal/documents/{id}/render?view=public` (C7): `publicView` (C18.2) of
   the live document, else the stored state, with `renderHash`. The internal
   response also carries the full document's `stateHash`. The API caches a

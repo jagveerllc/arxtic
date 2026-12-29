@@ -4,6 +4,11 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## Unreleased
+
+- A stale worker can no longer release page or publisher holds after another replica advances its feed.
+  Reports resolve the public link to a stable document ID and omit the link token.
+
 ## 0.42.0 (2026-12-29)
 
 - **An installation with a website of its own can count a few actions with Google Analytics**, for people who accepted it there. It is off

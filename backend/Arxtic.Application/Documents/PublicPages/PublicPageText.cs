@@ -6,7 +6,7 @@ namespace Arxtic.Application.Documents.PublicPages;
 
 /// <summary>
 /// What a public page says, for the moderators who judge a report: a line for each block, with the words of diagrams,
-/// whiteboards and sections from other documents, and where each link goes.
+/// whiteboards and sections from other documents, and each web link’s origin. Never copy bearer links or their query strings.
 /// </summary>
 public static class PublicPageText
 {
@@ -29,7 +29,9 @@ public static class PublicPageText
                 case "text":
                     text.Append(Text(node, "text"));
                     foreach (var mark in Items(node, "marks").Where(m => Text(m, "type") == "link"))
-                        text.Append(" (").Append(Attribute(mark, "href")).Append(')');
+                        if (Uri.TryCreate(Attribute(mark, "href"), UriKind.Absolute, out var link) &&
+                            link.Scheme is "https" or "http" && link.UserInfo.Length == 0)
+                            text.Append(" (").Append(link.GetLeftPart(UriPartial.Authority)).Append(')');
                     return;
                 case "mention":
                     text.Append(Attribute(node, "label"));
