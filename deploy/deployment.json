@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "arxtic",
+  "topology": "standard",
+  "worker": true,
+  "s3": true,
+  "anonymous": "publicPages",
+  "resource": "assistant",
+  "requiredServices": [
+    "api",
+    "web",
+    "database",
+    "collab",
+    "storage"
+  ],
+  "capabilities": {
+    "connectors": {
+      "requires": [],
+      "services": [
+        "accounts"
+      ]
+    },
+    "publicPages": {
+      "requires": [],
+      "services": [
+        "collab",
+        "storage"
+      ]
+    },
+    "apiKeys": {
+      "requires": [],
+      "services": []
+    },
+    "mcp": {
+      "requires": [],
+      "services": []
+    },
+    "push": {
+      "requires": [],
+      "services": []
+    }
+  }
+}
