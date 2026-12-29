@@ -95,7 +95,7 @@ Enterprise) with `Outbound:AllowedHosts` ([Shared settings](shared-settings.md#s
 | | Limit |
 |---|---|
 | A whole check | 2 minutes |
-| Web page, RSS and API requests | 10 seconds per hop, at most three redirects, 1.5 MB (web pages: `Sources:WebPage:MaxBytes`, 2 MiB) |
+| Web page, RSS and API requests | 15 seconds, at most five redirects included, 1.5 MB (web pages: `Sources:WebPage:MaxBytes`, 2 MiB) |
 | Provider requests (Google, Notion, Confluence, Slack, Jira, Linear) | 30 seconds and 1.5 MB each, unless the connector says otherwise; a POST is never redirected |
 | GitHub requests | 30 seconds and 16 MiB each |
 | A source's text | 600,000 characters |

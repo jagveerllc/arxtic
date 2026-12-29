@@ -1728,7 +1728,7 @@ document_invitations                                         -- open invitations
 | `DELETE documents/{id}/link` | Edit | 204; revokes it and every grant it made |
 | `PUT documents/{id}/public-page {showCitations?, showWaiting?, expiresAt?}`, `DELETE …` | Owner, Admin | C21 |
 
-**Any signed-in user** (outside the workspace prefix, behind `RequireSignedInFilter`: the user must exist; in token
+**Any signed-in user** (outside the workspace prefix, behind `RequireAuthorization`: the user must exist; in token
 mode no `workspaces` claim is needed):
 
 | Route | Who | Returns |
@@ -2470,10 +2470,10 @@ PublicPageView = {
 Notification = { id, kind: 'ChangesWaiting' | 'SectionStale' | 'SectionFailing' | 'Mention' | 'CommentReply'
   | 'CommentAdded' | 'CommentAssigned' | 'ShareInvitation' | 'SuggestionResolved' | 'ReviewDue' | 'ReviewRequested'
   | 'SourceUnreadable' | 'WeeklyReport',
-  documentId, text, by: { name, imageUrl } | null, quote: string | null, place, url, createdAt, readAt: string | null }
+  documentId, text, by: string | null, quote: string | null, place, url, createdAt, readAt: string | null }
 ```
 
-It is the shared packages' notification with `kind` and `documentId`. `text` is a whole sentence, `quote` what was said or
+It is the shared packages' notification with `kind` and `documentId`. `text` is a whole sentence, `by` the name of who did it, `quote` what was said or
 changed, and `place` the workspace, after the document when the sentence doesn't name it.
 
 - **Table** (LiveSections context): `notifications` gains nullable `thread_id`, `comment_id`, `suggestion_id` and
@@ -2990,6 +2990,7 @@ AssistantRun = { id, mode, status, prompt, documentId: string | null, answer: st
   suggestionId: string | null, edits: { proposed: number, applied: number, notes: EditNote[] } | null,
   createdDocumentId: string | null, proposals: SectionProposal[], steps: number, stepLog: Step[], error: string | null,
   previousRunId: string | null, createdAt, completedAt: string | null, allowedLinks: string[] }
+EditNote = { edit: number, block: string, outcome: 'dropped' | 'conflict' | 'flagged', reason: string }
 Citation = { key, quote, verified, label: string | null, sourceId?, documentId?, blockId?, url? }
 SectionProposal = { title, instruction, mode, blocks: string[], sources: ({ sourceId: string } | { url: string })[] }
 ```
@@ -3099,36 +3100,27 @@ public enum ConfigFieldKind { Text, Url, Textarea, Number, Select, Boolean, Stri
 
 ### C31.3 Outbound calls
 
-```csharp
-public sealed class OutboundRequest(HttpMethod method, string url)
-{
-    // Method, Url, FirstHopHeaders, Headers, MaxResponseBytes (1.5 MB), Timeout, and:
-    public HttpContent? Content { get; init; }           // a POST's body (JSON or a form), sent only to Url
-    public int MaxRequestBytes { get; init; } = 256 * 1024;
-}
-public sealed class SafeOutboundResponse
-{
-    // …, Header(name), and:
-    public TimeSpan? RetryAfter { get; }                 // Retry-After as a delay (seconds or an HTTP date), else null
-}
-```
+Every connector, OAuth call and GitHub request goes through the shared packages' `OutboundHttp`
+(`Jagveer.Platform.Runtime.Outbound`, added with `AddOutbound`). An `OutboundRequest` has a URL, a method, `Headers`, `Content`,
+`MaxBytes`, `Timeout` and `MayVisit`. The `OutboundResponse` has the status, the address that answered, the body and `RetryAfter`. No
+answer at all is an `OutboundException`, whose `MayWorkLater` says whether trying again can help. `SourceRequests` has what the
+connectors share.
 
-- **Methods:** GET, HEAD and POST. A POST needs `Content`, is never redirected (a 3xx fails it with "redirect
-  refused") and is never retried. Every connector, OAuth call and GitHub request goes through `SafeOutboundHttp`
-  (`IOutboundHttp`, `SafeOutboundHttp.CreateGuardedHandler`), with the address guard after DNS, no proxy and per-hop
-  deadlines. GitHub's old named client, which bypassed the guard, is gone.
+- **The guard.** The addresses of a host are checked at the moment of the connection, so a name can't lead into the server's own network.
+  No proxy, no cookies, nothing kept between requests.
+- **Redirects.** At most five, for GET and HEAD without a body, each checked like the first and never from `https` to `http`. A redirect to
+  another site gets only the headers that say what the answer should be, never credentials. A request with a body isn't redirected: its
+  answer is the 3xx.
 - **`Outbound:AllowedHosts`** (a list, empty by default). Each entry is a host name or IP address without a port,
   compared case-insensitively with the URL's IDN host.
   - **What it admits.** For a listed host, the guard accepts private, loopback and carrier-grade NAT addresses after
     DNS. It still refuses link-local addresses (169.254.0.0/16, fe80::/10), the cloud metadata addresses, multicast and
     unspecified addresses.
-  - **Startup** refuses an entry with a scheme, a path, a user or a wildcard, a cloud metadata host name, or an IP
-    literal in a range that is always refused, and logs the list when it is set.
+  - **Startup** refuses an entry that isn't a host name or an address, such as one with a scheme, a port or a path.
 - **Base URLs** are operator settings. Startup checks each:
-  - a server-side URL (API, token, revoke): absolute, `https`, or `http` for a listed host, no user name, and a host the
-    guard doesn't refuse (`CheckProviderUrl`);
-  - a browser-facing URL (authorize, install): `https`, or `http` for `localhost`, a loopback address or a listed host
-    (`CheckBrowserUrl`); the server never calls it.
+  - it is absolute, without a user name, and uses `https`, or `http` on this machine or for a listed host (`SecretAddress`);
+  - where a server-side URL leads is checked by the guard with each request. The server never calls a browser-facing one (authorize,
+    install).
 
   | Provider | API (server) | OAuth token and revoke (server) | Authorize (browser) |
   |---|---|---|---|
@@ -3139,8 +3131,8 @@ public sealed class SafeOutboundResponse
   | Linear | `Sources:Linear:ApiBaseUrl`, `https://api.linear.app` | the API base | `Sources:Linear:AuthorizeUrl`, `https://linear.app/oauth/authorize` |
   | Jira, Confluence | the credential's site (C39.1) | — | — |
 
-- **Caps.** The providers get 30 s (`SafeOutboundHttp.ProviderTimeout`) and 1.5 MB per request unless their section says
-  otherwise (GitHub: 16 MiB). WebPage, RSS and API keep 10 s per hop. The check's 2-minute fetch timeout covers the
+- **Caps.** The providers get 30 s (`SourceRequests.ProviderTimeout`) and 1.5 MB per request unless their section says
+  otherwise (GitHub: 16 MiB). WebPage, RSS and API get 15 s, redirects included. The check's 2-minute fetch timeout covers the
   whole fetch.
 - **Rate limits.** A 429, or a provider's own rate-limit answer as its section says, throws
   `SourceBusyException.RateLimited(provider, retryAfter)`. `SourceCheckResult` carries `RetryAfter`, and
@@ -3492,8 +3484,8 @@ public interface IHookEventFilter { HookMode Mode { get; } bool Wants(Source sou
 - **No answer says anything** about the source: no name, project, workspace or check result. `Cache-Control:
   no-store`, as everywhere under `/api`.
 - **Logs** hold the hook ID's first 6 characters, the mode, the outcome and the milliseconds; never a secret, a
-  signature, a body or a path token. The API's error log (`ExceptionHandlingMiddleware`) shows a path under
-  `/api/hooks/` only as far as its route (`/api/hooks/s/…`, `/api/hooks/github`), whatever its case.
+  signature, a body or a path token. The API's error log (`ProblemMiddleware`) names the route
+  (`/api/hooks/s/{hookId}/{token}`), never the path that was called.
 - **Limits are per API process**, as the API's other limits are.
 - **nginx** (the frontend image): `limit_req_zone $binary_remote_addr zone=arxtic_hooks_per_ip:10m rate=5r/s;` and
   `location ^~ /api/hooks/ { limit_req zone=arxtic_hooks_per_ip burst=60 nodelay; limit_req_status 429;
@@ -3521,7 +3513,7 @@ public interface IHookEventFilter { HookMode Mode { get; } bool Wants(Source sou
 
 ### C35.2 Installing
 
-1. `GET /api/connectors/github/authorize?projectId=` returns, with C33.5's cookie and state (`GitHubAppOAuthProvider`):
+1. `GET /api/connectors/github/authorize?projectId=` returns, with C33.5's cookie and state (`GitHubAppEndpoints`):
    - `{authorizeUrl: "{WebBaseUrl}/apps/{Slug}/installations/new?state=…"}`, the App's install page;
    - or, when the project's GitHub credential is an **Active** `GitHubApp` one, the App's user authorization,
      `{WebBaseUrl}/login/oauth/authorize?client_id={ClientId}&state=…` (no `redirect_uri`: GitHub uses the App's callback
@@ -3583,7 +3575,7 @@ public enum GitHubInstallationState { Active, Suspended, Gone }
   `<owner>/<repo>` (GitHub narrows by name only).
 - **A GitHub source's token**, first match wins: (1) `token` in its settings (a fine-grained personal access token);
   (2) the project's App installation, for a repository in its `repositories` (C35.2 step 6); (3) none: public repositories only, at GitHub's unauthenticated rate limit.
-- **HTTP.** Every GitHub call goes through `SafeOutboundHttp`, with 30 s and 16 MiB per request. A 429, or a 403 with
+- **HTTP.** Every GitHub call goes through `OutboundHttp`, with 30 s and 16 MiB per request. A 429, or a 403 with
   no requests left, is a rate limit (C31.3). A 401 to an installation token calls
   `IGitHubAppTokens.RenewAsync(installationId, owner, repo, repositoryId, refused, ct)`, which drops that token from the cache (only
   if it's still the cached one) and mints another, once per fetch. A 401 to the new one fails only that check ("GitHub
@@ -3923,7 +3915,7 @@ deleted workspace, or one whose plan no longer includes Arxtic, drops mail. **Ev
 |---|---|---|
 | `postmark` | HTTP Basic with the password `Sources:InboundEmail:Secret` (any user name), compared in constant time | Postmark's inbound JSON: `From`, `To`, `Cc`, `OriginalRecipient`, `Subject`, `MessageID`, `Date`, `TextBody`, `HtmlBody`, `Attachments[]` (base64), `Headers[]` |
 | `mailgun` | `signature` = hex HMAC-SHA256(`Sources:InboundEmail:MailgunSigningKey`, `timestamp + token`); `timestamp` within 5 minutes. Before the proof holds, only these three fields are read, straight from the form's bytes (the first of each, at most 1 KiB, never a file part); the form is parsed only after. Each `token` is then recorded in `hook_deliveries` before anything else (the signature doesn't cover the body) and forgotten again when handling fails on the server's side | The form a route's `forward()` posts (urlencoded or multipart): `recipient`, `sender`, `subject`, `body-plain`, `body-html`, `Message-Id`, the attachments |
-| `ses` | An SNS message, SignatureVersion 2 (SHA256withRSA) over SNS's documented string to sign, by the certificate at its `SigningCertURL`. That URL, and a `SubscribeURL`, must be `https://sns.<region>.amazonaws.com/…` (default port, no user info; the `aws` and `aws-us-gov` partitions) with `<region>` the `TopicArn`'s, checked before any fetch and again on the URL the fetch ends at; the certificate's path must be `/SimpleNotificationService-<id>.pem` (no query or fragment), and its body PEM certificates only (no other text or block; the first is used). It is fetched through `SafeOutboundHttp` and cached a day. `TopicArn` must equal `Sources:InboundEmail:SnsTopicArn`, `Timestamp` within an hour; `MessageId` recorded once handled (so SNS's retries of a failed delivery still arrive). A `SubscriptionConfirmation` for that topic is confirmed by fetching its `SubscribeURL` | SES's notification with `content`: the raw MIME, base64 or UTF-8. SNS caps it at 150 KB; SES's S3 action isn't supported |
+| `ses` | An SNS message, SignatureVersion 2 (SHA256withRSA) over SNS's documented string to sign, by the certificate at its `SigningCertURL`. That URL, and a `SubscribeURL`, must be `https://sns.<region>.amazonaws.com/…` (default port, no user info; the `aws` and `aws-us-gov` partitions) with `<region>` the `TopicArn`'s, checked before any fetch and again on the URL the fetch ends at; the certificate's path must be `/SimpleNotificationService-<id>.pem` (no query or fragment), and its body PEM certificates only (no other text or block; the first is used). It is fetched through `OutboundHttp` and cached a day. `TopicArn` must equal `Sources:InboundEmail:SnsTopicArn`, `Timestamp` within an hour; `MessageId` recorded once handled (so SNS's retries of a failed delivery still arrive). A `SubscriptionConfirmation` for that topic is confirmed by fetching its `SubscribeURL` | SES's notification with `content`: the raw MIME, base64 or UTF-8. SNS caps it at 150 KB; SES's S3 action isn't supported |
 | `mime` | `Authorization: Bearer <Sources:InboundEmail:Secret>`, compared in constant time | `Content-Type: message/rfc822` with the raw message |
 
 ### C40.3 Processing
@@ -4328,7 +4320,7 @@ finds documents by what they mean (C43.5).
 - **Startup** fails when retrieval is on with `Ai:Provider=none`, or without a usable provider or model.
 - **Embedding calls go to the operator's model endpoint**, as `Ai:*` calls do, through the AI layer's clients, not the
   source guard: these URLs are only ever operator settings, and often a model server on a private address. This is the
-  one outbound call outside `SafeOutboundHttp`.
+  one outbound call outside `OutboundHttp`.
 
 ### C43.2 Tables (Retrieval context)
 
@@ -4951,7 +4943,7 @@ when it isn't the default, and passed over while the server doesn't offer it.
   (`AssistantRunView.model`); the runner sends every call of the run to it (`AiRequest.Model`), or to the
   default if the server stopped offering it meanwhile.
 - `POST .../documents/{id}/sections` and `PUT .../sections/{sid}` take an optional `model`, kept with the section
-  (`live_sections.ai_model`, migration `LiveSectionAiModel`; `LiveSectionView.model`). On update, an empty string
+  (`live_sections.ai_model`; `LiveSectionView.model`). On update, an empty string
   goes back to the default; null leaves it. A change applies from the next run and doesn't start one. Copies of a
   section (templates, duplicates) keep it. A stored model no longer offered runs on the default. The excerpts of long
   sources are always the default's.

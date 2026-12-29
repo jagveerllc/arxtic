@@ -5,7 +5,10 @@
 Please **do not** report security vulnerabilities through public issues,
 discussions or pull requests.
 
-Send them privately to [info@jagveer.com](mailto:info@jagveer.com).
+Report them privately through GitHub:
+[Report a vulnerability](https://github.com/jagveerllc/arxtic/security/advisories/new)
+(the repository's **Security** tab → **Advisories** → **Report a
+vulnerability**).
 
 Please include:
 
@@ -16,7 +19,7 @@ Please include:
 
 You can expect an acknowledgement within a few days and an assessment within
 two weeks. We'll keep you updated, coordinate a fix and a release, and credit
-you in the release notes unless you prefer otherwise. Please give us a reasonable
+you in the advisory unless you prefer otherwise. Please give us a reasonable
 time to release a fix before disclosing the issue publicly.
 
 ## Supported versions

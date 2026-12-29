@@ -292,16 +292,16 @@ body) without navigation.
 Web page, API and RSS requests use the same safeguards: only `http` and `https`; every address the host
 resolves to is checked, and loopback, private, link-local, carrier-grade NAT, reserved and cloud metadata
 addresses are refused (including Azure's WireServer, `168.63.129.16`, and the IPv6 forms that carry them: NAT64,
-6to4, IPv4-mapped, -compatible and -translated, and Teredo); no proxy and no cookies; at most three
-redirects, each checked the same way, and credentials from a source's settings are never sent to a
-redirect's target. Each hop gets 10 seconds for its headers and body.
+6to4, IPv4-mapped, -compatible and -translated, and Teredo); no proxy and no cookies; at most five
+redirects, each checked the same way, never from `https` to `http`, and credentials from a source's settings are never
+sent to another site. A request gets 15 seconds, redirects included.
 
 **Reaching internal hosts.** [`Outbound:AllowedHosts`](shared-settings.md#server) lets connectors reach the hosts it
 lists (an internal Jira or GitHub Enterprise, or the test stub) on private (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16,
 fc00::/7), loopback and carrier-grade NAT addresses. An entry matches a URL's host exactly. It applies to every connector, OAuth call and GitHub request. Link-local addresses
 (169.254.0.0/16, fe80::/10), the cloud metadata addresses, multicast and unspecified addresses stay refused even for
 a listed host. Every member who can add a source can then read what those hosts serve, so list only hosts meant for
-that. A provider's server-side base URL must be `https`, or `http` for a listed host.
+that. A provider's base URL must be `https`, or `http` for a listed host or this machine.
 
 Requests to the providers (Google, Notion, Confluence, Slack, Jira, Linear, and GitHub's) may send a body (POST, at most 256 KiB,
 never redirected), get 30 seconds and 1.5 MB per request unless [connectors.md](connectors.md) says otherwise, and a
@@ -1168,8 +1168,8 @@ reused (startup fails otherwise), so a requeued job never runs on a reservation 
 still commit.
 
 Source fetches have fixed limits, so one slow source can't hold the worker.
-Each source gets 2 minutes to fetch. API, RSS and web page requests get 10
-seconds per hop (up to three redirects), headers and body together, and at
+Each source gets 2 minutes to fetch. API, RSS and web page requests get 15
+seconds, up to five redirects included, and at
 most 1.5 MB (web pages: `Sources:WebPage:MaxBytes`); GitHub requests get 30
 seconds each and at most 16 MB; Google, Notion, Confluence, Slack, Jira and Linear
 requests 30 seconds and 1.5 MB each. A source that runs

@@ -356,43 +356,21 @@ Set its name with `database.migrationJob.serviceAccount.name`. With `serviceAcco
 the app's service account unless you give it a separate name. Grant the Job's account access if the database
 requires a cloud identity.
 
-## Operator cutover
+## Reports
 
-Upgrade the API, worker and browser together. Two more variables, set on the backend and the worker, are off by default:
+People report public pages, their publishers and bugs. Accounts takes these reports, unless you
+[send them to Administration's Support](shared-settings.md#reports) instead. Arxtic has one kind for Support, `page`. Set all of
+it on the `backend` and the `worker`, and never on the collab service:
 
-- `AdministrationSupport__SendCopies=true` sends reviewers a copy of what was reported, and the picture, browser logs and
-  page of a bug report. Without it they get the title and ID of an item, and only the text of a bug report.
-- `AdministrationSupport__AllowPrivateHttp=true` accepts an `http` origin. Use it only inside a cluster whose network
-  policy admits nobody but the apps.
+```text
+AdministrationSupport__ItemKinds__0=page
+```
 
-Configure independent `Support.Review` and `Support.Ownership` credentials for workspace-backed cases.
-Check that an independent reviewer can see the queue and a current owner can discover the decision and
-appeal. Use a unique queue key of 32–64 random bytes encoded in single-line Base64. The selected queue
-also receives bug reports. Isolate the database and all public serving paths during feed replay.
-Before reopening traffic, verify the final feed acknowledgement and the actual visibility of every item.
-
-Accounts handles reports by default. Before switching page decisions, prepare a matched release of Accounts,
-Administration and the shared runtime with `AdministrationSupport`. Preserve and reconcile the document, workspace
-and feed tables in **one PostgreSQL database**. Freeze old writers, drain notices and verify every restriction
-before changing authority. Keep an independent urgent contact open.
-
-- Configure `page` as the only item kind for this instance's private Support queue. Set
-  `AdministrationSupport__Enabled=true`, `AdministrationSupport__Origin` and
-  `AdministrationSupport__ItemKinds__0=page` on the backend and worker. Use a private HTTPS origin and inject
-  `AdministrationSupport__ServiceKey` from a dedicated Secret. Keep the key out of collab, the browser and logs.
-- Allow only the private Administration service to call `POST /internal/support/v1/{instance}/verify-item`.
-  Deny `/internal/` to public traffic. The service must authenticate its reviewer and obtain the document ID
-  independently. Arxtic checks the current public link and Accounts checks reviewer independence. Unpublished,
-  expired, invitation-only and hidden pages cannot be verified. Neither a link token nor page content leaves
-  Arxtic during verification. People reporting a page still need its public address.
-- Keep direct `profile` decisions on the Accounts feed. The worker applies them to the matching external workspace
-  ID without a profile directory. Verify the matched version still emits them for this instance. Scope the projection
-  to the workspaces the installation serves and omit unrelated identity fields.
-- Hide a synthetic page, rotate its token and retry the page, embedded section, file URL and old ETag. Repeat with
-  a publisher hold. Releasing the page alone must leave a restricted publisher offline. Confirm an unhidden page
-  requires an active link, valid plan and eligible publisher. Do not copy bearer links into test records or logs.
-- Replay a stale release, restore the backup under an access freeze, then reconcile cursor and restriction receipts
-  before serving. After the first new decision, reconcile all newer writes before any rollback.
+- Support knows a page by its document's ID. The address with its secret token goes there only as part of a
+  [copy](shared-settings.md#reports), because whoever has it can read the page.
+- A decision is about the document, so publishing it again doesn't bring the page back. A decision about a person or Team closes
+  all of their pages and comes from Accounts. A page is open again when neither hides it.
+- The addresses of the page's pictures and embedded sections close with it. Try one of them too.
 
 ## Google Analytics
 
