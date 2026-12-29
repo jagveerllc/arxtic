@@ -50,11 +50,11 @@ public sealed class ReportablePages(
             var render = await reader.RenderAsync(document, ct);
             var embedded = await embeds.ForPublicPageAsync(document, id, render.Content, ct);
             var workspace = await publishers.GetByIdAsync(document.WorkspaceId, ct);
-            return new ReportedItem(PageKind, $"{document.Id:D}", Version(document.Title, render.RenderHash, embedded.Hash), app.PublicUrl)
+            return new ReportedItem(PageKind, $"{document.Id:D}", Version(document.Title, render.RenderHash, embedded.Hash), app.PublicUrl + SharingUrls.PublicPage(id))
             {
                 Author = new ReportedAuthor(WorkspaceId: workspace!.ExternalId),
-                Title = document.Title.Replace(id, "[page]", StringComparison.Ordinal),
-                Text = PublicPageText.Of(render.Content, embedded.Views).Replace(id, "[page]", StringComparison.Ordinal),
+                Title = document.Title,
+                Text = PublicPageText.Of(render.Content, embedded.Views),
                 Images = await ImagesAsync(document, PublicPageReader.ImageFileIds(render.Content), embedded.FileIds, ct)
             };
         }

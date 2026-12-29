@@ -1453,8 +1453,8 @@ variables with the backend's `Section__Key` names.
 
 `GET /api/config` (anonymous) tells the web app what it needs before it starts: `app {name, version}`, `signIn
 {authority, clientId}`, `account` (links to the account center), `customization` (look, menus, links, features),
-`bugReports` (whether bug reports are open), `textOnlyBugReports` (skip screenshots, logs and page details)
-and Arxtic's own `settings: {ai: {models}, assistant, answers,
+`bugReports` (whether bug reports are open), `textOnlyBugReports` (skip screenshots, logs and page details),
+`supportAnswersBugReports` (Support takes them, not a mailbox) and Arxtic's own `settings: {ai: {models}, assistant, answers,
 hooks, connectors: {available, githubApp}}`.
 
 ## C14. Templates
@@ -2347,9 +2347,9 @@ just typed is refused, since it would delete those words.
   moderator hid the person or Team, either in the local projection or in the current Accounts response). `DELETE` unpublishes (204). Every
   change raises `settings_version`.
 - **Reports.** `POST /api/reports {kind: 'page', id: <token>, category, reason?}` (signed in) is the shared packages' route
-  for every app. `ReportablePages` resolves the active link locally. The report references the document ID and app
-  origin. The legacy Accounts copy contains its public title, rendered text and up to four images. Link annotations
-  include only HTTP(S) origins. The reported token is removed from title and text.
+  for every app. `ReportablePages` sends a copy: the page's address, the title, the text with where its links go, and up
+  to 4 images. It goes to Accounts, or to Support when the installation chose that ([workspaces.md](workspaces.md#report-a-bug)).
+  The report names the document's ID, so a decision outlives the token.
   `documents.page_hidden_at` closes every public link to that document across republication. A decision about the
   person or Team sets `Workspaces.HiddenAtUtc`, which independently closes all of theirs. The worker commits the
   visibility changes with the feed cursor in one transaction. A stale replica cannot release either hold.

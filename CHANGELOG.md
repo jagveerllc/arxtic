@@ -4,12 +4,11 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
-## Unreleased
+## 0.43.0 (2026-12-29)
 
 - Use the shared 0.1.7 backend, worker and browser packages together. The
   [optional Support integration](docs/self-hosting.md#operator-cutover) for reports and decisions is off by default.
 - A stale worker can no longer release page or publisher holds after another replica advances its feed.
-  Reports resolve the public link to a stable document ID and omit the link token.
 
 ## 0.42.0 (2026-12-29)
 

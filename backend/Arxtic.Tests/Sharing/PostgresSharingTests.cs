@@ -329,7 +329,7 @@ public sealed class PostgresSharingTests
               {"type":"heading","content":[{"type":"text","text":"Your account is locked"}]},
               {"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[
                 {"type":"text","text":"Ask "},{"type":"mention","attrs":{"kind":"user","id":"1","label":"Olivia"}},{"type":"text","text":" or "},
-                {"type":"text","text":"sign in","marks":[{"type":"link","attrs":{"href":"https://bank.example.net/p/hidden-link?access=private#secret"}}]}]}]}]},
+                {"type":"text","text":"sign in","marks":[{"type":"link","attrs":{"href":"https://bank.example.net"}}]}]}]}]},
               {"type":"mermaid","attrs":{"source":"graph TD"}},
               {"type":"whiteboard","attrs":{"scene":"{\"v\":1,\"h\":300,\"items\":[{\"id\":\"a\",\"k\":\"note\",\"t\":\"Hurry\"},{\"id\":\"b\",\"k\":\"rect\"}]}"}},
               {"type":"image","attrs":{"fileId":"{{{file}}}","alt":"The bank"}}]}
@@ -356,8 +356,7 @@ public sealed class PostgresSharingTests
         (await reader.PostAsJsonAsync("/api/reports", report)).StatusCode.Should().Be(HttpStatusCode.NoContent);
         var item = factory.Accounts.Requests.Single(r => r.Line == "POST /v1/reports").Body.GetProperty("item");
         item.GetProperty("id").GetString().Should().Be(document.ToString(), "the page keeps it when it is published again");
-        item.GetProperty("url").GetString().Should().Be("https://arxtic.example.com");
-        item.GetRawText().Should().NotContain(token).And.NotContain("hidden-link");
+        item.GetProperty("url").GetString().Should().Be($"https://arxtic.example.com/p/{token}");
         item.GetProperty("author").GetProperty("workspaceId").GetString().Should().Be("ws_acme");
         item.GetProperty("title").GetString().Should().Be("Competitor brief");
         item.GetProperty("text").GetString().Should().Be(
