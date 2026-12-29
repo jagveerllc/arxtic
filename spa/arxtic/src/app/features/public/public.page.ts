@@ -348,7 +348,7 @@ export class PublicPageComponent {
   /** When the reader last had this page open, in this browser. */
   private lastVisit: number | null = null;
   private readonly title = this.document.title;
-  private readonly metas: HTMLMetaElement[] = [];
+  private readonly restoreMetas: (() => void)[] = [];
 
   constructor() {
     // Never indexed, and no referrer from anything on the page (nginx sends the same as headers).
@@ -362,7 +362,7 @@ export class PublicPageComponent {
     inject(DestroyRef).onDestroy(() => {
       this.generation++;
       this.clearTimer();
-      this.metas.forEach((m) => m.remove());
+      this.restoreMetas.forEach((restore) => restore());
       this.document.title = this.title;
     });
   }
@@ -541,12 +541,15 @@ export class PublicPageComponent {
     this.timer = null;
   }
 
+  /** Sets a meta tag while this page is open. One that index.html has is changed, never doubled, and put back after. */
   private meta(name: string, content: string): void {
-    const meta = this.document.createElement('meta');
+    const own = this.document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
+    const before = own?.content ?? '';
+    const meta = own ?? this.document.createElement('meta');
     meta.name = name;
     meta.content = content;
-    this.document.head.append(meta);
-    this.metas.push(meta);
+    if (!own) this.document.head.append(meta);
+    this.restoreMetas.push(() => (own ? (own.content = before) : meta.remove()));
   }
 }
 

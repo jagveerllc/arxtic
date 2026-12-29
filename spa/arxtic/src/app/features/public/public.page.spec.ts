@@ -101,6 +101,23 @@ describe('PublicPageComponent', () => {
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
   });
 
+  it("changes the app's own robots tag while it is open, and puts it back", async () => {
+    const own = document.createElement('meta');
+    own.name = 'robots';
+    own.content = 'noindex, follow';
+    document.head.append(own);
+    try {
+      const view = await render(json(testView()));
+      const tags = document.head.querySelectorAll('meta[name="robots"]');
+      expect([...tags].map((t) => t.getAttribute('content'))).toEqual(['noindex, nofollow']);
+      view.fixture.destroy();
+      expect(own.isConnected).toBe(true);
+      expect(own.content).toBe('noindex, follow');
+    } finally {
+      own.remove();
+    }
+  });
+
   it('says when the document was last verified', async () => {
     const view = await render(
       json(testView({ lastVerifiedAt: new Date(Date.now() - 3 * 86_400_000).toISOString() }))
