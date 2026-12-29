@@ -218,8 +218,8 @@ find them by what they mean ([ARXTIC.md](live-sections.md#retrieval) says what i
   workspace's `ai` feature. A source is charged as section runs are, a document to whoever edited it last, and what is looked
   for to whoever looks (it is cached for an hour, so the same search is charged once). A call that fails is free. When a
   workspace has no usage left, runs read excerpts and search finds words only. Documents that changed meanwhile are embedded
-  within a day of there being usage again. A workspace's documents are embedded with at most 500 calls a day, each of up to 64
-  passages.
+  within a day of there being usage again. Each call embeds up to 64 passages. A workspace has 500 document embedding
+  calls per UTC day unless the [operator grant](workspaces.md#usage) lifts the cap.
 - **Fallbacks.** Whenever retrieval can't answer (the source isn't embedded yet, the provider fails or takes over
   10 seconds, the model or size changed) the run uses excerpts, as with retrieval off, and a
   source that isn't embedded with the current model is queued to be. Chunks of pruned or deleted snapshots are
@@ -712,14 +712,16 @@ the edit limit, `LiveSections:AutoDeleteThreshold`). `AskFirst` sections get a s
 ones get their checked edits applied, with versions before and after. Every model call of a run (source
 summaries included) is reserved before it and metered. A run that needs the model while AI is off or the
 workspace's plan lacks `ai` is skipped (never failing) and keeps its change, which runs once AI is available.
-Model runs are limited to 50 a day per requesting person and section (per section alone for scheduled runs);
-every attempt counts once it has reserved usage, failed calls and retries included. That count is held by each
-worker process, so with several workers each counts its own. `LiveSections:MaxModelCallsPerWorkspacePerDay` caps a
-whole workspace, across its sections, people, workers and restarts: every run attempt that reserves usage for the
-model writes a usage record of 0 tokens (so usage totals don't change) before its first call, and the cap counts
-the workspace's records since midnight UTC, so a call that fails without reporting usage, and each retry, count too. At the cap, runs that need the model end Skipped (never
-failing) and keep their change, which runs the next day; Update now on them is refused with 402 `limit-reached`
-(`limit: "model_calls_per_day"`); Watch sections and the built-in Add new items format still run. Notifications (changes waiting, stale, failing) go to
+
+Each worker allows 50 model runs a day per requesting person and section, or per section alone for scheduled runs.
+Attempts count once they reserve usage. Separately, `LiveSections:MaxModelCallsPerWorkspacePerDay` caps the workspace's
+model calls across all workers and restarts. Arxtic counts each call from a section run or weekly check in the database
+before making it, including retries and calls that fail. The count starts over at midnight UTC. Both limits are waived
+when Accounts includes unlimited `usage` in the workspace's [operator grant](workspaces.md#usage).
+
+At the daily call cap, runs that need the model end Skipped and keep their change for the next day. Update now returns
+402 `limit-reached` (`limit: "model_calls_per_day"`). Watch sections and the built-in Add new items format still run.
+Notifications (changes waiting, stale, failing) go to
 whoever created the section and the document, and are shown while they can edit content.
 Changing a section's instruction, mode, add position or inputs runs it once more at its rhythm, charged to the
 editor; a Watch section only notes its new inputs. A run supersedes only its own section's earlier suggestions, never
@@ -1052,6 +1054,9 @@ reports `settings.assistant`.
 | `Assistant:MaxModelCallsPerWorkspacePerDay` | `500` | The assistant's model calls per workspace per UTC day, failed calls and repairs included, counted apart from live sections' cap; then 402 `limit-reached`. `0` means no cap; up to 1,000,000 |
 | `Assistant:MaxConcurrentRuns` | `4` | Requests running at once per API process; up to three times as many more wait, and past that a request gets 429. 1 to 64 |
 | `Assistant:SourceTokenBudget` | `6000` | Tokens one source, or one page of a document, adds to the prompt; longer ones are read a part at a time. 500 to 200,000 |
+
+For a workspace with unlimited `usage` in its [operator grant](workspaces.md#usage), the hourly request limit and daily model call cap
+do not apply. The one-request-at-a-time rule, queue size and per-request limits still apply.
 
 Each request also ends within 120 seconds, a prompt is at most 4,000 characters, a selection at most 40 blocks,
 and each call asks for at most 16,384 output tokens. Requests left running by a stopped API process are marked

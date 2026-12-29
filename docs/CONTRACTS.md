@@ -1066,6 +1066,8 @@ public sealed record SourceItem(string Key, string? Title, string? Url, DateTime
   given back (a first fill becomes a pending change with its requester), so it runs once AI is available; the rhythm
   sweep leaves such sections out meanwhile, so nothing loops. Watch and built-in Add new items runs don't need the
   model and are unaffected.
+- **Unlimited usage.** When `WorkspaceEntitlements.UsageUnlimited` is true, both the worker's rate limit and
+  the workspace's daily call cap below are waived. Per-run checks and the `ai` feature gate still apply.
 - **Rate limit:** 50 model runs a day per requesting user and section, or per section for runs nobody requested,
   counted in each worker process's memory (a known limit: with several workers, each counts its own). Every attempt
   counts once it holds usage, before any model call, so failed calls and retries count.
@@ -2958,7 +2960,8 @@ running a section with automatic changes requires Apply as well as Manage.
   running request, or a full queue → 429 `rate-limited` with `Retry-After` (a second running request's problem names the
   running one, `runId` and `documentId`, when it is in this workspace); `Assistant:MaxModelCallsPerWorkspacePerDay`
   (500, every call counted before it is made, apart from the section runs' cap) → 402 `limit-reached`
-  with `limit: "assistant_model_calls_per_day"`.
+  with `limit: "assistant_model_calls_per_day"`. A workspace with `UsageUnlimited` skips the hourly and daily
+  limits. The running request and queue checks still apply.
 - **Metering.** Before each call, `ai_tokens` is held (the prompt's characters / 4 plus 16,384, operation
   `assistant-run:{id}:{n}`) and the call counted. What the calls used is charged once the request gave the person
   something: its answer, or the part of it they saw before it was stopped or failed. A request that gave nothing costs
@@ -4429,7 +4432,7 @@ document_passages                    deleted with the document
   and title aren't embedded yet are sent. A change of the model or its size embeds everything again. A failure puts the
   document off (15 minutes, doubling to a day) and ends the round. A document is held and charged as a whole, once it is stored,
   to whoever edited it last; when the hold is refused, the document is put off and the round goes on with the next workspace. A
-  workspace has 500 calls a day (`ModelCallCaps.SearchCap`), each of up to 64 passages.
+  workspace has 500 calls a day (`ModelCallCaps.SearchCap`) unless it has `UsageUnlimited`. Each call takes up to 64 passages.
 - **What is sent** to the embedding provider: titles, accepted text, and what people search for. Never comments, pending
   suggestions, files or earlier versions, and nothing of a workspace without `ai`.
 - **`GET search?…&related=true`** (C12) answers the documents whose best passage is at least `Retrieval:MinSimilarity`

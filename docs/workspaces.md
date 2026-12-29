@@ -242,7 +242,16 @@ Arxtic meters one thing:
 A run or an answer that fails costs nothing. An answer that was cut off costs
 what the person got to see. The daily caps on model calls
 (`LiveSections:MaxModelCallsPerWorkspacePerDay`,
-`Assistant:MaxModelCallsPerWorkspacePerDay`) count every call.
+`Assistant:MaxModelCallsPerWorkspacePerDay`) count every call, including retries and failed calls.
+
+**Operator workspaces.** For a workspace created and still owned by someone listed in Accounts' `Operator:Unlimited`,
+the product grant can include `usage` in its `unlimited` list. Arxtic then skips the hourly assistant request limit,
+the daily section run limit and the daily model call caps for sections, weekly checks, the assistant and document
+embedding. Permissions, the `ai` feature, one assistant request at a time and per-request limits still apply.
+Turning off billing can give everyone unlimited included usage, but that alone leaves these AI limits in place.
+
+For a plan without a monthly download limit, the operator can still [limit downloads per visitor](shared-settings.md#server)
+with `RateLimits:VisitorDownloadsMb`.
 
 **Attribution.** A run is attributed to the member who asked for it (Update
 now, a change to the section's settings, creating the section, for its

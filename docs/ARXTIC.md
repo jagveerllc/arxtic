@@ -186,13 +186,13 @@ workspace's plan includes it. It has four modes:
 up to five of the project's sources. The document opens with the draft as one suggestion to accept, and the Assistant
 tab shows the live sections it proposes. A draft that fails says why and offers to open the empty document it left.
 
-What the assistant changes is always a **suggestion**, never a direct edit, shown in the Changes tab as "Arxtic for
-<person>" with a card in the Assistant tab (**Accept**, **Reject**, **Show**, and notes on edits it couldn't make). It
+What the assistant changes is always a **suggestion**, never a direct edit, shown in the Changes tab as
+`Arxtic for <person>` with a card in the Assistant tab (**Accept**, **Reject**, **Show**, and notes on edits it couldn't make). It
 never replaces anyone's pending suggestion. **Stop** cancels a request, and **Try again** repeats one that failed. The conversation, and a request still running
 with its **Stop**, stay while the person uses another tab or closes the panel; leaving or reloading the document
 starts over. A request reads only what the person can read, through the read tools above (it has no way to change
-anything itself and doesn't fetch the web), and ends within two minutes. Each person may make 30 requests an hour, one
-at a time; a workspace's assistant makes at most 500 model calls a day, apart from the live sections' cap. Its model
+anything itself and doesn't fetch the web), and ends within two minutes. Each person can run one request at a time.
+The defaults are 30 requests per person per hour and 500 assistant model calls per workspace per day. Its model
 calls are metered like a live section's ([Metering](#metering)).
 
 If the server offers more than one AI model, the assistant, **Draft with the assistant** and **Ask** show a **Model**
@@ -213,8 +213,8 @@ A follow-up continues the conversation; **New conversation** starts over, and th
 until they ask one. An answer's address (`?run=`) opens it again later.
 
 It reads only what every member can open (documents outside the trash, never another workspace's) and nothing on the
-web, so guests and Viewers can't ask (Viewers see why). Questions are assistant requests: they count against the same
-30 an hour, one at a time, and the workspace's daily model calls, and are metered the same way. Operators can turn it
+web, so guests and Viewers can't ask (Viewers see why). Questions share the assistant's request limits,
+model call budget and [metering](#metering). Operators can turn it
 off alone (`Answers:Enabled`). Agents get the same search as the MCP tool `find_passages`, which returns the passages
 without asking a model.
 
@@ -406,6 +406,9 @@ images) on every store, and the API and worker read that. The schema, Markdown d
 | `/p/:token` | A public page: no sign-in, outside the app |
 
 ## Limits worth knowing
+
+These are the default limits. The [operator grant](workspaces.md#usage) can lift the hourly assistant
+request limit and daily AI limits. It leaves the limits on each request and on concurrent requests in place.
 
 | What | Limit |
 |---|---|

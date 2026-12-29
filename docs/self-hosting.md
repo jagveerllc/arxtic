@@ -17,9 +17,23 @@ instance's name and look, proxies) and [configuration.md](configuration.md) (eve
 | Collab | `arxtic-collab` | Document editing over WebSockets on `/collab` (port 8080), and an internal API (port 8081). Always one replica |
 | PostgreSQL | your own, or the chart's `postgres:17-alpine` | Holds everything, uploaded files too unless you use [an object store](configuration.md#file-storage) |
 
-Get the shared packages first, as the repository's README says. Then build the three images from the repository root with
-`docker/<component>.Dockerfile` and push them under one tag to a registry your cluster can read, or use the published ones if you
-have access to them. Run all three at the same version.
+Run all components at the same version. If you have access to the published images, you can use them directly.
+To build your own, run the following from the repository root. The Dockerfiles install their dependencies.
+Replace the example registry and `X.Y.Z` with a registry your cluster can read and the version you are building.
+
+```bash
+(
+  set -e
+  prefix=registry.example.com/team/images
+  version=X.Y.Z
+  for component in backend frontend collab
+  do
+    image="$prefix/arxtic-$component:$version"
+    docker build -f "docker/$component.Dockerfile" --build-arg VERSION="$version" -t "$image" .
+    docker push "$image"
+  done
+)
+```
 
 ## Prepare Accounts
 
@@ -68,7 +82,7 @@ ingress:
   enabled: true
   className: nginx
   annotations:
-    nginx.ingress.kubernetes.io/proxy-body-size: 16m
+    nginx.ingress.kubernetes.io/proxy-body-size: 101m
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-buffering: "off"
@@ -87,13 +101,18 @@ networkPolicy:
   enabled: true
 ```
 
+Save the edited values as `my-values.yaml`. Use the same registry, repository prefix and tag as the images above.
+The chart in this checkout has a placeholder `appVersion`, so set `image.tag` explicitly.
+Before installing, create the namespace if needed (`kubectl create namespace arxtic`), prepare the external
+database and [create the Secret](#secrets) in that namespace. The migration Job needs the password at install time.
+
 ```bash
-helm install arxtic ./charts/arxtic --namespace arxtic --create-namespace --wait --values my-values.yaml
+helm install arxtic ./charts/arxtic --namespace arxtic --wait --values my-values.yaml
 helm test arxtic --namespace arxtic
 ```
 
 To scale by load, set `replicaCount: null` and add a HorizontalPodAutoscaler of your own under `extraObjects`. Scale the
-worker on its queue (`arxtic.job.queue.oldest_wait`) rather than on CPU. A stopping pod keeps answering for `shutdownDelaySeconds` (60)
+worker on its queue (`arxtic.job.queue.oldest_wait`) rather than on CPU. On Kubernetes 1.30 or later a stopping pod keeps answering for `shutdownDelaySeconds` (60)
 while the load balancer drains it: raise it, and `terminationGracePeriodSeconds`, if yours takes longer.
 
 **The database.** PostgreSQL 16 or later (17 recommended) with a user that owns the database. Without
@@ -134,12 +153,17 @@ Connected accounts' tokens, hook secrets, inbound addresses, channels' URLs and 
 
 ## Routing
 
+The web app asks search engines to leave its pages out of results with `noindex, follow`.
+[Public pages](sharing.md) also request `nofollow`. Anyone with a public link can still open it.
+
 The chart's Ingress (`ingress.enabled`) or HTTPRoute (`httpRoute.enabled`) sends `/api`, exactly `/mcp` and the prefix
 `/.well-known/oauth-protected-resource` to the API, exactly `/collab` to the collab service, and the rest to the
 frontend. Nothing may route to the collab service's port 8081. Whatever is in front has to allow:
 
-- request bodies of 16 MB (and `Archives:MaxImportBytes`, 100 MiB, for zip imports);
-- unbuffered, long responses on `/api/jobs/{id}/stream` and `/mcp`;
+- request bodies of 16 MiB for regular uploads. For zip imports, allow a little more than
+  `Archives:MaxImportBytes` for the multipart form. The default 100 MiB zip needs a 101 MiB proxy limit.
+  When the frontend proxies requests, adjust `frontend.archiveMaxBodySize` too.
+- unbuffered, long responses on `/api/jobs/{id}/stream`, `/api/workspaces/{slug}/assistant/runs/{runId}/stream` and `/mcp`
 - WebSockets on `/collab` that stay open for an hour. On GKE's Gateway that is a `GCPBackendPolicy` with
   `timeoutSec: 3600` for the collab Service, which `extraObjects` can create;
 - request headers of 32 KB: access tokens with the `workspaces` claim reach about 13 KB (ingress-nginx:
@@ -291,16 +315,32 @@ Back up PostgreSQL, and right after it the bucket when `config.storage.provider`
 consistent: documents, versions, suggestions and sections are all in it. Protect backups like secrets, and keep
 `signing-secret` with them.
 
-**Stop the API, the worker and the collab service before you restore**, and ask people to close Arxtic: the collab
-service, and any open editor, would merge its own copy into what you restored.
+For bundled PostgreSQL, take a dump from the database pod.
 
 ```bash
 kubectl -n arxtic exec arxtic-postgresql-0 -- \
   sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --format=custom' > arxtic.dump
+```
 
+**Before restoring**, ask people to close Arxtic. The collab service and open editors could merge their own copies
+into the restored documents. Record the current replica counts, then stop all three services.
+
+```bash
 kubectl -n arxtic scale deploy/arxtic-backend deploy/arxtic-worker deploy/arxtic-collab --replicas=0
+```
+
+Wait for those pods to terminate. Check the database and dump before continuing. This command replaces existing
+objects in the target database with the versions from the dump.
+
+```bash
 kubectl -n arxtic exec -i arxtic-postgresql-0 -- \
-  sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < arxtic.dump
+  sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --exit-on-error' < arxtic.dump
+```
+
+After a successful restore, including the matching bucket if used, return to the previous replica counts.
+This example assumes one of each.
+
+```bash
 kubectl -n arxtic scale deploy/arxtic-backend deploy/arxtic-worker deploy/arxtic-collab --replicas=1
 ```
 
@@ -311,8 +351,10 @@ external database a Job migrates it before the new pods start (`database.migrate
 keeps running and `kubectl -n arxtic logs job/arxtic-migrate` says why. With the bundled one the API migrates as it
 starts. Migrations only move forward: `helm rollback` doesn't bring the old schema back.
 
-The Job has a service account of its own (`database.migrationJob.serviceAccount.name`, by default
-`<release>-arxtic-migrate`): bind it too when the database needs a cloud identity.
+By default, the chart creates a service account for the migration Job (`arxtic-migrate` in this example).
+Set its name with `database.migrationJob.serviceAccount.name`. With `serviceAccount.create=false`, the Job uses
+the app's service account unless you give it a separate name. Grant the Job's account access if the database
+requires a cloud identity.
 
 ## Google Analytics
 

@@ -43,7 +43,7 @@ flowchart LR
 
 ## Run it on your computer
 
-You need Docker with Compose v2, Make and Node.js 22.22.3 or newer (22.x). Arxtic runs next to
+You need Docker with Compose v2, Make and Node.js 22.22.3+ (22.x) or 24.15+ (24.x). Arxtic runs next to
 [Accounts](https://github.com/jagveerllc/accounts), which signs people in and keeps their teams and plans, so its
 repository starts both:
 
@@ -63,7 +63,7 @@ answers come from a stand-in here. Set `GEMINI_API_KEY` before `make up` for rea
 ## Read on
 
 - [What Arxtic is](docs/ARXTIC.md), with all its guides.
-- [Self-hosting](docs/self-hosting.md) for your team, with Helm, and [every setting](docs/configuration.md).
+- [Self-hosting](docs/self-hosting.md) with Helm, [Arxtic settings](docs/configuration.md) and [shared settings](docs/shared-settings.md).
 - [How the parts talk to each other](docs/CONTRACTS.md), [why it is built this way](docs/DECISIONS.md) and
   [what is still open](docs/FOLLOW-UPS.md).
 - [Changelog](CHANGELOG.md): what changed in each release. [Upgrades](docs/self-hosting.md#upgrades-and-migrations) says how to take one.

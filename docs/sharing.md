@@ -109,8 +109,8 @@ anyone who has it can read the document without signing in.
   (`Public:PollSeconds`) and replaces only what changed, keeping the reader's place. It follows the saved document:
   an accepted suggestion is saved at once and people's typing within 10 seconds, and the page shows either at its
   next check.
-- **It isn't indexed.** Search engines are asked not to index it (an `X-Robots-Tag: noindex, nofollow` header and a
-  `robots` meta tag), it sends no referrer, and it loads nothing from other sites.
+- **Search engines.** The page asks crawlers to leave it out of search results with an `X-Robots-Tag: noindex, nofollow`
+  header and a `robots` meta tag. Anyone with the link can still read it. It sends no referrer and loads nothing from other sites.
 - **Ending it.** Unpublishing ends it at once; publishing again makes a new address. The page also stops while the
   document is in the trash, when the workspace is deleted, or when the plan no longer includes `public_pages`, and
   anyone who opens it then sees that it isn't available.

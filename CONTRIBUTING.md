@@ -14,8 +14,8 @@ features are all welcome. By participating you agree to the
 
 ## Development setup
 
-Use the .NET 10 SDK, Node.js 22 (22.22.3 or newer in the 22.x line) and
-Docker with Compose v2.
+Use the .NET 10 SDK, Node.js 22.22.3+ (22.x) or 24.15+ (24.x),
+Make and Docker with Compose v2.
 
 Arxtic runs with Accounts, so development uses Accounts' development stack: with
 its checkout next to this one, everything but Arxtic runs in containers and
@@ -42,9 +42,9 @@ Useful commands:
 
 | Task | Command |
 |---|---|
-| Main test suites | `./test.sh` (backend, frontend, collab service, stub model) |
+| Main test suites | `./test.sh` (backend, doc-core, frontend, collab service, stub model and connector stub) |
 | Backend tests | `cd backend && dotnet test` |
-| Frontend lint / tests / build | `cd spa/arxtic && npm run lint && npm run format:check && npm run i18n:check && npm test -- --watch=false && npm run build` |
+| Frontend checks and build | `cd spa/arxtic && npm ci && npm run lint && npm run format:check && npm run typecheck && npm run i18n:check && npm test -- --watch=false && npm run build` |
 | doc-core lint / typecheck / tests | `cd packages/doc-core && npm run lint && npm run typecheck && npm test` |
 | Collab lint / typecheck / tests | `cd collab && npm run lint && npm run typecheck && npm test` (build doc-core first; with `ARXTIC_TEST_POSTGRES` set it also runs its integration tests) |
 | Connector stub tests | `cd test/connector-stub && npm test` |
