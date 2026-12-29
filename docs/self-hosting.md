@@ -314,6 +314,20 @@ starts. Migrations only move forward: `helm rollback` doesn't bring the old sche
 The Job has a service account of its own (`database.migrationJob.serviceAccount.name`, by default
 `<release>-arxtic-migrate`): bind it too when the database needs a cloud identity.
 
+## Google Analytics
+
+Google Analytics 4 (GA4) is **off by default**. To count the actions below, use your own web stream and
+[configure the API and website consent flow](shared-settings.md#google-analytics). The API counts successful actions by
+signed-in visitors who opted in. The first eligible action also sends `activation`.
+
+These events are separate from the API and worker [OpenTelemetry metrics](configuration.md#telemetry).
+
+| Event | When Arxtic counts it |
+| --- | --- |
+| `document_created` | Someone creates a document |
+| `source_connected` | Someone adds or uploads a source |
+| `collaboration_enabled` | Someone shares a document with a person or a group |
+
 ## Monitoring
 
 The API, the worker and the collab service log one JSON object per line, with `time`, `severity` and `message`. An `ERROR`

@@ -3,14 +3,16 @@ title: Configuration reference
 description: "Every setting of the API, the worker, the collab service and the web app, with its Helm and Compose names."
 ---
 
-Arxtic is configured at runtime. The backend uses standard ASP.NET Core
-configuration; the web app has no build-time settings and reads what it needs
-from the backend (`GET /api/config`). Everything below applies to both the
-API and the worker, which run from the same image.
+Arxtic is configured at runtime. The backend uses standard ASP.NET Core configuration.
+The web app reads its settings from the backend (`GET /api/config`). The API and the worker
+run from the same image.
 
 Accounts, this instance's name and look, the links and menus, the proxies in
 front and the request limits work the same in every app of the family: they
 are in [Shared settings](shared-settings.md). This page has Arxtic's own.
+
+[Google Analytics](shared-settings.md#google-analytics) is optional and off by default. Set `Analytics:*` only
+on the API. The [self-hosting guide](self-hosting.md#google-analytics) lists the events.
 
 The pages of the menu, for [`Navigation:Order` and `Hidden`](shared-settings.md#links-and-menus), are `home`, `review`, `ask`,
 `search`, `sources`, `templates`, `trash`, `shared` and `notifications`. `Navigation:LandingPage` takes `search`, `sources`,
