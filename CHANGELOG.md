@@ -4,6 +4,12 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## 0.43.2 (2026-12-30)
+
+- The account menu has one link to Accounts, **Account**. Billing and usage are in the menu of the page it opens.
+- What offers a larger plan leads to the page in Accounts where plans are compared. This needs Accounts 0.43.0: update it first.
+- The shared packages are 0.1.9.
+
 ## 0.43.1 (2026-12-29)
 
 - The footer ends with Terms, Privacy, Support and Preferences, in that order. Preferences was "Analytics preferences".
