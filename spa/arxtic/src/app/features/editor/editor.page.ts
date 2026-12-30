@@ -780,7 +780,8 @@ export class EditorPageComponent {
   private pendingSwap: PendingSwap | null = null;
   /** A quiet re-read of the document after the level changed, at most one at a time. */
   private refreshing = false;
-  private headerRefresh = 0;
+  private headerReads: { current: DocumentDetail; requested: number; applied: number } | null =
+    null;
 
   constructor() {
     this.restorePrefs();
@@ -1283,7 +1284,10 @@ export class EditorPageComponent {
         if (this.pendingSwap !== pending) return;
         pending.cancel();
         this.pendingSwap = null;
-        this.swap(old, session, editor, detail);
+        // A header refresh can finish while the new reader is syncing. Only an access
+        // change with a fresh document should replace what's on the page.
+        const latest = detail === current ? (this.document() ?? detail) : detail;
+        this.swap(old, session, editor, latest);
       };
       if (!old.loaded()) return swap();
       watch = effect(
@@ -1381,6 +1385,7 @@ export class EditorPageComponent {
     this.editor.set(null);
     this.session.set(null);
     this.document.set(null);
+    this.headerReads = null;
     this.modeBusy.set(false);
     this.sharing.set(false);
     this.findOpen.set(false);
@@ -1736,12 +1741,19 @@ export class EditorPageComponent {
   private refreshHeader(): void {
     const document = this.document();
     if (!document || this.phase() !== 'ready') return;
-    const refresh = ++this.headerRefresh;
+    // Overlapping reads can replace one another, but never a local save or a new session.
+    if (this.headerReads?.current !== document)
+      this.headerReads = { current: document, requested: 0, applied: 0 };
+    const reads = this.headerReads;
+    const request = ++reads.requested;
     this.documentApi.document(document.id, { quiet: true }).subscribe({
       next: (now) => {
-        if (refresh !== this.headerRefresh) return;
-        // A save may still be pending, or may already have replaced the document that was read.
-        if (this.document() === document && !this.documentHeader()?.unsaved()) this.onChanged(now);
+        if (request <= reads.applied || this.document() !== reads.current) return;
+        // A failed request must not disqualify the last successful response.
+        reads.applied = request;
+        if (this.documentHeader()?.unsaved()) return;
+        this.onChanged(now);
+        reads.current = this.document()!;
       },
       error: () => undefined,
     });

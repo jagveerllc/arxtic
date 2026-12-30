@@ -635,6 +635,37 @@ describe('EditorPageComponent', () => {
     view.fixture.destroy();
   });
 
+  it.each([true, false])(
+    'uses the last successful visibility refresh when the newer read fails (failure first: %s)',
+    async (failureFirst) => {
+      const view = await render();
+      document.dispatchEvent(new Event('visibilitychange'));
+      const older = view.http.expectOne({ method: 'GET', url: DOC });
+      document.dispatchEvent(new Event('visibilitychange'));
+      const newer = view.http.expectOne({ method: 'GET', url: DOC });
+      const fail = () => newer.flush(null, { status: 503, statusText: 'Unavailable' });
+      if (failureFirst) fail();
+      older.flush(testDocumentDetail({ id: 'd1', title: 'Renamed' }));
+      if (!failureFirst) fail();
+      await view.settle();
+      expect(view.q<HTMLTextAreaElement>('document-title')!.value).toBe('Renamed');
+      view.fixture.destroy();
+    }
+  );
+
+  it('ignores a visibility refresh that arrives after a newer successful refresh', async () => {
+    const view = await render();
+    document.dispatchEvent(new Event('visibilitychange'));
+    const older = view.http.expectOne({ method: 'GET', url: DOC });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const newer = view.http.expectOne({ method: 'GET', url: DOC });
+    newer.flush(testDocumentDetail({ id: 'd1', title: 'Newer' }));
+    older.flush(testDocumentDetail({ id: 'd1', title: 'Older' }));
+    await view.settle();
+    expect(view.q<HTMLTextAreaElement>('document-title')!.value).toBe('Newer');
+    view.fixture.destroy();
+  });
+
   it('ignores an earlier visibility refresh that arrives after a successful save', async () => {
     const view = await render();
     document.dispatchEvent(new Event('visibilitychange'));
@@ -1256,6 +1287,12 @@ describe('EditorPageComponent: sessions replaced in place (C17, C18)', () => {
     expect(view.q('editor')!.textContent).toContain('Reader text');
     expect(view.q('save-status')!.textContent).toContain('View only');
 
+    document.dispatchEvent(new Event('visibilitychange'));
+    view.http
+      .expectOne({ method: 'GET', url: DOC })
+      .flush(testDocumentDetail({ id: 'd1', title: 'Renamed', access: 'View' }));
+    await view.settle();
+    expect(view.fixture.componentInstance.document()!.title).toBe('Renamed');
     serverText(next, 'Rebuilt text');
     await next.open('readonly');
     await view.settle();
@@ -1263,6 +1300,7 @@ describe('EditorPageComponent: sessions replaced in place (C17, C18)', () => {
     expect(firstEditor.isDestroyed).toBe(true);
     expect(view.provider.destroyed).toBe(true);
     expect(view.q('editor')!.textContent).toContain('Rebuilt text');
+    expect(view.fixture.componentInstance.document()!.title).toBe('Renamed');
     expect(view.q('editor')!.textContent).not.toContain('Reader text');
     // The page around the editor stayed.
     expect(view.q('panel-history')).toBe(panel);
