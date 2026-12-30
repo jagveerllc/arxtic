@@ -23,6 +23,6 @@
     <EmbeddedResource Include="..\..\templates\samples\*.json" LogicalName="samples.%(Filename)%(Extension)" Visible="false" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.9]" />
+    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.10]" />
   </ItemGroup>
 </Project>

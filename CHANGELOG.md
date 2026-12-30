@@ -4,11 +4,12 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
-## Unreleased
+## 0.43.3 (2026-12-30)
 
 - Saving or discarding edits in one tab keeps unsent changes from another tab on the device.
 - If someone else changed the title or brief, Arxtic waits for your choice before applying later edits to that field. Returning to a tab can no longer replace a newly saved title with an older one.
 - Concurrent AI requests and large documents now respect the workspace's daily call limits.
+- The shared packages are 0.1.10.
 
 ## 0.43.2 (2026-12-30)
 
