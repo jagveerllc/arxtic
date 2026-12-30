@@ -32,11 +32,12 @@ export class KeptEdits {
   /** What {@link Y.mergeUpdates} makes one update of. */
   private updates: Uint8Array[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private seen: Kept[] = [];
   private written: string | null = null;
   private restored: Kept[] = [];
   private restoring = false;
   private withheld: Kept[] = [];
+  /** What can still be synced from a draft after its recovery text has been dismissed. */
+  private readonly afterDismissal = new Map<string, Kept | null>();
   private readonly name: string;
   private document: Y.Doc | null = null;
   private readonly _lost = signal<string[]>([]);
@@ -84,15 +85,16 @@ export class KeptEdits {
     const texts = this.document ? ownTexts(this.document, own) : [];
     this.updates = [own];
     this.written = toBase64(own);
-    this.seen = [...others, { update: this.written, texts }];
-    this.write(this.seen);
-    this._onDevice.set(sameDraft(this.read(), this.seen));
+    const draft = [...others, { update: this.written, texts }];
+    this.write(draft);
+    this._onDevice.set(sameDraft(this.read(), draft));
   }
 
   /** Adds the kept edits to the document, which holds the server's copy by now. True when that changed it. */
   restore(document: Y.Doc): boolean {
     const kept = this.read();
-    this.seen = this.restored = kept;
+    this.restored = kept;
+    this.afterDismissal.clear();
     this.withheld = [];
     this._withheld.set([]);
     if (!kept.length) return false;
@@ -102,9 +104,13 @@ export class KeptEdits {
     this.restoring = true;
     try {
       Y.applyUpdate(document, Y.mergeUpdates(kept.map((part) => fromBase64(part.update))), this);
-      const lost = kept
-        .flatMap((part) => part.texts)
-        .filter(({ runs }) => runs.some((run) => !alive(document, run)));
+      const lost: OwnText[] = [];
+      for (const part of kept) {
+        const missing = part.texts.filter(({ runs }) => runs.some((run) => !alive(document, run)));
+        if (!missing.length) continue;
+        lost.push(...missing);
+        this.afterDismissal.set(part.update, remainingEdits(document, part));
+      }
       this.lose(lost);
       if (changed && !this.updates.length) this._onDevice.set(true);
     } catch {
@@ -127,13 +133,16 @@ export class KeptEdits {
     const refused = [...this.updates, ...this.restored.map((part) => fromBase64(part.update))];
     if (this.document && refused.length)
       this.lose(ownTexts(this.document, Y.mergeUpdates(refused)));
-    this.forget(true);
+    this.forget();
   }
 
   /** The person has seen what was lost. */
   dismissLost(): void {
-    if (this.withheld.length && sameDraft(this.read(), this.withheld))
-      this.drafts.remove(this.name);
+    for (const part of this.withheld) {
+      if (part.texts.length) this.afterDismissal.set(part.update, null);
+    }
+    this.replace(this.afterDismissal);
+    this.afterDismissal.clear();
     this.withheld = [];
     this._withheld.set([]);
     // Only dismiss the refused text this tab actually showed. Another tab may
@@ -163,19 +172,28 @@ export class KeptEdits {
     this.forget();
   }
 
-  private forget(refused = false): void {
+  private forget(): void {
     this.stop();
     this.updates = [];
-    const current = this.seen.length ? this.read() : [];
-    if (current.length && (refused || sameDraft(current, this.seen))) {
-      const sent = new Set(this.restored.map((part) => part.update));
-      if (this.written) sent.add(this.written);
-      const remaining = current.filter((part) => !sent.has(part.update));
-      if (remaining.length < current.length) this.write(remaining);
-    }
+    const sent = new Map<string, null>();
+    for (const part of this.restored) sent.set(part.update, null);
+    if (this.written) sent.set(this.written, null);
+    this.replace(sent);
     this.written = null;
-    this.restored = this.seen = [];
+    this.restored = [];
     this._onDevice.set(false);
+  }
+
+  /** Another tab can add or replace an entry at any time. Change only the exact updates we handled. */
+  private replace(changes: ReadonlyMap<string, Kept | null>): void {
+    if (!changes.size) return;
+    const current = this.read();
+    if (current.some((part) => changes.has(part.update)))
+      this.write(
+        current.flatMap((part) =>
+          changes.has(part.update) ? (changes.get(part.update) ?? []) : part
+        )
+      );
   }
 
   private stop(): void {
@@ -200,6 +218,23 @@ export class KeptEdits {
 
 function sameDraft(left: Kept[], right: Kept[]): boolean {
   return left.length === right.length && left.every((part, i) => part.update === right[i].update);
+}
+
+/** An update waiting entirely on a refused dependency can go. A partially applied update may also
+ * contain valid insertions or deletions that still need confirmation. Keep those edits without
+ * offering the same recovery text next time. */
+function remainingEdits(document: Y.Doc, part: Kept): Kept | null {
+  const { structs, ds } = Y.decodeUpdate(fromBase64(part.update));
+  const applied = (client: number, clock: number) => Y.getState(document.store, client) > clock;
+  const inserted = structs.some(({ id }) => applied(id.client, id.clock));
+  const deleted = [...ds.clients].some(([client, ranges]) =>
+    ranges.some(({ clock }) => applied(client, clock))
+  );
+  if (!inserted && !deleted) return null;
+  const texts = part.texts
+    .map(({ text, runs }) => ({ text, runs: runs.filter((run) => alive(document, run)) }))
+    .filter(({ runs }) => runs.length);
+  return { update: part.update, texts };
 }
 
 /** The blocks `update` put text into, with all their text. */

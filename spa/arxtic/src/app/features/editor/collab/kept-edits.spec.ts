@@ -183,21 +183,27 @@ describe('KeptEdits', () => {
     expect(again.kept.restore(again.doc)).toBe(false);
   });
 
-  it('keeps the edits of two tabs, and one tab never removes what only the other holds', () => {
+  it('retires only the confirmed tab’s update when another tab has written since', () => {
     const { drafts, values } = device();
     const server = document('base');
     const [a, b] = [tab(drafts, server), tab(drafts, server)];
+    a.kept.follow(a.doc);
     a.type('A ');
     a.kept.keep();
     b.type('B ');
     b.kept.keep();
+    Y.applyUpdate(server, Y.encodeStateAsUpdate(a.doc));
     a.kept.confirmed();
     expect(values.size, "B's edits are in it").toBe(1);
 
+    // Somebody else removes the confirmed text. It isn't an unsaved edit to recover.
+    server.getText('t').delete(0, 2);
     const again = tab(drafts, server);
     again.kept.restore(again.doc);
-    expect(again.text()).toContain('A ');
-    expect(again.text()).toContain('B ');
+    expect(again.text()).toBe('B base');
+    expect(again.kept.lost()).toEqual([]);
+    b.kept.confirmed();
+    expect(values.size).toBe(0);
   });
 
   it.each(['confirmed', 'refused'] as const)(
@@ -248,8 +254,8 @@ describe('KeptEdits', () => {
     }
   );
 
-  it('offers recovery text when an edit depends on a refused update', () => {
-    const { drafts } = device();
+  function refusedDependency(withPrefix = false) {
+    const { drafts, values } = device();
     const server = document('base');
     const first = tab(drafts, server);
     first.kept.follow(first.doc);
@@ -258,13 +264,71 @@ describe('KeptEdits', () => {
     const second = tab(drafts, server);
     second.kept.follow(second.doc);
     second.kept.restore(second.doc);
+    if (withPrefix) second.doc.getText('t').insert(second.text().length, ' survives');
     second.type('Other ');
     second.kept.keep();
     first.kept.refused();
+    return { drafts, values, server, second };
+  }
+
+  it('offers recovery text for a refused dependency until it is dismissed', () => {
+    const { drafts, values, server } = refusedDependency();
     const next = tab(drafts, server);
     next.kept.restore(next.doc);
     expect(next.text()).toBe('base');
     expect(next.kept.lost()).toContain('Other Refused base');
+    next.kept.dismissLost();
+    expect(values.size).toBe(0);
+    const again = tab(drafts, server);
+    expect(again.kept.restore(again.doc)).toBe(false);
+    expect(again.kept.lost()).toEqual([]);
+  });
+
+  it('dismisses a blocked update without discarding other tabs’ pending insertions or deletions', () => {
+    const { drafts, server } = refusedDependency();
+    const writer = tab(drafts, server);
+    writer.type('Independent ');
+    writer.kept.keep();
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    expect(next.kept.lost()).toContain('Other Refused base');
+    const later = tab(drafts, server);
+    later.doc.getText('t').delete(3, 1);
+    later.kept.keep();
+    next.kept.dismissLost();
+
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('Independent bas');
+    expect(again.kept.lost()).toEqual([]);
+    expect(again.doc.store.pendingStructs).toBeNull();
+  });
+
+  it('keeps valid changes in a partially restored update when dismissing its blocked text', () => {
+    const { drafts, server } = refusedDependency(true);
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    expect(next.text()).toBe('base survives');
+    expect(next.kept.lost()).toContain('Other Refused base survives');
+    next.kept.dismissLost();
+
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('base survives');
+    expect(again.kept.lost()).toEqual([]);
+  });
+
+  it('never dismisses newer edits from the writer whose blocked text was shown', () => {
+    const { drafts, server, second } = refusedDependency();
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    second.type('New ');
+    second.kept.keep();
+    next.kept.dismissLost();
+
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.kept.lost()).toContain('New Other Refused base');
   });
 
   it('keeps an independent deletion when another tab’s deletion is refused', () => {
@@ -316,6 +380,28 @@ describe('KeptEdits', () => {
     const next = tab(drafts, server);
     expect(next.kept.restore(next.doc)).toBe(true);
     expect(next.text()).toBe('New Old base');
+  });
+
+  it('discards only the withheld text shown to a reader in a shared draft', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const writer = tab(drafts, server);
+    writer.kept.follow(writer.doc);
+    writer.type('Shown ');
+    writer.kept.keep();
+    const deletion = tab(drafts, server);
+    deletion.doc.getText('t').delete(3, 1);
+    deletion.kept.keep();
+    const reader = tab(drafts, server);
+    reader.kept.withhold();
+    expect(reader.kept.lost()).toEqual(['Shown base']);
+    const later = tab(drafts, server);
+    later.type('Later ');
+    later.kept.keep();
+    reader.kept.dismissLost();
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('Later bas');
   });
 
   it('keeps each tab’s refused text until it was shown and dismissed', () => {
