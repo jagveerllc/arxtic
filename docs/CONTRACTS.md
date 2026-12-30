@@ -466,8 +466,9 @@ The API issues it; the collab service verifies it.
   telling the person, keeping its local edits (they stay in its Y.Doc and sync on reconnect).
 - **Edits kept on the device** (`KeptEdits`). After a second without confirmation, each tab stores its own update and
   recovery text under `document.<id>.entry.<suffix>`. Each write uses a new random 32-digit hexadecimal suffix.
-  The tab verifies a replacement before retiring its older snapshot. If only the difference fits, a `base` field
-  links it to the original snapshot. Dismissing an earlier view preserves the chain needed by newer differences.
+  The tab writes its complete pending update and verifies the new entry before removing its previous snapshot.
+  If a write fails, the editor clears expired entries and retries immediately. If the full replacement still does
+  not fit alongside the older snapshot, that copy stays intact and the editor marks the latest changes unsaved.
   The editor discovers candidate names by suffix. All values go through `DeviceDrafts`, scoped to the person and
   installation, expiring after seven days and cleared at sign-out.
   - A sync that may write merges the snapshots. Confirmation keeps entries with outstanding dependencies.
@@ -476,8 +477,7 @@ The API issues it; the collab service verifies it.
   - Dismissal checks the current document again because missing dependencies can arrive after restore. It discards
     wholly blocked updates, including deletions, and keeps applicable edits until confirmed. For a partially applied
     entry, `<entry name>.ignored` lists dismissed text indexes without rewriting the update. A reader can dismiss
-    the snapshots whose text they saw. Dismissal rechecks for newer differences after removal. If the writer
-    already lost its base, it retries saving the full update immediately, including when the page is closing.
+    the snapshots whose text they saw. A newer save has an independent key and does not depend on that copy.
   - Earlier drafts at `document.<id>` (one update or a list) and `document.<id>.lost` (text list) remain readable
     until handled or expired. Updates in older lists are decoded independently so a damaged one does not prevent
     recovery of the rest. New writes use separate names. Older clients cannot discover the new entries.

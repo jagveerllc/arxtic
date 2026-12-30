@@ -724,7 +724,31 @@ describe('KeptEdits', () => {
     expect(retry.text()).toBe('Later Safe base');
   });
 
-  it('can keep only the difference if there is no room to compact the draft', () => {
+  it('never reports a partial write as safe when only the difference would fit', () => {
+    const { drafts, values } = device();
+    const server = document('base');
+    const writer = tab(drafts, server);
+    writer.type('x'.repeat(128));
+    writer.kept.keep();
+    const [previous] = values.keys();
+    const write = drafts.write;
+    const storage = vi.spyOn(drafts, 'write').mockImplementation((key, value) => {
+      if (JSON.stringify(value).length < 128) write(key, value);
+    });
+    writer.type('New ');
+    writer.kept.keep();
+    expect(writer.kept.onDevice()).toBe(false);
+    expect([...values.keys()]).toEqual([previous]);
+    storage.mockRestore();
+    writer.kept.keep();
+    expect(writer.kept.onDevice()).toBe(true);
+    expect(values.size).toBe(1);
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    expect(next.text()).toBe(writer.text());
+  });
+
+  it('retries the full snapshot on the same close when storage initially refuses it', () => {
     const { drafts, values } = device();
     const server = document('base');
     const writer = tab(drafts, server);
@@ -762,7 +786,7 @@ describe('KeptEdits', () => {
     expect(values.size).toBe(0);
   });
 
-  it('preserves a quota-limited draft when a reader dismisses only its first snapshot', () => {
+  it('keeps later saves independent when a reader dismisses the first snapshot', () => {
     const { drafts } = device();
     const server = document('base');
     const writer = tab(drafts, server);
@@ -788,7 +812,7 @@ describe('KeptEdits', () => {
     expect(next.text()).toBe('Last Third Second First base');
   });
 
-  it('guards the base when a difference is saved during a reader’s dismissal', () => {
+  it('keeps a complete save made during a reader’s dismissal', () => {
     const { drafts, interleave } = device();
     const server = document('base');
     const writer = tab(drafts, server);
@@ -809,7 +833,7 @@ describe('KeptEdits', () => {
     expect(again.text()).toBe('Second First base');
   });
 
-  it('can close immediately after a difference races a reader’s dismissal', () => {
+  it('can close immediately after a retry races a reader’s dismissal', () => {
     const { drafts, values, interleave } = device();
     const server = document('base');
     const writer = tab(drafts, server);

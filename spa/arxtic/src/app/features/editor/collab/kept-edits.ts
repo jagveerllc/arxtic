@@ -16,8 +16,6 @@ interface Kept {
   /** In base64. */
   update: string;
   texts: OwnText[];
-  /** The first snapshot when storage only had room for subsequent differences. */
-  base?: string;
 }
 
 interface Recovery {
@@ -40,7 +38,7 @@ export class KeptEdits {
   private updates: Uint8Array[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly entries: DraftEntries;
-  private written: DraftEntry<Kept>[] = [];
+  private written: DraftEntry<Kept> | null = null;
   private restored: DraftEntry<Kept>[] = [];
   private restoring = false;
   private withheld: DraftEntry<Kept>[] = [];
@@ -90,51 +88,31 @@ export class KeptEdits {
   keep(): void {
     this.stop();
     if (!this.updates.length || this.signingOut()) return;
+    // This writer's previous edits may still be unconfirmed even if another tab
+    // removed its copy. Every replacement must stand on its own at page close.
     const pending = Y.mergeUpdates(this.updates);
-    // Coalesce this tab's changes, keeping the previous snapshot until its replacement is safe.
-    // Keep the entire chain in memory until this writer hears from the server.
-    // Another tab may dismiss a snapshot while we are still typing into it.
-    const previous = this.written;
-    const combined = previous.length ? Y.mergeUpdates([...previous.map(bytes), pending]) : pending;
-    const saved = this.save(combined);
-    if (saved) {
-      this.remove(previous);
-      this.written = [saved];
-    } else if (previous.length) {
-      // Near the quota there may only be room for the difference.
-      const extra = this.save(pending, previous[0].name);
-      if (!extra) return this.failedWrite(pending);
-      this.written = [...previous, extra];
-      if (!previous.every((entry) => this.drafts.read(entry.name))) {
-        // A reader already freed some of our space. Retry now, even on the last
-        // pagehide. Replacing the new difference in place needs no extra slot.
-        const full = this.snapshot(combined);
-        this.drafts.write(extra.name, full);
-        if (this.drafts.read<Kept>(extra.name)?.value.update !== full.update)
-          return this.failedWrite(pending);
-        this.remove(previous);
-        this.written = [{ name: extra.name, value: full }];
-      }
-    } else return this.failedWrite(pending);
-    this.updates = [];
-    this._onDevice.set(true);
-  }
-
-  private save(update: Uint8Array, base?: string): DraftEntry<Kept> | null {
-    return this.entries.append(this.name, this.snapshot(update, base));
-  }
-
-  private snapshot(update: Uint8Array, base?: string): Kept {
-    return {
+    const update = this.written ? Y.mergeUpdates([bytes(this.written), pending]) : pending;
+    const snapshot: Kept = {
       update: toBase64(update),
       texts: this.document ? ownTexts(this.document, update) : [],
-      base,
     };
-  }
-
-  private failedWrite(pending: Uint8Array): void {
-    this.updates = [pending];
-    this._onDevice.set(false);
+    let saved = this.entries.append(this.name, snapshot);
+    if (!saved) {
+      // Reading through DeviceDrafts clears expired copies. Retry synchronously:
+      // the tab may never have another opportunity to write.
+      this.entries.list(this.name);
+      this.entries.list(this.lostName);
+      saved = this.entries.append(this.name, snapshot);
+    }
+    if (!saved) {
+      this.updates = [pending];
+      this._onDevice.set(false);
+      return;
+    }
+    if (this.written) this.remove([this.written]);
+    this.written = saved;
+    this.updates = [];
+    this._onDevice.set(true);
   }
 
   /** Adds the kept edits to the document, which holds the server's copy by now. True when that changed it. */
@@ -183,7 +161,8 @@ export class KeptEdits {
 
   /** The server refused the edits, and would again. */
   refused(): void {
-    const refused = [...this.updates, ...this.written.map(bytes), ...this.restored.map(bytes)];
+    const refused = [...this.updates, ...this.restored.map(bytes)];
+    if (this.written) refused.push(bytes(this.written));
     const lost =
       this.document && refused.length ? ownTexts(this.document, Y.mergeUpdates(refused)) : [];
     this.forget(true);
@@ -200,12 +179,12 @@ export class KeptEdits {
         if (!hasAppliedEdits(document, entry)) {
           this.remove([entry]);
           this.restored = this.restored.filter((part) => part !== entry);
-          this.written = this.written.filter((part) => part.name !== entry.name);
+          if (this.written?.name === entry.name) this.written = null;
         } else this.dismissMissing(entry, document, missing);
       }
     }
     this.recovery = null;
-    this.removeWithheld();
+    this.remove(this.withheld);
     this.withheld = [];
     this._withheld.set([]);
     this.readLosses();
@@ -280,8 +259,9 @@ export class KeptEdits {
         if (retain) waiting.add(entry.name);
       }
     }
-    this.remove([...this.restored, ...this.written].filter(({ name }) => !waiting.has(name)));
-    this.written = [];
+    this.remove(this.restored.filter(({ name }) => !waiting.has(name)));
+    if (this.written && !waiting.has(this.written.name)) this.remove([this.written]);
+    this.written = null;
     this.restored = this.restored.filter(({ name }) => waiting.has(name));
     if (this.recovery) {
       this.recovery.entries = this.recovery.entries.filter(({ entry }) => waiting.has(entry.name));
@@ -301,27 +281,6 @@ export class KeptEdits {
   private stop(): void {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-  }
-
-  /** Dismissing a reader's copy must not break a newer difference stored by the writer. */
-  private removeWithheld(): void {
-    if (!this.withheld.length || this.signingOut()) return;
-    const shown = new Set(this.withheld.map(({ name }) => name));
-    const neededByNewer = (entries: DraftEntry<Kept>[]) =>
-      new Set(entries.filter(({ name }) => !shown.has(name)).map(({ value }) => value.base));
-    const current = this.read();
-    const needed = neededByNewer(current);
-    const removed = current.filter(
-      ({ name, value }) => shown.has(name) && !needed.has(value.base ?? name)
-    );
-    if (!removed.length) return;
-    this.remove(removed);
-    // A writer may have verified a new difference between our scan and the
-    // removal. Restore only the snapshots that newly written difference needs.
-    const raced = neededByNewer(this.read());
-    for (const { name, value } of removed) {
-      if (raced.has(value.base ?? name)) this.drafts.write(name, value);
-    }
   }
 
   private read(): DraftEntry<Kept>[] {
