@@ -5,6 +5,7 @@ using Arxtic.Application.Ai.Sections;
 using Arxtic.Application.Assistant;
 using Arxtic.Domain.Assistant;
 using Arxtic.Domain.LiveSections;
+using Arxtic.Domain.Pipeline;
 using Arxtic.Tests.TestSupport;
 using FluentAssertions;
 using Jagveer.Platform.Runtime.Ai;
@@ -446,6 +447,22 @@ public sealed class AssistantApiTests : IAsyncLifetime
         run.GetProperty("status").GetString().Should().Be("Succeeded");
         _h.Usage.Committed.Select(c => c.Operation).Should().HaveCount(2);
         _h.Runs.Runs.Single().ModelCalls.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task AnotherWorkerUsesTheLastCallWhileReserving_TheAssistantReleasesItsHold()
+    {
+        await using var h = new AssistantApiHarness(new() { ["Assistant:MaxModelCallsPerWorkspacePerDay"] = "1" });
+        var document = await h.DocumentAsync();
+        h.Usage.OnReserve = () =>
+            h.Live.Factory.ModelCalls.Calls[(h.Live.Acme.Id, ModelCaller.Assistant, DateOnly.FromDateTime(DateTime.UtcNow))] = 1;
+
+        var run = await h.RunAsync(h.Member, document, new { prompt = "Hi" });
+
+        run.GetProperty("status").GetString().Should().Be("Failed");
+        run.GetProperty("error").GetString().Should().Contain("1 times today");
+        h.Ai.Requests.Should().BeEmpty();
+        h.Usage.Released.Should().ContainSingle();
     }
 
     [Fact]

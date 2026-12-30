@@ -60,6 +60,9 @@ public interface IDocumentRepository
 
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>Checks and applies a header edit to the latest document while holding its row lock.</summary>
+    Task UpdateHeaderAsync(Document document, Action edit, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Atomically claim one old or stalled deletion, marking it as purging and renewing its lease.
     /// </summary>

@@ -575,6 +575,24 @@ public sealed class SectionRunTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AnotherWorkerUsesTheLastCallWhileReserving_TheRunWaitsAndReleasesItsHold()
+    {
+        _h.Options.MaxModelCallsPerWorkspacePerDay = 1;
+        var section = _h.AddSection([Table], reads: _h.AddSource(Raised));
+        section.MarkInputsChanged(TriggerType.SourceChange, DateTime.UtcNow.AddMinutes(-3), TimeSpan.Zero);
+        _h.Usage.OnReserve = () =>
+            _h.ModelCalls.Calls[(_h.Workspace.Id, ModelCaller.LiveSections, DateOnly.FromDateTime(DateTime.UtcNow))] = 1;
+
+        await _h.RunAsync(section);
+
+        _h.ModelCalls.Calls.Values.Should().Equal(1);
+        _h.Ai.Requests.Should().BeEmpty();
+        _h.Usage.Released.Should().ContainSingle();
+        _h.LastRun(section).Status.Should().Be(SectionRunStatus.Skipped);
+        section.InputsChangedBy.Should().Be(TriggerType.SourceChange);
+    }
+
+    [Fact]
     public async Task AFirstModelCallThatFailsWithoutUsage_StillCountsTowardTheDailyCap()
     {
         _h.Options.MaxModelCallsPerWorkspacePerDay = 1;

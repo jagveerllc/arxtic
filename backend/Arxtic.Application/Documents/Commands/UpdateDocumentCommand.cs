@@ -71,20 +71,24 @@ public sealed class UpdateDocumentCommandHandler(
             var project = await projects.GetByIdAsync(projectId, cancellationToken);
             if (project is null || project.WorkspaceId != caller.Workspace.Id)
                 throw new RuleException(404, "Project not found.");
-            document.MoveTo(project.Id);
         }
 
-        if (request.PreviousTitle is { } title && title != document.Title)
-            throw new DocumentChangedException("Somebody else renamed the document meanwhile.", document.Title);
-        if (request.PreviousBrief is { } brief && brief != (document.Brief ?? ""))
-            throw new DocumentChangedException("Somebody else changed the brief meanwhile.", document.Brief);
+        await documents.UpdateHeaderAsync(document, () =>
+        {
+            if (document.IsTrashed)
+                throw new ConflictException("Restore the document from the trash before changing it.");
+            if (request.PreviousTitle is { } title && title != document.Title)
+                throw new DocumentChangedException("Somebody else renamed the document meanwhile.", document.Title);
+            if (request.PreviousBrief is { } brief && brief != (document.Brief ?? ""))
+                throw new DocumentChangedException("Somebody else changed the brief meanwhile.", document.Brief);
 
-        if (request.Title is not null)
-            document.Rename(request.Title);
-        if (request.Brief is not null)
-            document.SetBrief(request.Brief);
-
-        await documents.SaveChangesAsync(cancellationToken);
+            if (request.ProjectId is { } project && project != document.ProjectId)
+                document.MoveTo(project);
+            if (request.Title is not null)
+                document.Rename(request.Title);
+            if (request.Brief is not null)
+                document.SetBrief(request.Brief);
+        }, cancellationToken);
         return await views.ViewAsync(document, caller.Level, cancellationToken);
     }
 }

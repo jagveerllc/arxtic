@@ -62,7 +62,7 @@ public sealed class DocumentEmbeddingSweep(
                     break;
                 if (time.GetElapsedTime(start) > Round)
                     return;
-                var outcome = await EmbedAsync(workspaceId, due, cancellationToken);
+                var outcome = await EmbedAsync(workspace, due, cancellationToken);
                 if (outcome == Outcome.Failed)
                     return;
                 if (outcome == Outcome.NoUsage)
@@ -73,7 +73,7 @@ public sealed class DocumentEmbeddingSweep(
 
     private enum Outcome { Done, NoUsage, Failed }
 
-    private async Task<Outcome> EmbedAsync(Guid workspaceId, DuePassages due, CancellationToken cancellationToken)
+    private async Task<Outcome> EmbedAsync(Workspace workspace, DuePassages due, CancellationToken cancellationToken)
     {
         var embedding = new DocumentEmbedding(due.DocumentId, embeddings.Model, embeddings.Dimensions, due.ChangedAt);
         var now = time.GetUtcNow().UtcDateTime;
@@ -87,7 +87,7 @@ public sealed class DocumentEmbeddingSweep(
         await using var hold = added.Count == 0
             ? null
             : await meter.HoldAsync(
-                workspaceId, document!.EditedBy, added.Sum(p => AiTokenEstimate.Of(p.Text.Length)), $"document:{due.DocumentId}:{Guid.NewGuid():N}",
+                workspace.Id, document!.EditedBy, added.Sum(p => AiTokenEstimate.Of(p.Text.Length)), $"document:{due.DocumentId}:{Guid.NewGuid():N}",
                 cancellationToken);
         if (added.Count > 0 && hold is null)
         {
@@ -99,7 +99,11 @@ public sealed class DocumentEmbeddingSweep(
         {
             foreach (var batch in added.Chunk(IEmbeddingClient.MaxInputs))
             {
-                await calls.CountAsync(workspaceId, ModelCaller.Search, cancellationToken);
+                if (!await calls.TryCountAsync(workspace, ModelCaller.Search, cancellationToken))
+                {
+                    await passages.PutOffAsync(embedding, time.GetUtcNow().UtcDateTime, cancellationToken);
+                    return Outcome.NoUsage;
+                }
                 var result = await embeddings.EmbedAsync(batch.Select(p => p.Text).ToList(), document!.Title, cancellationToken);
                 used += result.Tokens;
                 for (var i = 0; i < batch.Length; i++)

@@ -39,14 +39,16 @@ public sealed class ModelCallCaps(
     public async Task RequireBelowAsync(Workspace workspace, ModelCaller caller, CancellationToken cancellationToken)
     {
         if (await ReachedAsync(workspace, caller, cancellationToken))
-            throw new LimitReachedException(
-                caller == ModelCaller.Assistant ? "assistant_model_calls_per_day" : "model_calls_per_day", Cap(caller)!.Value,
-                $"{Sentence(caller)} Try again after midnight UTC.") { LinkKeys = [] };
+            throw LimitReached(caller);
     }
 
-    /// <summary>Counts a call that is about to be made.</summary>
-    public Task CountAsync(Guid workspaceId, ModelCaller caller, CancellationToken cancellationToken) =>
-        counter.AddAsync(workspaceId, caller, Today, cancellationToken);
+    /// <summary>Another worker may have used the last call since the initial check.</summary>
+    public Task<bool> TryCountAsync(Workspace workspace, ModelCaller caller, CancellationToken cancellationToken) =>
+        counter.TryAddAsync(workspace.Id, caller, Today, workspace.PlanAt(clock).UsageUnlimited ? null : Cap(caller), cancellationToken);
+
+    public LimitReachedException LimitReached(ModelCaller caller) =>
+        new(caller == ModelCaller.Assistant ? "assistant_model_calls_per_day" : "model_calls_per_day", Cap(caller)!.Value,
+            $"{Sentence(caller)} Try again after midnight UTC.") { LinkKeys = [] };
 
     /// <summary>Why nothing was called at the cap.</summary>
     public string Sentence(ModelCaller caller) =>

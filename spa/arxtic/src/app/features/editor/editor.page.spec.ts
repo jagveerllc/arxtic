@@ -591,6 +591,99 @@ describe('EditorPageComponent', () => {
     view.fixture.destroy();
   });
 
+  it('waits for a choice before submitting later renames queued behind a conflict', async () => {
+    const view = await render({ brief: 'Initial' });
+    const change = (field: string, text: string) => {
+      const input = view.q<HTMLTextAreaElement>(field)!;
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new Event('blur'));
+    };
+    change('document-title', 'First edit');
+    const first = view.http.expectOne({ method: 'PUT', url: DOC });
+    change('document-title', 'Second edit');
+    change('document-brief', 'Updated');
+    change('document-title', 'Latest edit');
+    first.flush(
+      { type: 'document-changed', current: 'Their edit' },
+      { status: 409, statusText: 'Conflict' }
+    );
+    await view.settle();
+    const brief = view.http.expectOne({ method: 'PUT', url: DOC });
+    expect(brief.request.body).toEqual({ brief: 'Updated', previousBrief: 'Initial' });
+    expect(view.q<HTMLTextAreaElement>('document-title')!.value).toBe('Latest edit');
+    expect(view.q('document-changed')!.textContent).toContain('Their edit');
+    view.q<HTMLButtonElement>('use-theirs')!.click();
+    brief.flush(testDocumentDetail({ id: 'd1', title: 'Their edit', brief: 'Updated' }));
+    await view.settle();
+    view.http.expectNone({ method: 'PUT', url: DOC });
+    expect(view.q<HTMLTextAreaElement>('document-title')!.value).toBe('Their edit');
+    expect(view.fixture.componentInstance.unsaved()).toBe(false);
+    view.fixture.destroy();
+  });
+
+  it('uses the latest visibility refresh even when the older request finishes first', async () => {
+    const view = await render();
+    document.dispatchEvent(new Event('visibilitychange'));
+    const older = view.http.expectOne({ method: 'GET', url: DOC });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const newer = view.http.expectOne({ method: 'GET', url: DOC });
+    older.flush(testDocumentDetail({ id: 'd1', title: 'Older' }));
+    newer.flush(testDocumentDetail({ id: 'd1', title: 'Newer' }));
+    await view.settle();
+    expect(view.q<HTMLTextAreaElement>('document-title')!.value).toBe('Newer');
+    view.fixture.destroy();
+  });
+
+  it.each([true, false])(
+    'uses the last successful visibility refresh when the newer read fails (failure first: %s)',
+    async (failureFirst) => {
+      const view = await render();
+      document.dispatchEvent(new Event('visibilitychange'));
+      const older = view.http.expectOne({ method: 'GET', url: DOC });
+      document.dispatchEvent(new Event('visibilitychange'));
+      const newer = view.http.expectOne({ method: 'GET', url: DOC });
+      const fail = () => newer.flush(null, { status: 503, statusText: 'Unavailable' });
+      if (failureFirst) fail();
+      older.flush(testDocumentDetail({ id: 'd1', title: 'Renamed' }));
+      if (!failureFirst) fail();
+      await view.settle();
+      expect(view.q<HTMLTextAreaElement>('document-title')!.value).toBe('Renamed');
+      view.fixture.destroy();
+    }
+  );
+
+  it('ignores a visibility refresh that arrives after a newer successful refresh', async () => {
+    const view = await render();
+    document.dispatchEvent(new Event('visibilitychange'));
+    const older = view.http.expectOne({ method: 'GET', url: DOC });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const newer = view.http.expectOne({ method: 'GET', url: DOC });
+    newer.flush(testDocumentDetail({ id: 'd1', title: 'Newer' }));
+    older.flush(testDocumentDetail({ id: 'd1', title: 'Older' }));
+    await view.settle();
+    expect(view.q<HTMLTextAreaElement>('document-title')!.value).toBe('Newer');
+    view.fixture.destroy();
+  });
+
+  it('ignores an earlier visibility refresh that arrives after a successful save', async () => {
+    const view = await render();
+    document.dispatchEvent(new Event('visibilitychange'));
+    const refresh = view.http.expectOne({ method: 'GET', url: DOC });
+    const title = view.q<HTMLTextAreaElement>('document-title')!;
+    title.value = 'Updated';
+    title.dispatchEvent(new Event('input'));
+    title.dispatchEvent(new Event('blur'));
+    view.http
+      .expectOne({ method: 'PUT', url: DOC })
+      .flush(testDocumentDetail({ id: 'd1', title: 'Updated' }));
+    await view.settle();
+    refresh.flush(testDocumentDetail({ id: 'd1', title: 'Stale' }));
+    await view.settle();
+    expect(title.value).toBe('Updated');
+    view.fixture.destroy();
+  });
+
   it('shows both versions of a brief that somebody else changed meanwhile, and saves the chosen one', async () => {
     const view = await render({ brief: 'Old' });
     const page = view.fixture.componentInstance;
@@ -1194,6 +1287,12 @@ describe('EditorPageComponent: sessions replaced in place (C17, C18)', () => {
     expect(view.q('editor')!.textContent).toContain('Reader text');
     expect(view.q('save-status')!.textContent).toContain('View only');
 
+    document.dispatchEvent(new Event('visibilitychange'));
+    view.http
+      .expectOne({ method: 'GET', url: DOC })
+      .flush(testDocumentDetail({ id: 'd1', title: 'Renamed', access: 'View' }));
+    await view.settle();
+    expect(view.fixture.componentInstance.document()!.title).toBe('Renamed');
     serverText(next, 'Rebuilt text');
     await next.open('readonly');
     await view.settle();
@@ -1201,6 +1300,7 @@ describe('EditorPageComponent: sessions replaced in place (C17, C18)', () => {
     expect(firstEditor.isDestroyed).toBe(true);
     expect(view.provider.destroyed).toBe(true);
     expect(view.q('editor')!.textContent).toContain('Rebuilt text');
+    expect(view.fixture.componentInstance.document()!.title).toBe('Renamed');
     expect(view.q('editor')!.textContent).not.toContain('Reader text');
     // The page around the editor stayed.
     expect(view.q('panel-history')).toBe(panel);

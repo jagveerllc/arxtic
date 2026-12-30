@@ -419,7 +419,8 @@ public sealed class AssistantRunner(
             _holds.Add(await usage.ReserveTokensAsync(
                 workspace, user.Sub, expected, $"assistant-run:{run.Id}:{_holds.Count + 1}", cancellationToken));
             cancellationToken.ThrowIfCancellationRequested();
-            await modelCalls.CountAsync(workspace.Id, caller, cancellationToken);
+            if (!await modelCalls.TryCountAsync(workspace, caller, cancellationToken))
+                throw modelCalls.LimitReached(caller);
 
             AiUsage? used = null;
             try

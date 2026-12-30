@@ -281,6 +281,8 @@ public sealed class SectionRunner(
         await using var draft = await writer.WriteAsync(
             new SectionAssignment(section, document, run, job.RequestedByUserId, state.Scope!, projection, blocks, gathered, mode, items, firstFill, state.SuggestOnly),
             cancellationToken);
+        if (draft.WaitForAi is { } reason)
+            return Outcome.WaitForAi(reason);
         state.StillRejected = draft.StillRejected;
         if (draft.Nothing is { } nothing)
             return Outcome.NoChange(nothing, gathered.Hash);

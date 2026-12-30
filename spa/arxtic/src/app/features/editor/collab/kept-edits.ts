@@ -1,6 +1,7 @@
 import { computed, signal, type Signal } from '@angular/core';
 import type { DeviceDrafts } from '@jagveerllc/platform/auth';
 import * as Y from 'yjs';
+import { DraftEntries, type DraftEntry } from './draft-entries';
 
 /** How long an edit waits for the server's word before it is kept on the device: with a connection, none is. */
 export const KEEP_AFTER_MS = 1000;
@@ -17,11 +18,16 @@ interface Kept {
   texts: OwnText[];
 }
 
+interface Recovery {
+  entry: DraftEntry<Kept>;
+  missing: OwnText[];
+}
+
 /**
  * The edits of one document that the server hasn't confirmed, kept on this device until it has. When the tab closes
  * without a connection, the document gets them the next time the person opens it here.
  *
- * Tabs with the same document share one draft. Each adds what it finds there, and removes only what it has seen.
+ * Each tab writes its own snapshots. A confirmation or refusal retires only snapshots this tab submitted.
  *
  * Words typed into a block that somebody else moved or made something else meanwhile (Yjs writes a new block then)
  * have no place to go. Such a block is kept as the person had it, in {@link lost}, until they have seen it. So are the
@@ -31,8 +37,13 @@ export class KeptEdits {
   /** What {@link Y.mergeUpdates} makes one update of. */
   private updates: Uint8Array[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
-  /** The draft as this tab last wrote or read it. */
-  private seen: string | null = null;
+  private readonly entries: DraftEntries;
+  private written: DraftEntry<Kept> | null = null;
+  private restored: DraftEntry<Kept>[] = [];
+  private restoring = false;
+  private withheld: DraftEntry<Kept>[] = [];
+  private recovery: { document: Y.Doc; entries: Recovery[] } | null = null;
+  private losses: DraftEntry<string[]>[] = [];
   private readonly name: string;
   private document: Y.Doc | null = null;
   private readonly _lost = signal<string[]>([]);
@@ -48,10 +59,12 @@ export class KeptEdits {
     private readonly drafts: DeviceDrafts,
     documentId: string,
     /** Signing out removes the person's drafts: none is written after that. */
-    private readonly signingOut: Signal<boolean>
+    private readonly signingOut: Signal<boolean>,
+    keys?: () => string[]
   ) {
     this.name = `document.${documentId}`;
-    this._lost.set(drafts.read<string[]>(this.lostName)?.value ?? []);
+    this.entries = new DraftEntries(drafts, keys);
+    this.readLosses();
   }
 
   private get lostName(): string {
@@ -65,6 +78,8 @@ export class KeptEdits {
 
   /** An edit made here. */
   add(update: Uint8Array): void {
+    // Re-saving another tab's restored update as ours would bring it back after that tab's refusal.
+    if (this.restoring) return;
     this.updates.push(update);
     this.timer ??= setTimeout(() => this.keep(), KEEP_AFTER_MS);
   }
@@ -73,82 +88,194 @@ export class KeptEdits {
   keep(): void {
     this.stop();
     if (!this.updates.length || this.signingOut()) return;
-    const other = this.read();
-    const own = Y.mergeUpdates(this.updates);
-    const merged = other ? Y.mergeUpdates([fromBase64(other.update), own]) : own;
-    const texts = this.document ? ownTexts(this.document, merged) : [];
-    // What another tab wrote isn't in this one's document.
-    const others = other?.texts.filter(({ runs }) => !runs.every((run) => this.has(run))) ?? [];
-    this.updates = [merged];
-    this.seen = toBase64(merged);
-    this.drafts.write(this.name, { update: this.seen, texts: [...others, ...texts] });
-    this._onDevice.set(this.read()?.update === this.seen);
+    // This writer's previous edits may still be unconfirmed even if another tab
+    // removed its copy. Every replacement must stand on its own at page close.
+    const pending = Y.mergeUpdates(this.updates);
+    const update = this.written ? Y.mergeUpdates([bytes(this.written), pending]) : pending;
+    const snapshot: Kept = {
+      update: toBase64(update),
+      texts: this.document ? ownTexts(this.document, update) : [],
+    };
+    let saved = this.entries.append(this.name, snapshot);
+    if (!saved) {
+      // Reading through DeviceDrafts clears expired copies. Retry synchronously:
+      // the tab may never have another opportunity to write.
+      this.entries.list(this.name);
+      this.entries.list(this.lostName);
+      saved = this.entries.append(this.name, snapshot);
+    }
+    if (!saved) {
+      this.updates = [pending];
+      this._onDevice.set(false);
+      return;
+    }
+    if (this.written) this.remove([this.written]);
+    this.written = saved;
+    this.updates = [];
+    this._onDevice.set(true);
   }
 
   /** Adds the kept edits to the document, which holds the server's copy by now. True when that changed it. */
   restore(document: Y.Doc): boolean {
     const kept = this.read();
-    this.seen = kept?.update ?? null;
+    this.document = document;
+    this.restored = kept;
+    this.recovery = null;
+    this.withheld = [];
     this._withheld.set([]);
-    if (!kept) return false;
+    if (!kept.length) return false;
     let changed = false;
     const note = () => (changed = true);
     document.on('update', note);
+    this.restoring = true;
     try {
-      Y.applyUpdate(document, fromBase64(kept.update), this);
-      const lost = kept.texts.filter(({ runs }) => runs.some((run) => !alive(document, run)));
+      Y.applyUpdate(document, Y.mergeUpdates(kept.map(bytes)), this);
+      const lost: OwnText[] = [];
+      const entries: Recovery[] = [];
+      for (const entry of kept) {
+        const missing = this.missing(document, entry);
+        // A deletion against a refused insertion has no text runs of its own.
+        if (missing.length || (!entry.value.texts.length && document.store.pendingDs))
+          entries.push({ entry, missing });
+        lost.push(...missing);
+      }
+      if (entries.length) this.recovery = { document, entries };
       this.lose(lost);
+      if (changed && !this.updates.length) this._onDevice.set(true);
     } catch {
       this.forget();
+    } finally {
+      this.restoring = false;
+      document.off('update', note);
     }
-    document.off('update', note);
     return changed;
   }
 
   /** The person may only read now: they see what they wrote, and it stays on the device in case they may write again. */
   withhold(): void {
-    this._withheld.set(this.read()?.texts.map(({ text }) => text) ?? []);
+    this.withheld = this.read().filter((entry) => this.visibleTexts(entry).length);
+    this._withheld.set(
+      this.withheld.flatMap((entry) => this.visibleTexts(entry).map(({ text }) => text))
+    );
   }
 
   /** The server refused the edits, and would again. */
   refused(): void {
-    if (this.document && this.updates.length)
-      this.lose(ownTexts(this.document, Y.mergeUpdates(this.updates)));
-    this.forget();
+    const refused = [...this.updates, ...this.restored.map(bytes)];
+    if (this.written) refused.push(bytes(this.written));
+    const lost =
+      this.document && refused.length ? ownTexts(this.document, Y.mergeUpdates(refused)) : [];
+    this.forget(true);
+    this.lose(lost);
   }
 
   /** The person has seen what was lost. */
   dismissLost(): void {
-    if (this._withheld().length) this.forget();
+    this.remove(this.losses);
+    if (this.recovery && !this.signingOut()) {
+      const { document, entries } = this.recovery;
+      for (const { entry, missing } of entries) {
+        // Dependencies may have arrived in the meantime. Never drop a now-applicable edit.
+        if (!hasAppliedEdits(document, entry)) {
+          this.remove([entry]);
+          this.restored = this.restored.filter((part) => part !== entry);
+          if (this.written?.name === entry.name) this.written = null;
+        } else this.dismissMissing(entry, document, missing);
+      }
+    }
+    this.recovery = null;
+    this.remove(this.withheld);
+    this.withheld = [];
     this._withheld.set([]);
-    this.setLost([]);
+    this.readLosses();
+  }
+
+  /** A separate marker keeps a partially applied update intact until confirmation, without
+   * re-creating it if another tab confirms it while the person dismisses recovery text. */
+  private dismissMissing(entry: DraftEntry<Kept>, document: Y.Doc, shown: OwnText[]): void {
+    const missing = this.missing(document, entry).filter((text) => shown.includes(text));
+    if (!missing.length) return;
+    const ignored = this.ignored(entry);
+    for (const text of missing) ignored.add(entry.value.texts.indexOf(text));
+    const marker = entry.name + '.ignored';
+    this.drafts.write(marker, [...ignored]);
+    if (!this.drafts.read(entry.name)) this.drafts.remove(marker);
+  }
+
+  private ignored(entry: DraftEntry<Kept>): Set<number> {
+    const indices = this.drafts.read<number[]>(entry.name + '.ignored')?.value;
+    return new Set(Array.isArray(indices) ? indices.filter(Number.isSafeInteger) : []);
+  }
+
+  private missing(document: Y.Doc, entry: DraftEntry<Kept>): OwnText[] {
+    return this.visibleTexts(entry).filter(({ runs }) => runs.some((run) => !alive(document, run)));
+  }
+
+  private visibleTexts(entry: DraftEntry<Kept>): OwnText[] {
+    const ignored = this.ignored(entry);
+    return entry.value.texts.filter((_, i) => !ignored.has(i));
   }
 
   private lose(texts: OwnText[]): void {
-    if (texts.length) this.setLost([...new Set([...this._lost(), ...texts.map((t) => t.text)])]);
+    if (!texts.length) return;
+    const previous = this._lost();
+    this.readLosses();
+    const known = new Set([...previous, ...this._lost()]);
+    const added = [...new Set(texts.map((t) => t.text))].filter((text) => !known.has(text));
+    if (!added.length) return;
+    const saved = !this.signingOut() && this.entries.append(this.lostName, added);
+    if (saved) this.losses.push(saved);
+    this._lost.set([...known, ...added]);
   }
 
-  private setLost(texts: string[]): void {
-    this._lost.set(texts);
-    if (texts.length) this.drafts.write(this.lostName, texts);
-    else this.drafts.remove(this.lostName);
+  private readLosses(): void {
+    this.losses = this.entries
+      .list<string[]>(this.lostName)
+      .filter(({ value }) => Array.isArray(value));
+    this._lost.set(
+      this.losses.flatMap(({ value }) => value.filter((text) => typeof text === 'string'))
+    );
   }
 
-  /** The server has everything this tab holds. */
+  /** The server has everything this tab could submit. */
   confirmed(): void {
+    this.forget();
+  }
+
+  private forget(refused = false): void {
     this.stop();
     this.updates = [];
-    if (this.seen && this.read()?.update === this.seen) this.drafts.remove(this.name);
-    this.seen = null;
+    const doc = this.document;
+    const waiting = new Set<string>();
+    if (this.restored.length && doc && (doc.store.pendingStructs || doc.store.pendingDs)) {
+      // Confirmation covers only integrated edits. Keep any entry with an outstanding dependency.
+      // A refusal must never be replayed, so keep only wholly blocked entries. For a mixed one,
+      // restore() offers the blocked text and refused() offers the text that was submitted.
+      const state = refused ? null : Y.snapshot(doc);
+      for (const entry of this.restored) {
+        const retain = state
+          ? !Y.snapshotContainsUpdate(state, bytes(entry))
+          : !hasAppliedEdits(doc, entry);
+        if (retain) waiting.add(entry.name);
+      }
+    }
+    this.remove(this.restored.filter(({ name }) => !waiting.has(name)));
+    if (this.written && !waiting.has(this.written.name)) this.remove([this.written]);
+    this.written = null;
+    this.restored = this.restored.filter(({ name }) => waiting.has(name));
+    if (this.recovery) {
+      this.recovery.entries = this.recovery.entries.filter(({ entry }) => waiting.has(entry.name));
+      if (!this.recovery.entries.length) this.recovery = null;
+    }
     this._onDevice.set(false);
   }
 
-  private forget(): void {
-    this.stop();
-    this.updates = [];
-    this.seen = null;
-    this.drafts.remove(this.name);
-    this._onDevice.set(false);
+  private remove(entries: DraftEntry<unknown>[]): void {
+    if (this.signingOut()) return;
+    for (const { name } of entries) {
+      this.drafts.remove(name);
+      this.drafts.remove(name + '.ignored');
+    }
   }
 
   private stop(): void {
@@ -156,14 +283,72 @@ export class KeptEdits {
     this.timer = null;
   }
 
-  private has({ client, clock }: OwnText['runs'][number]): boolean {
-    return !!this.document && Y.getState(this.document.store, client) > clock;
+  private read(): DraftEntry<Kept>[] {
+    const entries: DraftEntry<Kept>[] = [];
+    for (const { name, value } of this.entries.list<Kept | Kept[]>(this.name)) {
+      // Earlier versions wrote either one update or a list in a single storage entry.
+      const parts: Kept[] = [];
+      const updates: Uint8Array[] = [];
+      for (const part of Array.isArray(value) ? value : [value]) {
+        if (typeof part?.update !== 'string') continue;
+        try {
+          const update = fromBase64(part.update);
+          Y.decodeUpdate(update);
+          parts.push({ ...part, texts: validTexts(part.texts) });
+          updates.push(update);
+        } catch {
+          // One damaged update must not cost another tab its edits.
+        }
+      }
+      if (!parts.length) {
+        if (!this.signingOut()) this.drafts.remove(name);
+        continue;
+      }
+      entries.push({
+        name,
+        value:
+          parts.length === 1
+            ? parts[0]
+            : {
+                update: toBase64(Y.mergeUpdates(updates)),
+                texts: parts.flatMap((part) => part.texts),
+              },
+      });
+    }
+    return entries;
   }
+}
 
-  private read(): Kept | null {
-    const value = this.drafts.read<Kept>(this.name)?.value;
-    return typeof value?.update === 'string' ? value : null;
-  }
+/** Damage to optional recovery text must not invalidate an otherwise usable update. */
+function validTexts(texts: OwnText[]): OwnText[] {
+  if (!Array.isArray(texts)) return [];
+  return texts.filter(
+    (t) =>
+      typeof t?.text === 'string' &&
+      Array.isArray(t.runs) &&
+      t.runs.every(
+        (run) =>
+          Number.isSafeInteger(run?.client) &&
+          run.client >= 0 &&
+          Number.isSafeInteger(run.clock) &&
+          run.clock >= 0 &&
+          Number.isSafeInteger(run.length) &&
+          run.length > 0
+      )
+  );
+}
+
+function bytes(entry: DraftEntry<Kept>): Uint8Array {
+  return fromBase64(entry.value.update);
+}
+
+function hasAppliedEdits(document: Y.Doc, entry: DraftEntry<Kept>): boolean {
+  const { structs, ds } = Y.decodeUpdate(bytes(entry));
+  const applied = (client: number, clock: number) => Y.getState(document.store, client) > clock;
+  return (
+    structs.some(({ id }) => applied(id.client, id.clock)) ||
+    [...ds.clients].some(([client, ranges]) => ranges.some(({ clock }) => applied(client, clock)))
+  );
 }
 
 /** The blocks `update` put text into, with all their text. */
@@ -195,9 +380,12 @@ function textOf(block: Y.Text | Y.XmlElement): string {
     .join('');
 }
 
-/** Nothing in the run was deleted. */
+/** An edit waiting for a refused dependency hasn't been applied, even if nothing was deleted. */
 function alive(document: Y.Doc, run: OwnText['runs'][number]): boolean {
-  return items(document, run).every((item) => !item.deleted);
+  return (
+    Y.getState(document.store, run.client) >= run.clock + run.length &&
+    items(document, run).every((item) => !item.deleted)
+  );
 }
 
 /** What the document has of a run of clocks. */

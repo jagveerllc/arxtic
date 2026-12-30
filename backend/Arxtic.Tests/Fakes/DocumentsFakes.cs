@@ -73,6 +73,12 @@ public sealed class InMemoryDocumentRepository : IDocumentRepository
         return Task.CompletedTask;
     }
 
+    public Task UpdateHeaderAsync(Document document, Action edit, CancellationToken cancellationToken = default)
+    {
+        edit();
+        return SaveChangesAsync(cancellationToken);
+    }
+
     public Task SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         SaveCount++;

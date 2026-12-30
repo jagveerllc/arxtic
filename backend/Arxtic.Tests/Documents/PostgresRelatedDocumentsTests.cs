@@ -177,6 +177,42 @@ public sealed class PostgresRelatedDocumentsTests
         app.Embeddings.Calls.Should().HaveCount(2);
     }
 
+    [PostgresFact]
+    public async Task ConcurrentWorkers_CannotBothTakeTheLastCall()
+    {
+        await using var app = await App.StartAsync();
+        var workspace = Guid.NewGuid();
+        var day = DateOnly.FromDateTime(DateTime.UtcNow);
+        async Task<bool> TryCountAsync()
+        {
+            await using var scope = app.Factory.Services.CreateAsyncScope();
+            var calls = scope.ServiceProvider.GetRequiredService<IModelCallCounter>();
+            return await calls.TryAddAsync(workspace, ModelCaller.Search, day, 1, default);
+        }
+
+        var results = await Task.WhenAll(TryCountAsync(), TryCountAsync());
+        results.Should().ContainSingle(counted => counted);
+        (await app.Database.ScalarAsync($"SELECT calls FROM model_call_counts WHERE workspace_id = '{workspace}'")).Should().Be(1);
+    }
+
+    [PostgresFact]
+    public async Task AMultiBatchDocument_CannotExceedTheDaysRemainingCalls()
+    {
+        await using var app = await App.StartAsync();
+        var paragraphs = Enumerable.Range(0, IEmbeddingClient.MaxInputs + 1)
+            .Select(i => $"{i} {new string('a', DocumentPassages.TargetChars)}").ToArray();
+        await app.DocumentAsync("Handbook", paragraphs);
+        await app.CountCallsAsync(ModelCallCaps.SearchCap - 1);
+        await app.SweepAsync();
+        app.Embeddings.Calls.Count.Should().BeLessThanOrEqualTo(1);
+        app.Usage.Committed.Should().BeEmpty("a partial index isn't used");
+
+        var before = app.Embeddings.Calls.Count;
+        await app.SweepAsync(TimeSpan.FromDays(1));
+        app.Embeddings.Calls.Should().HaveCount(before + 2);
+        app.Usage.Committed.Should().ContainSingle();
+    }
+
     private sealed class App : IAsyncDisposable
     {
         public required TemporaryDatabase Database { get; init; }

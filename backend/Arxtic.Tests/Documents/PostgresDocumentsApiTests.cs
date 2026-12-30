@@ -1,11 +1,17 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Arxtic.Application.Documents.Collab;
+using Arxtic.Application.Documents.Commands;
+using Arxtic.Infrastructure.Documents;
 using Arxtic.Tests.Fakes;
 using Arxtic.Tests.TestSupport;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Arxtic.Tests.Documents;
 
@@ -67,6 +73,76 @@ public sealed class PostgresDocumentsApiTests
         foreach (var table in new[] { "documents", "document_states", "document_projections", "document_versions", "document_files" })
             (await database.ScalarAsync($"SELECT count(*) FROM {table}")).Should().Be(0, $"{table} is emptied");
         collab.Calls.Should().Contain([$"disconnect {id}", $"delete {id}"]);
+    }
+
+    [PostgresFact]
+    public async Task AConcurrentRename_CannotReplaceTheTitleBetweenReadingAndSaving()
+    {
+        await using var database = TemporaryDatabase.Create();
+        await using var factory = Factory(database, SqlWritingCollab(database));
+        var client = factory.SignedIn("user|alice", "Alice", TestWorkspaces.TeamEntry());
+        var project = await CreateProjectAsync(client, "acme", "Notes");
+        var created = await client.PostAsJsonAsync("/api/workspaces/acme/documents", new { projectId = project, title = "Draft" });
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        // The access check loaded the document in one request before the other rename committed.
+        await using var stale = factory.Services.CreateAsyncScope();
+        var repo = stale.ServiceProvider.GetRequiredService<Arxtic.Domain.Documents.IDocumentRepository>();
+        (await repo.GetByIdAsync(id))!.Title.Should().Be("Draft");
+        var url = $"/api/workspaces/acme/documents/{id}";
+        (await client.PutAsJsonAsync(url, new { title = "Published", previousTitle = "Draft" })).EnsureSuccessStatusCode();
+
+        var handler = ActivatorUtilities.CreateInstance<UpdateDocumentCommandHandler>(stale.ServiceProvider);
+        var rename = new UpdateDocumentCommand("user|alice", "acme", id, "My edit", null, null, PreviousTitle: "Draft");
+        var conflict = await FluentActions.Awaiting(() => handler.Handle(rename, default)).Should().ThrowAsync<DocumentChangedException>();
+        conflict.Which.Extensions!["current"].Should().Be("Published");
+        (await client.GetFromJsonAsync<JsonElement>(url)).GetProperty("title").GetString().Should().Be("Published");
+    }
+
+    [PostgresFact]
+    public async Task AHeaderSaveWithALostCommitAcknowledgement_IsCheckedWithoutReplayingTheEdit()
+    {
+        await using var database = TemporaryDatabase.Create();
+        await database.MigrateAsync();
+        var document = new Arxtic.Domain.Documents.Document(Guid.NewGuid(), Guid.NewGuid(), "Draft", Guid.NewGuid());
+        var interceptor = new LostAcknowledgement();
+        var options = new DbContextOptionsBuilder<DocumentsDbContext>()
+            .UseNpgsql(database.ConnectionString, pg => pg.EnableRetryOnFailure(1))
+            .AddInterceptors(interceptor).Options;
+        await using var db = new DocumentsDbContext(options);
+        var repo = new DocumentRepository(db, NullLogger<DocumentRepository>.Instance);
+        await repo.AddAsync(document);
+        await repo.SaveChangesAsync();
+
+        var edits = 0;
+        interceptor.AfterCommit = () => Task.CompletedTask;
+        await repo.UpdateHeaderAsync(document, () =>
+        {
+            edits++;
+            document.Title.Should().Be("Draft");
+            document.Rename("First");
+        });
+        edits.Should().Be(1);
+
+        interceptor.AfterCommit = () => database.ExecuteAsync($"UPDATE documents SET title = 'Newer' WHERE id = '{document.Id}'");
+        await FluentActions.Awaiting(() => repo.UpdateHeaderAsync(document, () => document.Rename("Second")))
+            .Should().ThrowAsync<Application.Common.ConflictException>();
+        (await database.TextAsync($"SELECT title FROM documents WHERE id = '{document.Id}'")).Should().Be("Newer");
+    }
+
+    private sealed class LostAcknowledgement : DbTransactionInterceptor
+    {
+        public Func<Task>? AfterCommit { get; set; }
+
+        public override async Task TransactionCommittedAsync(
+            DbTransaction transaction, TransactionEndEventData eventData, CancellationToken cancellationToken = default)
+        {
+            if (AfterCommit is not { } callback)
+                return;
+            AfterCommit = null;
+            await callback();
+            throw new TimeoutException("The commit acknowledgement was lost.");
+        }
     }
 
     [PostgresFact]
