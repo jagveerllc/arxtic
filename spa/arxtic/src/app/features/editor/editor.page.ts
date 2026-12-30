@@ -780,6 +780,7 @@ export class EditorPageComponent {
   private pendingSwap: PendingSwap | null = null;
   /** A quiet re-read of the document after the level changed, at most one at a time. */
   private refreshing = false;
+  private headerRefresh = 0;
 
   constructor() {
     this.restorePrefs();
@@ -1735,8 +1736,10 @@ export class EditorPageComponent {
   private refreshHeader(): void {
     const document = this.document();
     if (!document || this.phase() !== 'ready') return;
+    const refresh = ++this.headerRefresh;
     this.documentApi.document(document.id, { quiet: true }).subscribe({
       next: (now) => {
+        if (refresh !== this.headerRefresh) return;
         // A save may still be pending, or may already have replaced the document that was read.
         if (this.document() === document && !this.documentHeader()?.unsaved()) this.onChanged(now);
       },

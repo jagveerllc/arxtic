@@ -220,6 +220,68 @@ describe('KeptEdits', () => {
     }
   );
 
+  it.each([false, true])(
+    'removes refused edits even after another tab saves (first tab wrote again: %s)',
+    (writeAgain) => {
+      const { drafts } = device();
+      const server = document('base');
+      const first = tab(drafts, server);
+      const second = tab(drafts, server);
+      first.kept.follow(first.doc);
+      first.type('Refused ');
+      first.kept.keep();
+      second.type('Second ');
+      second.kept.keep();
+      if (writeAgain) {
+        first.type('Also ');
+        first.kept.keep();
+      }
+      first.kept.refused();
+      const next = tab(drafts, server);
+      expect(next.kept.restore(next.doc)).toBe(true);
+      expect(next.text()).toBe('Second base');
+      expect(next.kept.lost()).toEqual([writeAgain ? 'Also Refused base' : 'Refused base']);
+      second.kept.confirmed();
+      const last = tab(drafts, server);
+      last.kept.restore(last.doc);
+      expect(last.text()).not.toContain('Refused');
+    }
+  );
+
+  it('keeps an independent deletion when another tab’s deletion is refused', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const first = tab(drafts, server);
+    const second = tab(drafts, server);
+    first.doc.getText('t').delete(0, 1);
+    first.kept.keep();
+    second.doc.getText('t').delete(3, 1);
+    second.kept.keep();
+    first.kept.refused();
+    const next = tab(drafts, server);
+    expect(next.kept.restore(next.doc)).toBe(true);
+    expect(next.text()).toBe('bas');
+  });
+
+  it('removes refused restored edits while keeping changes made after the restore', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const first = tab(drafts, server);
+    first.type('Waiting ');
+    first.kept.keep();
+    const resuming = tab(drafts, server);
+    resuming.kept.follow(resuming.doc);
+    expect(resuming.kept.restore(resuming.doc)).toBe(true);
+    const other = tab(drafts, server);
+    other.type('Later ');
+    other.kept.keep();
+    resuming.kept.refused();
+    const next = tab(drafts, server);
+    expect(next.kept.restore(next.doc)).toBe(true);
+    expect(next.text()).toBe('Later base');
+    expect(next.kept.lost()).toEqual(['Waiting base']);
+  });
+
   it('keeps a newer edit when a reader dismisses the previous draft', () => {
     const { drafts } = device();
     const server = document('base');
@@ -235,6 +297,38 @@ describe('KeptEdits', () => {
     const next = tab(drafts, server);
     expect(next.kept.restore(next.doc)).toBe(true);
     expect(next.text()).toBe('New Old base');
+  });
+
+  it('keeps each tab’s refused text until it was shown and dismissed', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const first = tab(drafts, server);
+    const second = tab(drafts, server);
+    first.kept.follow(first.doc);
+    second.kept.follow(second.doc);
+    first.type('First ');
+    first.kept.refused();
+    second.type('Second ');
+    second.kept.refused();
+    expect(tab(drafts, server).kept.lost()).toEqual(['First base', 'Second base']);
+    first.kept.dismissLost();
+    expect(tab(drafts, server).kept.lost()).toEqual(['Second base']);
+  });
+
+  it('leaves refused text alone when a reader dismisses an older withheld draft', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const editor = tab(drafts, server);
+    editor.kept.follow(editor.doc);
+    editor.type('Old ');
+    editor.kept.keep();
+    const reader = tab(drafts, server);
+    reader.kept.withhold();
+    editor.type('New ');
+    editor.kept.keep();
+    editor.kept.refused();
+    reader.kept.dismissLost();
+    expect(tab(drafts, server).kept.lost()).toEqual(['New Old base']);
   });
 
   it('forgets edits the server refused, and a draft that is no update', () => {

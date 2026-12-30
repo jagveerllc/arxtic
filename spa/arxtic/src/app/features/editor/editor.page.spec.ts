@@ -622,6 +622,19 @@ describe('EditorPageComponent', () => {
     view.fixture.destroy();
   });
 
+  it('uses the latest visibility refresh even when the older request finishes first', async () => {
+    const view = await render();
+    document.dispatchEvent(new Event('visibilitychange'));
+    const older = view.http.expectOne({ method: 'GET', url: DOC });
+    document.dispatchEvent(new Event('visibilitychange'));
+    const newer = view.http.expectOne({ method: 'GET', url: DOC });
+    older.flush(testDocumentDetail({ id: 'd1', title: 'Older' }));
+    newer.flush(testDocumentDetail({ id: 'd1', title: 'Newer' }));
+    await view.settle();
+    expect(view.q<HTMLTextAreaElement>('document-title')!.value).toBe('Newer');
+    view.fixture.destroy();
+  });
+
   it('ignores an earlier visibility refresh that arrives after a successful save', async () => {
     const view = await render();
     document.dispatchEvent(new Event('visibilitychange'));

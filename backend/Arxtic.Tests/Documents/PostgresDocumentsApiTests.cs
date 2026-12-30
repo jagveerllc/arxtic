@@ -1,12 +1,17 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Arxtic.Application.Documents.Collab;
 using Arxtic.Application.Documents.Commands;
+using Arxtic.Infrastructure.Documents;
 using Arxtic.Tests.Fakes;
 using Arxtic.Tests.TestSupport;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Arxtic.Tests.Documents;
 
@@ -92,6 +97,52 @@ public sealed class PostgresDocumentsApiTests
         var conflict = await FluentActions.Awaiting(() => handler.Handle(rename, default)).Should().ThrowAsync<DocumentChangedException>();
         conflict.Which.Extensions!["current"].Should().Be("Published");
         (await client.GetFromJsonAsync<JsonElement>(url)).GetProperty("title").GetString().Should().Be("Published");
+    }
+
+    [PostgresFact]
+    public async Task AHeaderSaveWithALostCommitAcknowledgement_IsCheckedWithoutReplayingTheEdit()
+    {
+        await using var database = TemporaryDatabase.Create();
+        await database.MigrateAsync();
+        var document = new Arxtic.Domain.Documents.Document(Guid.NewGuid(), Guid.NewGuid(), "Draft", Guid.NewGuid());
+        var interceptor = new LostAcknowledgement();
+        var options = new DbContextOptionsBuilder<DocumentsDbContext>()
+            .UseNpgsql(database.ConnectionString, pg => pg.EnableRetryOnFailure(1))
+            .AddInterceptors(interceptor).Options;
+        await using var db = new DocumentsDbContext(options);
+        var repo = new DocumentRepository(db, NullLogger<DocumentRepository>.Instance);
+        await repo.AddAsync(document);
+        await repo.SaveChangesAsync();
+
+        var edits = 0;
+        interceptor.AfterCommit = () => Task.CompletedTask;
+        await repo.UpdateHeaderAsync(document, () =>
+        {
+            edits++;
+            document.Title.Should().Be("Draft");
+            document.Rename("First");
+        });
+        edits.Should().Be(1);
+
+        interceptor.AfterCommit = () => database.ExecuteAsync($"UPDATE documents SET title = 'Newer' WHERE id = '{document.Id}'");
+        await FluentActions.Awaiting(() => repo.UpdateHeaderAsync(document, () => document.Rename("Second")))
+            .Should().ThrowAsync<Application.Common.ConflictException>();
+        (await database.TextAsync($"SELECT title FROM documents WHERE id = '{document.Id}'")).Should().Be("Newer");
+    }
+
+    private sealed class LostAcknowledgement : DbTransactionInterceptor
+    {
+        public Func<Task>? AfterCommit { get; set; }
+
+        public override async Task TransactionCommittedAsync(
+            DbTransaction transaction, TransactionEndEventData eventData, CancellationToken cancellationToken = default)
+        {
+            if (AfterCommit is not { } callback)
+                return;
+            AfterCommit = null;
+            await callback();
+            throw new TimeoutException("The commit acknowledgement was lost.");
+        }
     }
 
     [PostgresFact]
