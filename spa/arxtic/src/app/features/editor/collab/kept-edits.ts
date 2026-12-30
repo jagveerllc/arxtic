@@ -231,9 +231,12 @@ function textOf(block: Y.Text | Y.XmlElement): string {
     .join('');
 }
 
-/** Nothing in the run was deleted. */
+/** An edit waiting for a refused dependency hasn't been applied, even if nothing was deleted. */
 function alive(document: Y.Doc, run: OwnText['runs'][number]): boolean {
-  return items(document, run).every((item) => !item.deleted);
+  return (
+    Y.getState(document.store, run.client) >= run.clock + run.length &&
+    items(document, run).every((item) => !item.deleted)
+  );
 }
 
 /** What the document has of a run of clocks. */

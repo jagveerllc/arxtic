@@ -248,6 +248,25 @@ describe('KeptEdits', () => {
     }
   );
 
+  it('offers recovery text when an edit depends on a refused update', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const first = tab(drafts, server);
+    first.kept.follow(first.doc);
+    first.type('Refused ');
+    first.kept.keep();
+    const second = tab(drafts, server);
+    second.kept.follow(second.doc);
+    second.kept.restore(second.doc);
+    second.type('Other ');
+    second.kept.keep();
+    first.kept.refused();
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    expect(next.text()).toBe('base');
+    expect(next.kept.lost()).toContain('Other Refused base');
+  });
+
   it('keeps an independent deletion when another tab’s deletion is refused', () => {
     const { drafts } = device();
     const server = document('base');
