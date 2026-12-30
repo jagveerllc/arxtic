@@ -6,9 +6,6 @@ import { DraftEntries, type DraftEntry } from './draft-entries';
 /** How long an edit waits for the server's word before it is kept on the device: with a connection, none is. */
 export const KEEP_AFTER_MS = 1000;
 
-/** A crashed reader must not prevent the writer from keeping differences indefinitely. */
-const RETIRING_MS = 30_000;
-
 /** A block as the person had it, and the runs of text they put into it. */
 interface OwnText {
   text: string;
@@ -107,29 +104,32 @@ export class KeptEdits {
       // Near the quota there may only be room for the difference.
       const extra = this.save(pending, previous[0].name);
       if (!extra) return this.failedWrite(pending);
-      // A reader can be retiring the snapshots we depend on. Check after
-      // publishing the difference, before claiming it is safe on this device.
-      if (
-        this.entries
-          .list<number>(this.name + '.retiring')
-          .some(({ value }) => Date.now() - value < RETIRING_MS) ||
-        !previous.every((entry) => this.drafts.read(entry.name))
-      ) {
-        this.remove([extra]);
-        return this.failedWrite(pending);
-      }
       this.written = [...previous, extra];
+      if (!previous.every((entry) => this.drafts.read(entry.name))) {
+        // A reader already freed some of our space. Retry now, even on the last
+        // pagehide. Replacing the new difference in place needs no extra slot.
+        const full = this.snapshot(combined);
+        this.drafts.write(extra.name, full);
+        if (this.drafts.read<Kept>(extra.name)?.value.update !== full.update)
+          return this.failedWrite(pending);
+        this.remove(previous);
+        this.written = [{ name: extra.name, value: full }];
+      }
     } else return this.failedWrite(pending);
     this.updates = [];
     this._onDevice.set(true);
   }
 
   private save(update: Uint8Array, base?: string): DraftEntry<Kept> | null {
-    return this.entries.append(this.name, {
+    return this.entries.append(this.name, this.snapshot(update, base));
+  }
+
+  private snapshot(update: Uint8Array, base?: string): Kept {
+    return {
       update: toBase64(update),
       texts: this.document ? ownTexts(this.document, update) : [],
       base,
-    });
+    };
   }
 
   private failedWrite(pending: Uint8Array): void {
@@ -200,14 +200,14 @@ export class KeptEdits {
         if (!hasAppliedEdits(document, entry)) {
           this.remove([entry]);
           this.restored = this.restored.filter((part) => part !== entry);
+          this.written = this.written.filter((part) => part.name !== entry.name);
         } else this.dismissMissing(entry, document, missing);
       }
     }
     this.recovery = null;
-    if (this.removeWithheld()) {
-      this.withheld = [];
-      this._withheld.set([]);
-    }
+    this.removeWithheld();
+    this.withheld = [];
+    this._withheld.set([]);
     this.readLosses();
   }
 
@@ -304,23 +304,23 @@ export class KeptEdits {
   }
 
   /** Dismissing a reader's copy must not break a newer difference stored by the writer. */
-  private removeWithheld(): boolean {
-    if (!this.withheld.length || this.signingOut()) return true;
-    // Publish intent before reading. A concurrent difference will either be
-    // visible below, or its writer will see the marker or a missing base.
-    const marker = this.entries.append(this.name + '.retiring', Date.now());
-    if (!marker) return false;
-    try {
-      const shown = new Set(this.withheld.map(({ name }) => name));
-      const needed = new Set<string>();
-      for (const { name, value } of this.read()) {
-        if (value.base && !shown.has(name)) needed.add(value.base);
-      }
-      if (Date.now() - marker.value >= RETIRING_MS) return false;
-      this.remove(this.withheld.filter(({ name, value }) => !needed.has(value.base ?? name)));
-      return true;
-    } finally {
-      this.drafts.remove(marker.name);
+  private removeWithheld(): void {
+    if (!this.withheld.length || this.signingOut()) return;
+    const shown = new Set(this.withheld.map(({ name }) => name));
+    const neededByNewer = (entries: DraftEntry<Kept>[]) =>
+      new Set(entries.filter(({ name }) => !shown.has(name)).map(({ value }) => value.base));
+    const current = this.read();
+    const needed = neededByNewer(current);
+    const removed = current.filter(
+      ({ name, value }) => shown.has(name) && !needed.has(value.base ?? name)
+    );
+    if (!removed.length) return;
+    this.remove(removed);
+    // A writer may have verified a new difference between our scan and the
+    // removal. Restore only the snapshots that newly written difference needs.
+    const raced = neededByNewer(this.read());
+    for (const { name, value } of removed) {
+      if (raced.has(value.base ?? name)) this.drafts.write(name, value);
     }
   }
 

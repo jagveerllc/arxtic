@@ -809,7 +809,7 @@ describe('KeptEdits', () => {
     expect(again.text()).toBe('Second First base');
   });
 
-  it('retries the complete draft if a difference races an active dismissal', () => {
+  it('can close immediately after a difference races a reader’s dismissal', () => {
     const { drafts, values, interleave } = device();
     const server = document('base');
     const writer = tab(drafts, server);
@@ -826,27 +826,24 @@ describe('KeptEdits', () => {
       })
     );
     reader.kept.dismissLost();
-    expect(writer.kept.onDevice()).toBe(false);
-    expect(values.size).toBe(0);
-    writer.kept.keep();
+    expect(values.size).toBeGreaterThan(0);
     const again = tab(drafts, server);
     again.kept.restore(again.doc);
     expect(again.text()).toBe('Second First base');
   });
 
-  it('ignores an abandoned dismissal after the reader has stopped responding', () => {
-    const { drafts, values } = device();
+  it('can save after a reader has already dismissed an older copy', () => {
+    const { drafts } = device();
     const server = document('base');
     const writer = tab(drafts, server);
+    writer.kept.follow(writer.doc);
     writer.type('First ');
     writer.kept.keep();
-    values.set('document.d1.retiring.entry.' + 'a'.repeat(32), Date.now());
+    const reader = tab(drafts, server);
+    reader.kept.withhold();
+    reader.kept.dismissLost();
     writer.type('Second ');
-    const storage = vi.spyOn(drafts, 'write').mockImplementationOnce(() => {});
-    writer.kept.keep();
-    expect(writer.kept.onDevice()).toBe(false);
-    vi.advanceTimersByTime(30_000);
-    storage.mockImplementationOnce(() => {});
+    vi.spyOn(drafts, 'write').mockImplementationOnce(() => {});
     writer.kept.keep();
     expect(writer.kept.onDevice()).toBe(true);
     const next = tab(drafts, server);

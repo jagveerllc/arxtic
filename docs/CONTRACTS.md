@@ -476,8 +476,8 @@ The API issues it; the collab service verifies it.
   - Dismissal checks the current document again because missing dependencies can arrive after restore. It discards
     wholly blocked updates, including deletions, and keeps applicable edits until confirmed. For a partially applied
     entry, `<entry name>.ignored` lists dismissed text indexes without rewriting the update. A reader can dismiss
-    the snapshots whose text they saw. A temporary `document.<id>.retiring.entry.<suffix>` marker coordinates
-    dismissal with a writer saving a difference. A marker left after a crash stops blocking writes after 30 seconds.
+    the snapshots whose text they saw. Dismissal rechecks for newer differences after removal. If the writer
+    already lost its base, it retries saving the full update immediately, including when the page is closing.
   - Earlier drafts at `document.<id>` (one update or a list) and `document.<id>.lost` (text list) remain readable
     until handled or expired. Updates in older lists are decoded independently so a damaged one does not prevent
     recovery of the rest. New writes use separate names. Older clients cannot discover the new entries.
