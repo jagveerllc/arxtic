@@ -464,11 +464,19 @@ The API issues it; the collab service verifies it.
 - **Lifetime:** a connection is closed when its token expires (`exp`), and at the latest after
   `Collab:MaxConnectionMinutes` (60), with close code 4206 (C7). The client reconnects with a fresh token without
   telling the person, keeping its local edits (they stay in its Y.Doc and sync on reconnect).
-- **Edits kept on the device** (`KeptEdits`): local updates the server hasn't confirmed within a second are merged into the
-  person's draft `document.<id>` (`DeviceDrafts`: seven days, gone when they sign out). Every sync that may write
-  applies the draft. A single writer stores one update and its text. Multiple tabs store a list of those entries
-  and merge them on restore. A refusal (C7) removes the updates that tab submitted, even if another tab has since
-  stored independent changes. A reader leaves the draft alone unless they dismiss the copy they saw.
+- **Edits kept on the device** (`KeptEdits`). After a second without confirmation, each tab stores its own update and
+  recovery text under `document.<id>.entry.<suffix>`. Each write uses a new random 32-digit hexadecimal suffix.
+  The tab verifies a replacement before retiring its older snapshot. If only the difference fits, it keeps both.
+  The editor discovers candidate names by suffix. All values go through `DeviceDrafts`, scoped to the person and
+  installation, expiring after seven days and cleared at sign-out.
+  - A sync that may write merges the snapshots. Confirmation or refusal (C7) retires only entries this tab submitted.
+    Recovery text stays separately under `document.<id>.lost.entry.<suffix>` until dismissed.
+  - Dismissal checks the current document again because missing dependencies can arrive after restore. It discards
+    wholly blocked updates, including deletions, and keeps applicable edits until confirmed. For a partially applied
+    entry, `<entry name>.ignored` lists dismissed text indexes without rewriting the update. A reader can dismiss
+    the snapshots whose text they saw.
+  - Earlier drafts at `document.<id>` (one update or a list) and `document.<id>.lost` (text list) remain readable
+    until handled or expired. New writes use separate names. Older clients cannot discover the new entries.
 - **Awareness:** the client sends only `user: {readOnly}`. The collab service fills in `id`, `name` and `color` from
   the token and sets `readOnly` from the connection, ignoring the client's value; other `user` fields, and fields
   other than `user` and an editor's `cursor`, are dropped (C7). Read-only users appear in presence, but without a

@@ -1,27 +1,45 @@
 import { signal } from '@angular/core';
-import type { DeviceDrafts } from '@jagveerllc/platform/auth';
+import { TestBed } from '@angular/core/testing';
+import { AUTH_PROVIDER, DeviceDrafts } from '@jagveerllc/platform/auth';
+import { PLATFORM_CONFIG } from '@jagveerllc/platform/config';
 import * as Y from 'yjs';
 import { KEEP_AFTER_MS, KeptEdits } from './kept-edits';
+
+type TestDrafts = DeviceDrafts & { storageKeys: () => string[] };
 
 /** The device's storage, shared by the tabs. */
 function device(full = false) {
   const values = new Map<string, unknown>();
+  let next: (() => void) | undefined;
+  const beforeMutation = () => {
+    const task = next;
+    next = undefined;
+    task?.();
+  };
   return {
     values,
+    interleave: (task: () => void) => (next = task),
     drafts: {
+      storageKeys: () => [...values.keys()].map((name) => 'account.' + name),
       read: (name: string) =>
         values.has(name) ? { value: values.get(name), savedAt: new Date() } : null,
-      write: (name: string, value: unknown) => void (full || values.set(name, value)),
-      remove: (name: string) => void values.delete(name),
-    } as unknown as DeviceDrafts,
+      write: (name: string, value: unknown) => {
+        beforeMutation();
+        if (!full) values.set(name, value);
+      },
+      remove: (name: string) => {
+        beforeMutation();
+        values.delete(name);
+      },
+    } as unknown as TestDrafts,
   };
 }
 
 /** A tab that starts from the server's copy; `type` edits it there and tells its {@link KeptEdits}. */
-function tab(drafts: DeviceDrafts, server: Y.Doc, signingOut = signal(false)) {
+function tab(drafts: TestDrafts, server: Y.Doc, signingOut = signal(false)) {
   const doc = new Y.Doc();
   Y.applyUpdate(doc, Y.encodeStateAsUpdate(server));
-  const kept = new KeptEdits(drafts, 'd1', signingOut);
+  const kept = new KeptEdits(drafts, 'd1', signingOut, drafts.storageKeys);
   doc.on('update', (update: Uint8Array) => kept.add(update));
   const text = doc.getText('t');
   return { doc, kept, text: () => text.toString(), type: (words: string) => text.insert(0, words) };
@@ -76,7 +94,7 @@ describe('KeptEdits', () => {
         body(doc).insert(0, [heading]);
       });
     };
-    const open = (drafts: DeviceDrafts, server: Y.Doc) => {
+    const open = (drafts: TestDrafts, server: Y.Doc) => {
       const { doc, kept } = tab(drafts, server);
       kept.follow(doc);
       return { doc, kept };
@@ -268,7 +286,7 @@ describe('KeptEdits', () => {
     second.type('Other ');
     second.kept.keep();
     first.kept.refused();
-    return { drafts, values, server, second };
+    return { drafts, values, server, first, second };
   }
 
   it('offers recovery text for a refused dependency until it is dismissed', () => {
@@ -344,6 +362,91 @@ describe('KeptEdits', () => {
     const next = tab(drafts, server);
     expect(next.kept.restore(next.doc)).toBe(true);
     expect(next.text()).toBe('bas');
+  });
+
+  it('keeps an update whose missing dependency arrives before dismissal', () => {
+    const { drafts, server, first } = refusedDependency();
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    expect(next.kept.lost()).toContain('Other Refused base');
+    Y.applyUpdate(server, Y.encodeStateAsUpdate(first.doc));
+    Y.applyUpdate(next.doc, Y.encodeStateAsUpdate(server));
+    expect(next.text()).toBe('Other Refused base');
+    next.kept.dismissLost();
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('Other Refused base');
+    expect(again.kept.lost()).toEqual([]);
+  });
+
+  it.each([false, true])(
+    'rechecks a deletion-only update before dismissal (dependency arrived: %s)',
+    (arrived) => {
+      const { drafts } = device();
+      const server = document('base');
+      const writer = tab(drafts, server);
+      writer.kept.follow(writer.doc);
+      writer.type('Missing ');
+      writer.kept.keep();
+      const deleting = tab(drafts, server);
+      deleting.kept.restore(deleting.doc);
+      deleting.doc.getText('t').delete(0, 1);
+      deleting.kept.keep();
+      writer.kept.refused();
+
+      const next = tab(drafts, server);
+      next.kept.restore(next.doc);
+      expect(next.kept.lost()).toContain('Missing base');
+      expect(next.doc.store.pendingDs).not.toBeNull();
+      if (arrived) {
+        Y.applyUpdate(server, Y.encodeStateAsUpdate(writer.doc));
+        Y.applyUpdate(next.doc, Y.encodeStateAsUpdate(server));
+      }
+      next.kept.dismissLost();
+      const again = tab(drafts, server);
+      again.kept.restore(again.doc);
+      expect(again.doc.store.pendingDs).toBeNull();
+      expect(again.text()).toBe(arrived ? 'issing base' : 'base');
+    }
+  );
+
+  it.each(['keep', 'confirmed', 'dismissLost'] as const)(
+    'cannot erase a simultaneous save in another tab during %s',
+    (operation) => {
+      const { drafts, interleave } = device();
+      const server = document('base');
+      const first = tab(drafts, server);
+      first.kept.follow(first.doc);
+      first.type('First ');
+      if (operation !== 'keep') first.kept.keep();
+      const reader = tab(drafts, server);
+      if (operation === 'dismissLost') reader.kept.withhold();
+      const second = tab(drafts, server);
+      second.type('Second ');
+      interleave(() => second.kept.keep());
+      if (operation === 'dismissLost') reader.kept.dismissLost();
+      else first.kept[operation]();
+
+      const again = tab(drafts, server);
+      again.kept.restore(again.doc);
+      expect(again.text()).toContain('Second ');
+      expect(again.text().includes('First ')).toBe(operation === 'keep');
+    }
+  );
+
+  it('cannot erase a concurrent refusal while dismissing a different loss', () => {
+    const { drafts, interleave } = device();
+    const server = document('base');
+    const first = tab(drafts, server);
+    first.kept.follow(first.doc);
+    first.type('First ');
+    first.kept.refused();
+    const second = tab(drafts, server);
+    second.kept.follow(second.doc);
+    second.type('Second ');
+    interleave(() => second.kept.refused());
+    first.kept.dismissLost();
+    expect(tab(drafts, server).kept.lost()).toEqual(['Second base']);
   });
 
   it('removes refused restored edits while keeping changes made after the restore', () => {
@@ -453,6 +556,95 @@ describe('KeptEdits', () => {
     type('one ');
     kept.keep();
     expect(kept.onDevice()).toBe(false);
+  });
+
+  it('finds only this account’s entries through DeviceDrafts and clears them at sign-out', () => {
+    const user = signal({ sub: 'alice' });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AUTH_PROVIDER, useValue: { user } },
+        {
+          provide: PLATFORM_CONFIG,
+          useValue: { customization: { instance: { id: 'arxtic-test' } } },
+        },
+      ],
+    });
+    const drafts = TestBed.inject(DeviceDrafts);
+    const open = () => new KeptEdits(drafts, 'd1', signal(false));
+    const writer = open();
+    writer.add(Y.encodeStateAsUpdate(document('Private')));
+    writer.keep();
+    expect(writer.onDevice()).toBe(true);
+    user.set({ sub: 'bob' });
+    expect(open().restore(document(''))).toBe(false);
+    user.set({ sub: 'alice' });
+    const again = document('');
+    expect(open().restore(again)).toBe(true);
+    expect(again.getText('t').toString()).toBe('Private');
+    drafts.clear();
+    expect(open().restore(document(''))).toBe(false);
+  });
+
+  it.each([1, 2])('restores a legacy draft with %s writer(s) alongside newer entries', (count) => {
+    const { drafts, values } = device();
+    const server = document('base');
+    for (let i = 0; i < count; i++) {
+      const writer = tab(drafts, server);
+      writer.type('Old ');
+      writer.kept.keep();
+    }
+    const old = [...values.values()];
+    values.clear();
+    values.set('document.d1', count === 1 ? old[0] : old);
+    values.set('document.d1.lost', ['Earlier refusal']);
+    const other = tab(drafts, server);
+    other.type('New ');
+    other.kept.keep();
+    const next = tab(drafts, server);
+    expect(next.kept.restore(next.doc)).toBe(true);
+    expect(next.text().match(/Old /g)).toHaveLength(count);
+    expect(next.text()).toContain('New ');
+    expect(next.kept.lost()).toEqual(['Earlier refusal']);
+    next.kept.confirmed();
+    next.kept.dismissLost();
+    expect(values.size).toBe(0);
+  });
+
+  it('retains the last safe snapshot if storage refuses a replacement', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const writer = tab(drafts, server);
+    writer.type('Safe ');
+    writer.kept.keep();
+    writer.type('Later ');
+    const storage = vi.spyOn(drafts, 'write').mockImplementation(() => {});
+    writer.kept.keep();
+    expect(writer.kept.onDevice()).toBe(false);
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('Safe base');
+    storage.mockRestore();
+    writer.kept.keep();
+    const retry = tab(drafts, server);
+    retry.kept.restore(retry.doc);
+    expect(retry.text()).toBe('Later Safe base');
+  });
+
+  it('can keep only the difference if there is no room to compact the draft', () => {
+    const { drafts, values } = device();
+    const server = document('base');
+    const writer = tab(drafts, server);
+    writer.type('Safe ');
+    writer.kept.keep();
+    writer.type('Later ');
+    vi.spyOn(drafts, 'write').mockImplementationOnce(() => {});
+    writer.kept.keep();
+    expect(writer.kept.onDevice()).toBe(true);
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('Later Safe base');
+    writer.kept.confirmed();
+    expect(values.size).toBe(0);
   });
 
   it('writes nothing once the person signs out', () => {
