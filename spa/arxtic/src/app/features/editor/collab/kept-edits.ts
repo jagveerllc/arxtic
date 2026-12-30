@@ -6,6 +6,9 @@ import { DraftEntries, type DraftEntry } from './draft-entries';
 /** How long an edit waits for the server's word before it is kept on the device: with a connection, none is. */
 export const KEEP_AFTER_MS = 1000;
 
+/** A crashed reader must not prevent the writer from keeping differences indefinitely. */
+const RETIRING_MS = 30_000;
+
 /** A block as the person had it, and the runs of text they put into it. */
 interface OwnText {
   text: string;
@@ -16,6 +19,8 @@ interface Kept {
   /** In base64. */
   update: string;
   texts: OwnText[];
+  /** The first snapshot when storage only had room for subsequent differences. */
+  base?: string;
 }
 
 interface Recovery {
@@ -90,7 +95,9 @@ export class KeptEdits {
     if (!this.updates.length || this.signingOut()) return;
     const pending = Y.mergeUpdates(this.updates);
     // Coalesce this tab's changes, keeping the previous snapshot until its replacement is safe.
-    const previous = this.written.filter((entry) => this.drafts.read(entry.name));
+    // Keep the entire chain in memory until this writer hears from the server.
+    // Another tab may dismiss a snapshot while we are still typing into it.
+    const previous = this.written;
     const combined = previous.length ? Y.mergeUpdates([...previous.map(bytes), pending]) : pending;
     const saved = this.save(combined);
     if (saved) {
@@ -98,18 +105,30 @@ export class KeptEdits {
       this.written = [saved];
     } else if (previous.length) {
       // Near the quota there may only be room for the difference.
-      const extra = this.save(pending);
-      if (extra) this.written = [...previous, extra];
-      else return this.failedWrite(pending);
+      const extra = this.save(pending, previous[0].name);
+      if (!extra) return this.failedWrite(pending);
+      // A reader can be retiring the snapshots we depend on. Check after
+      // publishing the difference, before claiming it is safe on this device.
+      if (
+        this.entries
+          .list<number>(this.name + '.retiring')
+          .some(({ value }) => Date.now() - value < RETIRING_MS) ||
+        !previous.every((entry) => this.drafts.read(entry.name))
+      ) {
+        this.remove([extra]);
+        return this.failedWrite(pending);
+      }
+      this.written = [...previous, extra];
     } else return this.failedWrite(pending);
     this.updates = [];
     this._onDevice.set(true);
   }
 
-  private save(update: Uint8Array): DraftEntry<Kept> | null {
+  private save(update: Uint8Array, base?: string): DraftEntry<Kept> | null {
     return this.entries.append(this.name, {
       update: toBase64(update),
       texts: this.document ? ownTexts(this.document, update) : [],
+      base,
     });
   }
 
@@ -121,6 +140,7 @@ export class KeptEdits {
   /** Adds the kept edits to the document, which holds the server's copy by now. True when that changed it. */
   restore(document: Y.Doc): boolean {
     const kept = this.read();
+    this.document = document;
     this.restored = kept;
     this.recovery = null;
     this.withheld = [];
@@ -166,7 +186,7 @@ export class KeptEdits {
     const refused = [...this.updates, ...this.written.map(bytes), ...this.restored.map(bytes)];
     const lost =
       this.document && refused.length ? ownTexts(this.document, Y.mergeUpdates(refused)) : [];
-    this.forget();
+    this.forget(true);
     this.lose(lost);
   }
 
@@ -177,14 +197,17 @@ export class KeptEdits {
       const { document, entries } = this.recovery;
       for (const { entry, missing } of entries) {
         // Dependencies may have arrived in the meantime. Never drop a now-applicable edit.
-        if (!hasAppliedEdits(document, entry)) this.remove([entry]);
-        else this.dismissMissing(entry, document, missing);
+        if (!hasAppliedEdits(document, entry)) {
+          this.remove([entry]);
+          this.restored = this.restored.filter((part) => part !== entry);
+        } else this.dismissMissing(entry, document, missing);
       }
     }
     this.recovery = null;
-    this.remove(this.withheld);
-    this.withheld = [];
-    this._withheld.set([]);
+    if (this.removeWithheld()) {
+      this.withheld = [];
+      this._withheld.set([]);
+    }
     this.readLosses();
   }
 
@@ -201,7 +224,8 @@ export class KeptEdits {
   }
 
   private ignored(entry: DraftEntry<Kept>): Set<number> {
-    return new Set(this.drafts.read<number[]>(entry.name + '.ignored')?.value ?? []);
+    const indices = this.drafts.read<number[]>(entry.name + '.ignored')?.value;
+    return new Set(Array.isArray(indices) ? indices.filter(Number.isSafeInteger) : []);
   }
 
   private missing(document: Y.Doc, entry: DraftEntry<Kept>): OwnText[] {
@@ -229,21 +253,40 @@ export class KeptEdits {
     this.losses = this.entries
       .list<string[]>(this.lostName)
       .filter(({ value }) => Array.isArray(value));
-    this._lost.set(this.losses.flatMap(({ value }) => value));
+    this._lost.set(
+      this.losses.flatMap(({ value }) => value.filter((text) => typeof text === 'string'))
+    );
   }
 
-  /** The server has everything this tab holds. */
+  /** The server has everything this tab could submit. */
   confirmed(): void {
     this.forget();
   }
 
-  private forget(): void {
+  private forget(refused = false): void {
     this.stop();
     this.updates = [];
-    this.remove([...this.restored, ...this.written]);
+    const doc = this.document;
+    const waiting = new Set<string>();
+    if (this.restored.length && doc && (doc.store.pendingStructs || doc.store.pendingDs)) {
+      // Confirmation covers only integrated edits. Keep any entry with an outstanding dependency.
+      // A refusal must never be replayed, so keep only wholly blocked entries. For a mixed one,
+      // restore() offers the blocked text and refused() offers the text that was submitted.
+      const state = refused ? null : Y.snapshot(doc);
+      for (const entry of this.restored) {
+        const retain = state
+          ? !Y.snapshotContainsUpdate(state, bytes(entry))
+          : !hasAppliedEdits(doc, entry);
+        if (retain) waiting.add(entry.name);
+      }
+    }
+    this.remove([...this.restored, ...this.written].filter(({ name }) => !waiting.has(name)));
     this.written = [];
-    this.restored = [];
-    this.recovery = null;
+    this.restored = this.restored.filter(({ name }) => waiting.has(name));
+    if (this.recovery) {
+      this.recovery.entries = this.recovery.entries.filter(({ entry }) => waiting.has(entry.name));
+      if (!this.recovery.entries.length) this.recovery = null;
+    }
     this._onDevice.set(false);
   }
 
@@ -260,35 +303,80 @@ export class KeptEdits {
     this.timer = null;
   }
 
+  /** Dismissing a reader's copy must not break a newer difference stored by the writer. */
+  private removeWithheld(): boolean {
+    if (!this.withheld.length || this.signingOut()) return true;
+    // Publish intent before reading. A concurrent difference will either be
+    // visible below, or its writer will see the marker or a missing base.
+    const marker = this.entries.append(this.name + '.retiring', Date.now());
+    if (!marker) return false;
+    try {
+      const shown = new Set(this.withheld.map(({ name }) => name));
+      const needed = new Set<string>();
+      for (const { name, value } of this.read()) {
+        if (value.base && !shown.has(name)) needed.add(value.base);
+      }
+      if (Date.now() - marker.value >= RETIRING_MS) return false;
+      this.remove(this.withheld.filter(({ name, value }) => !needed.has(value.base ?? name)));
+      return true;
+    } finally {
+      this.drafts.remove(marker.name);
+    }
+  }
+
   private read(): DraftEntry<Kept>[] {
     const entries: DraftEntry<Kept>[] = [];
     for (const { name, value } of this.entries.list<Kept | Kept[]>(this.name)) {
       // Earlier versions wrote either one update or a list in a single storage entry.
-      const parts = (Array.isArray(value) ? value : [value]).filter(
-        (part) => typeof part?.update === 'string' && Array.isArray(part.texts)
-      );
-      if (!parts.length) continue;
-      try {
-        const updates = parts.map((part) => fromBase64(part.update));
-        const merged = Y.mergeUpdates(updates);
-        Y.decodeUpdate(merged);
-        entries.push({
-          name,
-          value:
-            parts.length === 1
-              ? parts[0]
-              : {
-                  update: toBase64(merged),
-                  texts: parts.flatMap((part) => part.texts),
-                },
-        });
-      } catch {
-        // One damaged update must not cost another tab its edits.
-        if (!this.signingOut()) this.drafts.remove(name);
+      const parts: Kept[] = [];
+      const updates: Uint8Array[] = [];
+      for (const part of Array.isArray(value) ? value : [value]) {
+        if (typeof part?.update !== 'string') continue;
+        try {
+          const update = fromBase64(part.update);
+          Y.decodeUpdate(update);
+          parts.push({ ...part, texts: validTexts(part.texts) });
+          updates.push(update);
+        } catch {
+          // One damaged update must not cost another tab its edits.
+        }
       }
+      if (!parts.length) {
+        if (!this.signingOut()) this.drafts.remove(name);
+        continue;
+      }
+      entries.push({
+        name,
+        value:
+          parts.length === 1
+            ? parts[0]
+            : {
+                update: toBase64(Y.mergeUpdates(updates)),
+                texts: parts.flatMap((part) => part.texts),
+              },
+      });
     }
     return entries;
   }
+}
+
+/** Damage to optional recovery text must not invalidate an otherwise usable update. */
+function validTexts(texts: OwnText[]): OwnText[] {
+  if (!Array.isArray(texts)) return [];
+  return texts.filter(
+    (t) =>
+      typeof t?.text === 'string' &&
+      Array.isArray(t.runs) &&
+      t.runs.every(
+        (run) =>
+          Number.isSafeInteger(run?.client) &&
+          run.client >= 0 &&
+          Number.isSafeInteger(run.clock) &&
+          run.clock >= 0 &&
+          Number.isSafeInteger(run.length) &&
+          run.length > 0
+      )
+  );
 }
 
 function bytes(entry: DraftEntry<Kept>): Uint8Array {

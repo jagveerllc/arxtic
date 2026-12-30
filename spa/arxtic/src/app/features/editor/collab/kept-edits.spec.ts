@@ -289,6 +289,100 @@ describe('KeptEdits', () => {
     return { drafts, values, server, first, second };
   }
 
+  it.each(['confirmed', 'refused'] as const)(
+    'keeps a pending entry when an unrelated restored edit is %s',
+    (outcome) => {
+      const { drafts, server, first } = refusedDependency();
+      const writer = tab(drafts, server);
+      writer.type('Independent ');
+      writer.kept.keep();
+      const next = tab(drafts, server);
+      next.kept.restore(next.doc);
+      expect(next.text()).toBe('Independent base');
+      next.kept[outcome]();
+
+      // Only the independent edit was submitted. The blocked edit can be recovered after a reload.
+      Y.applyUpdate(server, Y.encodeStateAsUpdate(first.doc));
+      const again = tab(drafts, server);
+      expect(again.kept.restore(again.doc)).toBe(true);
+      expect(again.text()).toBe('Other Refused base');
+    }
+  );
+
+  it('retains the blocked part of a partially applied entry across confirmation', () => {
+    const { drafts, server, first } = refusedDependency(true);
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    expect(next.text()).toBe('base survives');
+    next.kept.confirmed();
+    Y.applyUpdate(server, Y.encodeStateAsUpdate(first.doc));
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('Other Refused base survives');
+  });
+
+  it('offers both parts of a refused mixed entry as text without resubmitting its applied edits', () => {
+    const { drafts, server } = refusedDependency(true);
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    expect(next.text()).toBe('base survives');
+    next.kept.refused();
+
+    const again = tab(drafts, server);
+    expect(again.kept.restore(again.doc)).toBe(false);
+    expect(again.text()).toBe('base');
+    expect(again.kept.lost()).toContain('Other Refused base survives');
+    expect(again.kept.lost()).toContain('base survives');
+  });
+
+  it('allows dismissal of a still-blocked entry after a later save', () => {
+    const { drafts, values, server } = refusedDependency();
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    next.type('Later ');
+    next.kept.keep();
+    next.kept.confirmed();
+    expect(next.kept.lost()).toContain('Other Refused base');
+    next.kept.dismissLost();
+    expect(values.size).toBe(0);
+  });
+
+  it('retires a retained update on the confirmation after its dependency arrives', () => {
+    const { drafts, values, server, first } = refusedDependency();
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    next.kept.confirmed();
+    Y.applyUpdate(next.doc, Y.encodeStateAsUpdate(first.doc));
+    expect(next.text()).toBe('Other Refused base');
+    next.kept.confirmed();
+    next.kept.dismissLost();
+    expect(values.size).toBe(0);
+  });
+
+  it('keeps a pending deletion alongside a completed deletion until its target arrives', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const first = tab(drafts, server);
+    first.type('New ');
+    first.kept.keep();
+    const waiting = tab(drafts, server);
+    waiting.kept.restore(waiting.doc);
+    waiting.doc.getText('t').delete(0, 1);
+    waiting.kept.keep();
+    first.kept.refused();
+    const ready = tab(drafts, server);
+    ready.doc.getText('t').delete(3, 1);
+    ready.kept.keep();
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    expect(next.text()).toBe('bas');
+    next.kept.confirmed();
+    Y.applyUpdate(server, Y.encodeStateAsUpdate(first.doc));
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('ew base');
+  });
+
   it('offers recovery text for a refused dependency until it is dismissed', () => {
     const { drafts, values, server } = refusedDependency();
     const next = tab(drafts, server);
@@ -645,6 +739,119 @@ describe('KeptEdits', () => {
     expect(again.text()).toBe('Later Safe base');
     writer.kept.confirmed();
     expect(values.size).toBe(0);
+  });
+
+  it('recovers valid parts of a legacy draft even when a sibling is unreadable', () => {
+    const { drafts, values } = device();
+    const server = document('base');
+    const writer = tab(drafts, server);
+    writer.type('Safe ');
+    writer.kept.keep();
+    const [valid] = values.values();
+    values.clear();
+    values.set('document.d1', [
+      { update: 'not base64', texts: [] },
+      valid,
+      { update: 'AQ==', texts: [] },
+    ]);
+    values.set('document.d1.ignored', { damaged: true });
+    const next = tab(drafts, server);
+    expect(next.kept.restore(next.doc)).toBe(true);
+    expect(next.text()).toBe('Safe base');
+    next.kept.confirmed();
+    expect(values.size).toBe(0);
+  });
+
+  it('preserves a quota-limited draft when a reader dismisses only its first snapshot', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const writer = tab(drafts, server);
+    writer.kept.follow(writer.doc);
+    writer.type('First ');
+    writer.kept.keep();
+    const reader = tab(drafts, server);
+    reader.kept.withhold();
+    const block = vi.spyOn(drafts, 'write');
+    for (const text of ['Second ', 'Third ']) {
+      writer.type(text);
+      block.mockImplementationOnce(() => {});
+      writer.kept.keep();
+    }
+    reader.kept.dismissLost();
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('Third Second First base');
+    writer.type('Last ');
+    writer.kept.keep();
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    expect(next.text()).toBe('Last Third Second First base');
+  });
+
+  it('guards the base when a difference is saved during a reader’s dismissal', () => {
+    const { drafts, interleave } = device();
+    const server = document('base');
+    const writer = tab(drafts, server);
+    writer.kept.follow(writer.doc);
+    writer.type('First ');
+    writer.kept.keep();
+    const reader = tab(drafts, server);
+    reader.kept.withhold();
+    writer.type('Second ');
+    interleave(() => {
+      vi.spyOn(drafts, 'write').mockImplementationOnce(() => {});
+      writer.kept.keep();
+    });
+    reader.kept.dismissLost();
+    expect(writer.kept.onDevice()).toBe(true);
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('Second First base');
+  });
+
+  it('retries the complete draft if a difference races an active dismissal', () => {
+    const { drafts, values, interleave } = device();
+    const server = document('base');
+    const writer = tab(drafts, server);
+    writer.kept.follow(writer.doc);
+    writer.type('First ');
+    writer.kept.keep();
+    const reader = tab(drafts, server);
+    reader.kept.withhold();
+    writer.type('Second ');
+    interleave(() =>
+      interleave(() => {
+        vi.spyOn(drafts, 'write').mockImplementationOnce(() => {});
+        writer.kept.keep();
+      })
+    );
+    reader.kept.dismissLost();
+    expect(writer.kept.onDevice()).toBe(false);
+    expect(values.size).toBe(0);
+    writer.kept.keep();
+    const again = tab(drafts, server);
+    again.kept.restore(again.doc);
+    expect(again.text()).toBe('Second First base');
+  });
+
+  it('ignores an abandoned dismissal after the reader has stopped responding', () => {
+    const { drafts, values } = device();
+    const server = document('base');
+    const writer = tab(drafts, server);
+    writer.type('First ');
+    writer.kept.keep();
+    values.set('document.d1.retiring.entry.' + 'a'.repeat(32), Date.now());
+    writer.type('Second ');
+    const storage = vi.spyOn(drafts, 'write').mockImplementationOnce(() => {});
+    writer.kept.keep();
+    expect(writer.kept.onDevice()).toBe(false);
+    vi.advanceTimersByTime(30_000);
+    storage.mockImplementationOnce(() => {});
+    writer.kept.keep();
+    expect(writer.kept.onDevice()).toBe(true);
+    const next = tab(drafts, server);
+    next.kept.restore(next.doc);
+    expect(next.text()).toBe('Second First base');
   });
 
   it('writes nothing once the person signs out', () => {

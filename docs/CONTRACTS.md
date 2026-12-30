@@ -466,17 +466,21 @@ The API issues it; the collab service verifies it.
   telling the person, keeping its local edits (they stay in its Y.Doc and sync on reconnect).
 - **Edits kept on the device** (`KeptEdits`). After a second without confirmation, each tab stores its own update and
   recovery text under `document.<id>.entry.<suffix>`. Each write uses a new random 32-digit hexadecimal suffix.
-  The tab verifies a replacement before retiring its older snapshot. If only the difference fits, it keeps both.
+  The tab verifies a replacement before retiring its older snapshot. If only the difference fits, a `base` field
+  links it to the original snapshot. Dismissing an earlier view preserves the chain needed by newer differences.
   The editor discovers candidate names by suffix. All values go through `DeviceDrafts`, scoped to the person and
   installation, expiring after seven days and cleared at sign-out.
-  - A sync that may write merges the snapshots. Confirmation or refusal (C7) retires only entries this tab submitted.
-    Recovery text stays separately under `document.<id>.lost.entry.<suffix>` until dismissed.
+  - A sync that may write merges the snapshots. Confirmation keeps entries with outstanding dependencies.
+    Refusal (C7) keeps wholly blocked entries. For mixed entries it offers the submitted and blocked text for
+    recovery without replaying refused changes. Recovery text stays under `document.<id>.lost.entry.<suffix>`.
   - Dismissal checks the current document again because missing dependencies can arrive after restore. It discards
     wholly blocked updates, including deletions, and keeps applicable edits until confirmed. For a partially applied
     entry, `<entry name>.ignored` lists dismissed text indexes without rewriting the update. A reader can dismiss
-    the snapshots whose text they saw.
+    the snapshots whose text they saw. A temporary `document.<id>.retiring.entry.<suffix>` marker coordinates
+    dismissal with a writer saving a difference. A marker left after a crash stops blocking writes after 30 seconds.
   - Earlier drafts at `document.<id>` (one update or a list) and `document.<id>.lost` (text list) remain readable
-    until handled or expired. New writes use separate names. Older clients cannot discover the new entries.
+    until handled or expired. Updates in older lists are decoded independently so a damaged one does not prevent
+    recovery of the rest. New writes use separate names. Older clients cannot discover the new entries.
 - **Awareness:** the client sends only `user: {readOnly}`. The collab service fills in `id`, `name` and `color` from
   the token and sets `readOnly` from the connection, ignoring the client's value; other `user` fields, and fields
   other than `user` and an editor's `cursor`, are dropped (C7). Read-only users appear in presence, but without a
