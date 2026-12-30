@@ -4,6 +4,12 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## 0.43.1 (2026-12-29)
+
+- The footer ends with Terms, Privacy, Support and Preferences, in that order. Preferences was "Analytics preferences".
+- A visitor who reports a copy of their work is led to the installation's support page when its support link is one.
+- The shared packages are 0.1.8.
+
 ## 0.43.0 (2026-12-29)
 
 - Use the shared 0.1.7 backend, worker and browser packages together. The
