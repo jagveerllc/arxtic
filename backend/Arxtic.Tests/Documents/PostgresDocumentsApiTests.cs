@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Arxtic.Application.Documents.Collab;
+using Arxtic.Application.Documents.Commands;
 using Arxtic.Tests.Fakes;
 using Arxtic.Tests.TestSupport;
 using FluentAssertions;
@@ -67,6 +68,30 @@ public sealed class PostgresDocumentsApiTests
         foreach (var table in new[] { "documents", "document_states", "document_projections", "document_versions", "document_files" })
             (await database.ScalarAsync($"SELECT count(*) FROM {table}")).Should().Be(0, $"{table} is emptied");
         collab.Calls.Should().Contain([$"disconnect {id}", $"delete {id}"]);
+    }
+
+    [PostgresFact]
+    public async Task AConcurrentRename_CannotReplaceTheTitleBetweenReadingAndSaving()
+    {
+        await using var database = TemporaryDatabase.Create();
+        await using var factory = Factory(database, SqlWritingCollab(database));
+        var client = factory.SignedIn("user|alice", "Alice", TestWorkspaces.TeamEntry());
+        var project = await CreateProjectAsync(client, "acme", "Notes");
+        var created = await client.PostAsJsonAsync("/api/workspaces/acme/documents", new { projectId = project, title = "Draft" });
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        // The access check loaded the document in one request before the other rename committed.
+        await using var stale = factory.Services.CreateAsyncScope();
+        var repo = stale.ServiceProvider.GetRequiredService<Arxtic.Domain.Documents.IDocumentRepository>();
+        (await repo.GetByIdAsync(id))!.Title.Should().Be("Draft");
+        var url = $"/api/workspaces/acme/documents/{id}";
+        (await client.PutAsJsonAsync(url, new { title = "Published", previousTitle = "Draft" })).EnsureSuccessStatusCode();
+
+        var handler = ActivatorUtilities.CreateInstance<UpdateDocumentCommandHandler>(stale.ServiceProvider);
+        var rename = new UpdateDocumentCommand("user|alice", "acme", id, "My edit", null, null, PreviousTitle: "Draft");
+        var conflict = await FluentActions.Awaiting(() => handler.Handle(rename, default)).Should().ThrowAsync<DocumentChangedException>();
+        conflict.Which.Extensions!["current"].Should().Be("Published");
+        (await client.GetFromJsonAsync<JsonElement>(url)).GetProperty("title").GetString().Should().Be("Published");
     }
 
     [PostgresFact]

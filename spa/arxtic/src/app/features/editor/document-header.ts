@@ -220,6 +220,8 @@ export class DocumentHeaderComponent {
   };
   /** What the document held when the person started, or has held since a save of theirs. */
   private readonly base = { title: '', brief: '' };
+  /** A conflict invalidates all the edits queued against the previous value of that field. */
+  private readonly generation = { title: 0, brief: 0 };
   /** What somebody else made of a field meanwhile, until the person has chosen. */
   readonly theirs = {
     title: signal<{ value: string } | null>(null),
@@ -351,6 +353,7 @@ export class DocumentHeaderComponent {
     draft.set(null);
     if (value === (pending()?.value ?? this.document()[field] ?? '')) return;
     const write = { value };
+    const generation = this.generation[field];
     pending.set(write);
     // Capture the workspace and document now, even if the preceding request is still in flight.
     const { id } = this.document();
@@ -358,6 +361,7 @@ export class DocumentHeaderComponent {
     const update = this.api.update(id, request);
     this.writes.next(
       defer(() => {
+        if (generation !== this.generation[field]) return EMPTY;
         // Known only now: the write before this one may have failed.
         request[field === 'title' ? 'previousTitle' : 'previousBrief'] = this.base[field];
         return update;
@@ -372,6 +376,9 @@ export class DocumentHeaderComponent {
           if (pending() === write && draft() === null) draft.set(value);
           const problem = asProblem(error) as { type?: string; current?: string | null } | null;
           if (problem?.type === 'document-changed') {
+            this.generation[field]++;
+            if (draft() === null) draft.set(pending()?.value ?? value);
+            pending.set(null);
             const current = problem.current ?? '';
             this.base[field] = current;
             if (draft() === current) draft.set(null);

@@ -39,6 +39,7 @@ public sealed class SectionDraft(UsageHold hold, long tokens, bool stillRejected
     public string Summary { get; init; } = "";
     public IReadOnlyList<PlannedEdit> Edits { get; init; } = [];
     public string? Nothing { get; init; }
+    public string? WaitForAi { get; init; }
 
     /// <summary>The inputs still say something people rejected.</summary>
     public bool StillRejected { get; } = stillRejected;
@@ -66,6 +67,7 @@ public sealed class SectionWriter(
     IOptions<LiveSectionsOptions> options)
 {
     private readonly int _sourceTokenBudget = options.Value.SourceTokenBudget;
+    private string DailyLimitMessage => $"{modelCalls.Sentence(ModelCaller.LiveSections)} The update waits until after midnight UTC.";
 
     /// <summary>
     /// Without AI, from either cause, or at the workspace's daily cap, the run's change waits (C11, "Runs that need the
@@ -90,7 +92,7 @@ public sealed class SectionWriter(
             return new ModelAccess(null, ex.Message);
         }
         if (await modelCalls.ReachedAsync(scope.Workspace, ModelCaller.LiveSections, cancellationToken))
-            return new ModelAccess(null, $"{modelCalls.Sentence(ModelCaller.LiveSections)} The update waits until after midnight UTC.", Later: true);
+            return new ModelAccess(null, DailyLimitMessage, Later: true);
         if (!scope.Workspace.PlanAt(clock).UsageUnlimited && !await rateLimit.CanGenerateAsync(requestedByUserId, section.Id, cancellationToken))
             throw new RuleException(429, requestedByUserId is null
                 ? "Today's limit of scheduled AI updates of this section was reached (counted per section, per day)."
@@ -116,7 +118,8 @@ public sealed class SectionWriter(
         {
             // The attempt counts against the rate limit and the workspace's daily cap, whatever the calls do.
             await rateLimit.IncrementAsync(assignment.RequestedByUserId, section.Id, CancellationToken.None);
-            await modelCalls.CountAsync(section.WorkspaceId, ModelCaller.LiveSections, cancellationToken);
+            if (!await modelCalls.TryCountAsync(assignment.Scope.Workspace, ModelCaller.LiveSections, cancellationToken))
+                return new SectionDraft(hold, 0, false) { WaitForAi = DailyLimitMessage };
 
             var (patch, context, tokens) = await AskAsync(assignment, held, model, cancellationToken);
             var validated = validator.Validate(patch, context);

@@ -24,5 +24,6 @@ public interface IModelCallCounter
 {
     Task<int> CountAsync(Guid workspaceId, ModelCaller caller, DateOnly day, CancellationToken cancellationToken);
 
-    Task AddAsync(Guid workspaceId, ModelCaller caller, DateOnly day, CancellationToken cancellationToken);
+    /// <summary>Counts one call atomically unless the day's cap has been reached. Null means no cap.</summary>
+    Task<bool> TryAddAsync(Guid workspaceId, ModelCaller caller, DateOnly day, int? cap, CancellationToken cancellationToken);
 }

@@ -466,8 +466,8 @@ The API issues it; the collab service verifies it.
   telling the person, keeping its local edits (they stay in its Y.Doc and sync on reconnect).
 - **Edits kept on the device** (`KeptEdits`): local updates the server hasn't confirmed within a second are merged into the
   person's draft `document.<id>` (`DeviceDrafts`: seven days, gone when they sign out). Every sync that may write
-  applies the draft, and the confirmation of all changes removes it. A refused change (C7) removes it too, or each reload
-  would send it again. A reader's session leaves it alone.
+  applies the draft. A confirmation or refusal (C7) clears the edits sent by that tab, preserving edits merged from
+  another tab for storage alone. A reader leaves the draft alone unless they dismiss the copy they saw.
 - **Awareness:** the client sends only `user: {readOnly}`. The collab service fills in `id`, `name` and `color` from
   the token and sets `readOnly` from the connection, ignoring the client's value; other `user` fields, and fields
   other than `user` and an editor's `cursor`, are dropped (C7). Read-only users appear in presence, but without a
@@ -1254,7 +1254,8 @@ Notes on behaviour clients rely on:
   mentions in it are recorded as already notified. 409 for a document in the trash; 402 `limit-reached`
   (`live_sections`) when the copies wouldn't fit; 10 a minute per person (429).
 - `PUT documents/{id}` takes `{title?, brief?, projectId?, previousTitle?, previousBrief?}`. The previous values are what
-  the person started from: when the document has others by now, it is 409 `document-changed` with the `current` one.
+  the person started from. They are checked under a row lock before saving. A mismatch returns 409 `document-changed`
+  with the `current` value. The editor waits for a choice before sending more edits to that field.
 - `POST documents/{id}/template` takes `{name, description?}` and answers 201 `TemplateSummary` with `leftOut` and
   `Location: …/templates/{id}`; `PUT templates/{id}` takes the same and answers 200 `TemplateSummary`; `DELETE
   templates/{id}` answers 204 (C14.1).
@@ -4429,6 +4430,7 @@ document_passages                    deleted with the document
   document off (15 minutes, doubling to a day) and ends the round. A document is held and charged as a whole, once it is stored,
   to whoever edited it last; when the hold is refused, the document is put off and the round goes on with the next workspace. A
   workspace has 500 calls a day (`ModelCallCaps.SearchCap`) unless it has `UsageUnlimited`. Each call takes up to 64 passages.
+  Workers check and count each batch atomically. If the cap interrupts a document, its hold is released and the document waits for another round.
 - **What is sent** to the embedding provider: titles, accepted text, and what people search for. Never comments, pending
   suggestions, files or earlier versions, and nothing of a workspace without `ai`.
 - **`GET search?…&related=true`** (C12) answers the documents whose best passage is at least `Retrieval:MinSimilarity`

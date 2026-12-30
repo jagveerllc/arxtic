@@ -1737,8 +1737,8 @@ export class EditorPageComponent {
     if (!document || this.phase() !== 'ready') return;
     this.documentApi.document(document.id, { quiet: true }).subscribe({
       next: (now) => {
-        // Not over a save that is on its way: this may be from before it.
-        if (!this.documentHeader()?.unsaved()) this.onChanged(now);
+        // A save may still be pending, or may already have replaced the document that was read.
+        if (this.document() === document && !this.documentHeader()?.unsaved()) this.onChanged(now);
       },
       error: () => undefined,
     });

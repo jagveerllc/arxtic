@@ -126,6 +126,22 @@ public sealed class DocumentRepository(DocumentsDbContext db, ILogger<DocumentRe
         }
     }
 
+    public Task UpdateHeaderAsync(Document document, Action edit, CancellationToken cancellationToken = default) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            // The access check tracked an earlier copy. Re-read it under the lock before checking the previous fields.
+            var restricted = document.Restricted;
+            await db.Database.ExecuteSqlAsync($"SELECT 1 FROM documents WHERE id = {document.Id} FOR UPDATE", cancellationToken);
+            var entry = db.Entry(document);
+            await entry.ReloadAsync(cancellationToken);
+            if (entry.State == EntityState.Detached || document.Restricted != restricted)
+                throw new Application.Common.ConflictException("This document changed. Refresh before retrying.");
+            edit();
+            await SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        });
+
     private static string EscapeLike(string text) =>
         text.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
 }

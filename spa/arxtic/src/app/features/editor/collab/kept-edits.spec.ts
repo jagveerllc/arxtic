@@ -200,6 +200,43 @@ describe('KeptEdits', () => {
     expect(again.text()).toContain('B ');
   });
 
+  it.each(['confirmed', 'refused'] as const)(
+    'keeps the first tab’s unsubmitted edits when the second tab is %s',
+    (outcome) => {
+      const { drafts } = device();
+      const server = document('base');
+      const first = tab(drafts, server);
+      const second = tab(drafts, server);
+      first.type('First ');
+      first.kept.keep();
+      second.type('Second ');
+      second.kept.keep();
+      second.type('Again ');
+      second.kept.keep();
+      second.kept[outcome]();
+      const next = tab(drafts, server);
+      expect(next.kept.restore(next.doc)).toBe(true);
+      expect(next.text()).toBe('First base');
+    }
+  );
+
+  it('keeps a newer edit when a reader dismisses the previous draft', () => {
+    const { drafts } = device();
+    const server = document('base');
+    const editor = tab(drafts, server);
+    editor.kept.follow(editor.doc);
+    editor.type('Old ');
+    editor.kept.keep();
+    const reader = tab(drafts, server);
+    reader.kept.withhold();
+    editor.type('New ');
+    editor.kept.keep();
+    reader.kept.dismissLost();
+    const next = tab(drafts, server);
+    expect(next.kept.restore(next.doc)).toBe(true);
+    expect(next.text()).toBe('New Old base');
+  });
+
   it('forgets edits the server refused, and a draft that is no update', () => {
     const { drafts, values } = device();
     const { kept, type, doc } = tab(drafts, document('base'));

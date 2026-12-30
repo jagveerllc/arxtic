@@ -591,6 +591,55 @@ describe('EditorPageComponent', () => {
     view.fixture.destroy();
   });
 
+  it('waits for a choice before submitting later renames queued behind a conflict', async () => {
+    const view = await render({ brief: 'Initial' });
+    const change = (field: string, text: string) => {
+      const input = view.q<HTMLTextAreaElement>(field)!;
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new Event('blur'));
+    };
+    change('document-title', 'First edit');
+    const first = view.http.expectOne({ method: 'PUT', url: DOC });
+    change('document-title', 'Second edit');
+    change('document-brief', 'Updated');
+    change('document-title', 'Latest edit');
+    first.flush(
+      { type: 'document-changed', current: 'Their edit' },
+      { status: 409, statusText: 'Conflict' }
+    );
+    await view.settle();
+    const brief = view.http.expectOne({ method: 'PUT', url: DOC });
+    expect(brief.request.body).toEqual({ brief: 'Updated', previousBrief: 'Initial' });
+    expect(view.q<HTMLTextAreaElement>('document-title')!.value).toBe('Latest edit');
+    expect(view.q('document-changed')!.textContent).toContain('Their edit');
+    view.q<HTMLButtonElement>('use-theirs')!.click();
+    brief.flush(testDocumentDetail({ id: 'd1', title: 'Their edit', brief: 'Updated' }));
+    await view.settle();
+    view.http.expectNone({ method: 'PUT', url: DOC });
+    expect(view.q<HTMLTextAreaElement>('document-title')!.value).toBe('Their edit');
+    expect(view.fixture.componentInstance.unsaved()).toBe(false);
+    view.fixture.destroy();
+  });
+
+  it('ignores an earlier visibility refresh that arrives after a successful save', async () => {
+    const view = await render();
+    document.dispatchEvent(new Event('visibilitychange'));
+    const refresh = view.http.expectOne({ method: 'GET', url: DOC });
+    const title = view.q<HTMLTextAreaElement>('document-title')!;
+    title.value = 'Updated';
+    title.dispatchEvent(new Event('input'));
+    title.dispatchEvent(new Event('blur'));
+    view.http
+      .expectOne({ method: 'PUT', url: DOC })
+      .flush(testDocumentDetail({ id: 'd1', title: 'Updated' }));
+    await view.settle();
+    refresh.flush(testDocumentDetail({ id: 'd1', title: 'Stale' }));
+    await view.settle();
+    expect(title.value).toBe('Updated');
+    view.fixture.destroy();
+  });
+
   it('shows both versions of a brief that somebody else changed meanwhile, and saves the chosen one', async () => {
     const view = await render({ brief: 'Old' });
     const page = view.fixture.componentInstance;

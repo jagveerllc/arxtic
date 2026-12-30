@@ -638,11 +638,19 @@ public sealed class InMemoryModelCallCounter : IModelCallCounter
             return Task.FromResult(Calls.GetValueOrDefault((workspaceId, caller, day)));
     }
 
-    public Task AddAsync(Guid workspaceId, ModelCaller caller, DateOnly day, CancellationToken cancellationToken)
+    public Task AddAsync(Guid workspaceId, ModelCaller caller, DateOnly day, CancellationToken cancellationToken) =>
+        TryAddAsync(workspaceId, caller, day, null, cancellationToken);
+
+    public Task<bool> TryAddAsync(Guid workspaceId, ModelCaller caller, DateOnly day, int? cap, CancellationToken cancellationToken)
     {
         lock (Calls)
-            Calls[(workspaceId, caller, day)] = Calls.GetValueOrDefault((workspaceId, caller, day)) + 1;
-        return Task.CompletedTask;
+        {
+            var count = Calls.GetValueOrDefault((workspaceId, caller, day));
+            if (count >= cap)
+                return Task.FromResult(false);
+            Calls[(workspaceId, caller, day)] = count + 1;
+            return Task.FromResult(true);
+        }
     }
 }
 
@@ -664,9 +672,11 @@ public sealed class RecordingUsageMeter : IUsageMeter
 
     /// <summary>Refuses every hold, as Accounts does for a workspace with nothing left.</summary>
     public bool Refuse { get; set; }
+    public Action? OnReserve { get; set; }
 
     public Task<UsageHold> ReserveAsync(string workspaceId, string accountSub, string meter, decimal quantity, string operation, CancellationToken ct)
     {
+        OnReserve?.Invoke();
         if (Refuse)
             throw new UsageLimitException("There is no usage left.", new Dictionary<string, string>());
         lock (Reserved)

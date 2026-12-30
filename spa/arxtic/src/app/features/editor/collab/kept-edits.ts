@@ -33,6 +33,9 @@ export class KeptEdits {
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** The draft as this tab last wrote or read it. */
   private seen: string | null = null;
+  /** A draft merged for storage only, never applied to this tab's document. */
+  private other: Kept | null = null;
+  private withheldUpdate: string | null = null;
   private readonly name: string;
   private document: Y.Doc | null = null;
   private readonly _lost = signal<string[]>([]);
@@ -73,13 +76,14 @@ export class KeptEdits {
   keep(): void {
     this.stop();
     if (!this.updates.length || this.signingOut()) return;
-    const other = this.read();
+    const stored = this.read();
+    if (stored?.update !== this.seen) this.other = stored;
     const own = Y.mergeUpdates(this.updates);
-    const merged = other ? Y.mergeUpdates([fromBase64(other.update), own]) : own;
+    const merged = stored ? Y.mergeUpdates([fromBase64(stored.update), own]) : own;
     const texts = this.document ? ownTexts(this.document, merged) : [];
     // What another tab wrote isn't in this one's document.
-    const others = other?.texts.filter(({ runs }) => !runs.every((run) => this.has(run))) ?? [];
-    this.updates = [merged];
+    const others = stored?.texts.filter(({ runs }) => !runs.every((run) => this.has(run))) ?? [];
+    this.updates = [own];
     this.seen = toBase64(merged);
     this.drafts.write(this.name, { update: this.seen, texts: [...others, ...texts] });
     this._onDevice.set(this.read()?.update === this.seen);
@@ -89,6 +93,8 @@ export class KeptEdits {
   restore(document: Y.Doc): boolean {
     const kept = this.read();
     this.seen = kept?.update ?? null;
+    this.other = null;
+    this.withheldUpdate = null;
     this._withheld.set([]);
     if (!kept) return false;
     let changed = false;
@@ -107,7 +113,9 @@ export class KeptEdits {
 
   /** The person may only read now: they see what they wrote, and it stays on the device in case they may write again. */
   withhold(): void {
-    this._withheld.set(this.read()?.texts.map(({ text }) => text) ?? []);
+    const kept = this.read();
+    this.withheldUpdate = kept?.update ?? null;
+    this._withheld.set(kept?.texts.map(({ text }) => text) ?? []);
   }
 
   /** The server refused the edits, and would again. */
@@ -119,7 +127,9 @@ export class KeptEdits {
 
   /** The person has seen what was lost. */
   dismissLost(): void {
-    if (this._withheld().length) this.forget();
+    if (this.withheldUpdate && this.read()?.update === this.withheldUpdate)
+      this.drafts.remove(this.name);
+    this.withheldUpdate = null;
     this._withheld.set([]);
     this.setLost([]);
   }
@@ -136,18 +146,18 @@ export class KeptEdits {
 
   /** The server has everything this tab holds. */
   confirmed(): void {
-    this.stop();
-    this.updates = [];
-    if (this.seen && this.read()?.update === this.seen) this.drafts.remove(this.name);
-    this.seen = null;
-    this._onDevice.set(false);
+    this.forget();
   }
 
   private forget(): void {
     this.stop();
     this.updates = [];
+    if (this.seen && this.read()?.update === this.seen) {
+      if (this.other && !this.signingOut()) this.drafts.write(this.name, this.other);
+      else this.drafts.remove(this.name);
+    }
+    this.other = null;
     this.seen = null;
-    this.drafts.remove(this.name);
     this._onDevice.set(false);
   }
 
