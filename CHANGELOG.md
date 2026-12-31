@@ -4,6 +4,10 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
+## Unreleased
+
+- The web app serves the licenses of its npm dependencies at `/3rdpartylicenses.txt`. Whoever passes on its image passes them on too.
+
 ## 0.43.3 (2026-12-30)
 
 - Saving or discarding edits in one tab keeps unsent changes from another tab on the device.

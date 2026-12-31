@@ -30,6 +30,8 @@ json_check "sign-in, the account center, instance arxtic" \
 
 grep -q '<app-root' < <(curl -fsS "$base/")
 echo "ok    the SPA"
+grep '^License: ' < <(curl -fsS "$base/3rdpartylicenses.txt") >/dev/null || { echo "FAILED: /3rdpartylicenses.txt has no licenses"; exit 1; }
+echo "ok    the licenses of the web app's npm dependencies"
 
 # /collab upgrades to the collab service's WebSocket; its internal API is never proxied.
 status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 \
