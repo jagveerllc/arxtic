@@ -4,9 +4,11 @@ Notable changes to Arxtic, newest first. Versions follow [Semantic Versioning](h
 covers everything a release publishes (the backend, frontend and collab images and the Helm chart). What an
 upgrade needs is said here; the steps are in [self-hosting.md](docs/self-hosting.md#upgrades-and-migrations).
 
-## Unreleased
+## 0.43.4 (2027-01-02)
 
+- Text fields and lists have an edge that is easy to see on both themes, with at least 3:1 against what is around them (WCAG 1.4.11). So do the lists in the editor's toolbar.
 - The web app serves the licenses of its npm dependencies at `/3rdpartylicenses.txt`. Whoever passes on its image passes them on too.
+- The shared packages are 0.1.11.
 
 ## 0.43.3 (2026-12-30)
 

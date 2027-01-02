@@ -411,7 +411,7 @@
   flex-shrink: 0;
   height: 2rem;
   padding: 0 0.5rem;
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-line-field);
   border-radius: 0.5rem;
   background: var(--color-surface-2);
   color: var(--color-fg);
